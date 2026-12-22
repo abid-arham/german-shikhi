@@ -34,6 +34,8 @@
   .keys > button { font-size: 1.3rem; padding: .6rem; }
   .line, .bank { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 3.6rem; padding: .5rem; }
   .line { border-bottom: 2px dashed #c9bfa9; }
+  .passage { background: #fff; border-radius: 1rem; padding: 1rem; text-align: left; font-family: system-ui, sans-serif; font-size: 1.1rem; line-height: 1.5; }
+  .prompt { font-family: system-ui, sans-serif; font-size: 1.3rem; font-weight: 600; }
   .tile { font-family: system-ui, sans-serif; font-size: 1.15rem; padding: .6rem .85rem; border-radius: .75rem; }
 </style>
 </head>
@@ -42,7 +44,8 @@
 <script type="module">
 import { LEVELS, WORDS } from './words.js';
 import { isDue, review } from './srs.js';
-import { PASS, STARS, builtRight, checkTyped, dayOf, levelState, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
+import { PASS, STARS, builtRight, checkTyped, dayOf, examRight, levelState, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
+import { EXAM } from './exam.js';
 
 const KEY = 'german-shikhi:v2';
 const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { cards: {}, stars: 0, streak: 0 };
@@ -57,7 +60,7 @@ function h(tag, props = {}, ...children) {
   el.append(...children.filter((c) => c !== null));
   return el;
 }
-const show = (...children) => { app.replaceChildren(...children); scrollTo(0, 0); };
+const show = (...children) => { app.replaceChildren(...children.filter((c) => c !== null)); scrollTo(0, 0); }; // null = part left out
 
 function germanVoice() {
   return 'speechSynthesis' in window && speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('de'));
@@ -139,6 +142,7 @@ function levelScreen(i) {
       task('🎧 শুনে বাছো', { done: Boolean(state.done[`${i}:listen`]), open: s.listen, onclick: () => startQuiz(i, 'listen') }),
       task('✍️ লিখে দেখো', { done: Boolean(state.done[`${i}:type`]), open: s.type, onclick: () => startTyping(i) }),
       task('🧩 বাক্য সাজাও', { done: Boolean(state.done[`${i}:build`]), open: s.build, onclick: () => startBuild(i) }),
+      task('📝 পরীক্ষার মতো', { done: Boolean(state.done[`${i}:exam`]), open: s.exam, onclick: () => startExam(i) }),
       // The test can be retaken, so it never shows as done; the level map shows ✅ once passed.
       h('button', { disabled: !s.test, className: s.test ? 'yes' : 'soft', onclick: () => startQuiz(i, 'test') },
         h('span', { textContent: `🏆 লেভেল পরীক্ষা${s.passed ? ' (পাস)' : ''}` }),
@@ -220,6 +224,7 @@ function ask() {
   if (!q) return endQuiz();
   if (session.mode === 'type') return typeCard(q.word);
   if (session.mode === 'build') return buildCard(q.sentence);
+  if (session.mode === 'exam') return examCard(q);
   const w = q.word;
   const hear = q.kind === 'listen';
   const nextBtn = h('button', { textContent: 'পরের প্রশ্ন', onclick: ask, hidden: true });
@@ -248,6 +253,15 @@ function ask() {
   if (hear) say(w.de);
 }
 
+/** Many phone keyboards here have no German letters, so offer them as buttons. */
+const umlautKeys = (input) => h('div', { className: 'row keys' }, ...['ä', 'ö', 'ü', 'ß'].map((k) => h('button', { className: 'soft', type: 'button', textContent: k,
+  onclick: () => { input.setRangeText(k, input.selectionStart, input.selectionEnd, 'end'); input.focus(); } })));
+const germanInput = () => {
+  const input = h('input', { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, lang: 'de', enterKeyHint: 'done' });
+  input.setAttribute('autocorrect', 'off');
+  return input;
+};
+
 /** Typing practice: see the picture and meaning, type the German. */
 function startTyping(i) {
   const questions = sample(level(i).words).map((word) => ({ word }));
@@ -256,13 +270,10 @@ function startTyping(i) {
 }
 
 function typeCard(w) {
-  const input = h('input', { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, lang: 'de', enterKeyHint: 'done' });
-  input.setAttribute('autocorrect', 'off');
+  const input = germanInput();
   const feedback = h('div', { className: 'grow' });
   const nextBtn = h('button', { textContent: 'পরের শব্দ', onclick: ask, hidden: true });
-  // Many phone keyboards here have no German letters, so offer them as buttons.
-  const keys = h('div', { className: 'row keys' }, ...['ä', 'ö', 'ü', 'ß'].map((k) => h('button', { className: 'soft', type: 'button', textContent: k,
-    onclick: () => { input.setRangeText(k, input.selectionStart, input.selectionEnd, 'end'); input.focus(); } })));
+  const keys = umlautKeys(input);
   const check = h('button', { textContent: 'মিলিয়ে দেখুন', onclick: () => {
     if (!input.value.trim()) return input.focus();
     const result = checkTyped(input.value, w.de);
@@ -329,6 +340,55 @@ function buildCard([de, bn]) {
   draw();
 }
 
+/** Exam practice: short tasks in the format of the Goethe A1 parts this level trains. */
+function startExam(i) {
+  const questions = EXAM[i].flatMap((t) => t.questions.map((q, j) => ({ t, q, first: j === 0 })));
+  session = { level: i, mode: 'exam', right: 0, questions, total: questions.length };
+  ask();
+}
+
+function examCard({ t, q, first }) {
+  const [prompt, choices] = q;
+  const hear = t.listen && germanVoice();
+  const nextBtn = h('button', { textContent: 'পরের প্রশ্ন', onclick: ask, hidden: true });
+  const feedback = h('div');
+  const after = (right, answerText) => {
+    if (right) session.right += 1;
+    feedback.replaceChildren(h('p', { className: 'bn', textContent: right ? '✓ ঠিক!' : `✗ সঠিক উত্তর: ${answerText}` }));
+    if (hear) feedback.append(h('p', { className: 'passage', textContent: `📜 ${t.text}` })); // after answering, show what was said
+    nextBtn.hidden = false;
+  };
+  let answerArea;
+  if (typeof choices === 'string') { // a gap to fill in, as on the exam form
+    const input = germanInput();
+    const keys = umlautKeys(input);
+    const check = h('button', { textContent: 'মিলিয়ে দেখুন', onclick: () => {
+      if (!input.value.trim()) return input.focus();
+      input.disabled = true; keys.remove(); check.remove();
+      after(examRight(q, input.value), choices);
+    } });
+    input.onkeydown = (e) => { if (e.key === 'Enter' && !input.disabled) check.click(); };
+    answerArea = [input, keys, check];
+  } else {
+    const order = choices.length >= 3 ? shuffle(choices.map((_, k) => k)) : choices.map((_, k) => k);
+    const buttons = order.map((k) => h('button', { className: 'soft', textContent: choices[k], onclick: () => {
+      buttons.forEach((b, m) => { b.disabled = true; if (examRight(q, order[m])) b.className = 'right'; });
+      const right = examRight(q, k);
+      if (!right) buttons[order.indexOf(k)].className = 'wrong';
+      after(right, choices[q[2]]);
+    } }));
+    answerArea = [h('div', { className: 'list' }, ...buttons)];
+  }
+  const text = !t.text ? null
+    : hear ? h('div', { className: 'row' }, h('button', { className: 'soft', textContent: '🔊 আবার শুনুন', onclick: () => say(t.text, 0.85) }))
+    : h('div', null, t.listen ? h('p', { className: 'note', textContent: 'জার্মান ভয়েস নেই, তাই লেখাটি দেখানো হচ্ছে।' }) : null,
+        h('p', { className: 'passage', textContent: t.text }));
+  show(h('p', { className: 'step', textContent: `📝 ${t.part} · ${n(session.total - session.questions.length)}/${n(session.total)}` }),
+    h('p', { className: 'hint', textContent: t.intro }), text,
+    h('p', { className: 'prompt', textContent: prompt }), ...answerArea, feedback, h('div', { className: 'grow' }), nextBtn);
+  if (hear && first) say(t.text, 0.85);
+}
+
 function endQuiz() {
   const { level: i, mode, right, total } = session;
   const score = `${n(right)}/${n(total)} ঠিক`;
@@ -341,7 +401,10 @@ function endQuiz() {
     reward(stars, 'লেখা শেষ!', '✍️', score, 'এবার বাক্য সাজানোর পালা খুলে গেছে।');
   } else if (mode === 'build') {
     state.done[`${i}:build`] = true;
-    reward(stars, 'বাক্য সাজানো শেষ!', '🧩', score, 'এবার লেভেল পরীক্ষা খুলে গেছে।');
+    reward(stars, 'বাক্য সাজানো শেষ!', '🧩', score, 'এবার পরীক্ষার মতো অনুশীলনের পালা।');
+  } else if (mode === 'exam') {
+    state.done[`${i}:exam`] = true;
+    reward(stars, 'অনুশীলন শেষ!', '📝', score, 'এবার লেভেল পরীক্ষা খুলে গেছে।');
   } else if (passed(right, total)) {
     if (!state.done[`${i}:test`]) stars += STARS.levelPassed;
     state.done[`${i}:test`] = true;

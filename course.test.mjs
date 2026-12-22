@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROUND, builtRight, checkTyped, dayOf, levelState, nextLesson, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
+import { ROUND, builtRight, checkTyped, dayOf, examRight, levelState, nextLesson, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
+import { EXAM } from './exam.js';
 import { LEVELS, WORDS } from './words.js';
 
 test('the course is whole lessons of five different words', () => {
@@ -36,9 +37,11 @@ test('levels and their tasks open in order', () => {
   assert.ok(s.type && !s.test, 'listening opens typing');
   s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true });
   assert.ok(s.build && !s.test, 'typing opens sentence building');
-  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:build': true }).test, 'sentence building opens the test');
+  s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:build': true });
+  assert.ok(s.exam && !s.test, 'sentence building opens exam practice');
+  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:build': true, '0:exam': true }).test, 'exam practice opens the test');
 
-  const done = { '0:listen': true, '0:type': true, '0:build': true, '0:test': true };
+  const done = { '0:listen': true, '0:type': true, '0:build': true, '0:exam': true, '0:test': true };
   assert.ok(levelState(0, WORDS, cards, done).passed);
   const next = levelState(1, WORDS, cards, done);
   assert.ok(next.open && next.lesson && !next.listen, 'passing the test opens the next level at its first lesson');
@@ -94,6 +97,34 @@ test('sentence tiles come shuffled and only the right order counts', () => {
   assert.deepEqual(sentenceWords('Die Rechnung, bitte.'), ['Die', 'Rechnung,', 'bitte']);
   assert.ok(builtRight(['Der', 'Kurs', 'fängt', 'um', 'neun', 'Uhr', 'an'], s));
   assert.ok(!builtRight(['Der', 'Kurs', 'um', 'neun', 'Uhr', 'fängt', 'an'], s));
+});
+
+test('every level has exam practice, and every question can be answered', () => {
+  assert.equal(EXAM.length, LEVELS.length);
+  for (const tasks of EXAM) {
+    assert.ok(tasks.length >= 1);
+    for (const t of tasks) {
+      assert.ok(t.part && t.intro && t.questions.length, JSON.stringify(t));
+      if (t.listen) assert.ok(t.text, t.part);
+      for (const q of t.questions) {
+        const [prompt, choices, answer] = q;
+        assert.ok(prompt, t.part);
+        if (typeof choices === 'string') assert.ok(examRight(q, choices), prompt); // a gap: its own answer counts
+        else {
+          assert.ok(choices.length >= 2 && new Set(choices).size === choices.length, prompt);
+          assert.ok(Number.isInteger(answer) && answer >= 0 && answer < choices.length, prompt);
+        }
+      }
+    }
+  }
+});
+
+test('exam answers: the right choice, or typed text that matches', () => {
+  assert.ok(examRight(['Q', ['a', 'b'], 1], 1));
+  assert.ok(!examRight(['Q', ['a', 'b'], 1], 0));
+  assert.ok(examRight(['Vorname', 'Rina'], ' rina '));
+  assert.ok(examRight(['Anrede', 'Liebe Anna'], 'Liebe Anna,'));
+  assert.ok(!examRight(['Alter', '28'], '82'));
 });
 
 test('the level test needs 80 percent', () => {

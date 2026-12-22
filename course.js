@@ -28,7 +28,7 @@ export const shuffle = (a, rand = Math.random) => a.map((x) => [rand(), x]).sort
 
 /**
  * Where a level stands. A level opens when the one before it passes its test.
- * Inside a level, tasks open in order: the lessons, listening, typing, sentence building, then the level test.
+ * Inside a level, tasks open in order: the lessons, listening, typing, sentence building, exam practice, then the level test.
  */
 export function levelState(i, words, cards, done) {
   const own = words.filter((w) => w.level === i);
@@ -39,8 +39,9 @@ export function levelState(i, words, cards, done) {
     lesson,
     listen: !lesson,
     type: !lesson && Boolean(done[`${i}:listen`]),
-    build: !lesson && Boolean(done[`${i}:listen`]) && Boolean(done[`${i}:type`]),
-    test: !lesson && ['listen', 'type', 'build'].every((t) => done[`${i}:${t}`]),
+    build: !lesson && ['listen', 'type'].every((t) => done[`${i}:${t}`]),
+    exam: !lesson && ['listen', 'type', 'build'].every((t) => done[`${i}:${t}`]),
+    test: !lesson && ['listen', 'type', 'build', 'exam'].every((t) => done[`${i}:${t}`]),
     passed: Boolean(done[`${i}:test`]),
   };
 }
@@ -90,3 +91,7 @@ export function tiles(sentence, rand = Math.random) {
 
 /** Whether the tiles were put in the right order. Equal words are interchangeable. */
 export const builtRight = (chosen, sentence) => chosen.join(' ') === sentenceWords(sentence).join(' ');
+
+/** Whether an exam-practice answer is right: the chosen choice's index, or the typed text for a gap. */
+export const examRight = ([, choices, answer], given) =>
+  typeof choices === 'string' ? checkTyped(given, choices) === 'right' : given === answer;
