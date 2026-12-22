@@ -63,6 +63,8 @@ test('typed answers forgive case, punctuation and umlaut spelling, but not the a
   assert.equal(checkTyped('das Cafe', 'das Café'), 'right');
   assert.equal(checkTyped('das Café', 'das Café'), 'right');
   assert.equal(checkTyped('fünf', 'fünf'), 'right');
+  assert.equal(checkTyped('die U Bahn', 'die U-Bahn'), 'right');
+  assert.equal(checkTyped('U-Bahn', 'die U-Bahn'), 'article');
   assert.equal(checkTyped("wie gehts", "Wie geht's?"), 'right');
   assert.equal(checkTyped('Mutter', 'die Mutter'), 'article');
   assert.equal(checkTyped('der Mutter', 'die Mutter'), 'article');

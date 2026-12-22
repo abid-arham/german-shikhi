@@ -70,9 +70,9 @@ Twelve levels, each built on one theme from section 3, with one grammar step fro
 | 4 | খাবার ও পানীয় | Food, drink, café | ein/kein, *möchten* | Speaking 3 | 70 / 70 |
 | 5 | কেনাকাটা | Shopping, prices, clothes, colours | plurals, *Was kostet…?* | Reading 2 | 60 / 60 |
 | 6 | সময় ও দিন | Time, days, months, daily routine | am/um/im, separable verbs | Listening 3 | 60 / 60 |
-| 7 | বাসা | Home, rooms, furniture, rent | in/auf + dative | Reading 1 | 10 / 60 |
-| 8 | শহরে ও যাতায়াত | Town, transport, directions | mit/nach/zu, imperative | Listening 2, Reading 3 | 10 / 70 |
-| 9 | শরীর ও স্বাস্থ্য | Body, doctor, appointments | müssen/dürfen | Listening 3 | 10 / 40 |
+| 7 | বাসা | Home, rooms, furniture, rent | in/auf + dative | Reading 1 | 60 / 60 |
+| 8 | শহরে ও যাতায়াত | Town, transport, directions | mit/nach/zu, imperative | Listening 2, Reading 3 | 70 / 70 |
+| 9 | শরীর ও স্বাস্থ্য | Body, doctor, appointments | müssen/dürfen | Listening 3 | 40 / 40 |
 | 10 | কাজ ও পড়াশোনা | Work, school, courses | können/wollen, Perfekt | Speaking 2 | 5 / 50 |
 | 11 | অবসর ও আবহাওয়া | Free time, sport, weather | gern, und/aber/denn | Listening 1 | 5 / 50 |
 | 12 | সেবা ও চিঠি | Post, bank, police, messages | war/hatte, letter openings and closings | Writing 2 | 5 / 40 |
@@ -106,5 +106,5 @@ These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `passed`) a
 
 ## 9. What's still to write
 
-- About 265 more words to reach the targets in section 6 (levels 7–12), checked by a German speaker (words) and a Bangla speaker (meanings).
+- About 125 more words to reach the targets in section 6 (levels 10–12), checked by a German speaker (words) and a Bangla speaker (meanings).
 - The planned tasks in section 7, then the mock exam.

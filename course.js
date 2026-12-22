@@ -67,8 +67,9 @@ const withoutArticle = (s) => s.replace(/^(der|die|das) /, '');
 /** 'right', 'article' (the word is right but der/die/das is wrong or missing), or 'wrong'. */
 export function checkTyped(typed, de) {
   const [a, b] = [plain(typed), plain(de)];
-  if (a === b) return 'right';
-  if (a && withoutArticle(a) === withoutArticle(b)) return 'article';
+  const squash = (s) => s.replace(/ /g, ''); // U-Bahn, U Bahn and UBahn all count
+  if (squash(a) === squash(b)) return 'right';
+  if (a && squash(withoutArticle(a)) === squash(withoutArticle(b))) return 'article';
   return 'wrong';
 }
 
