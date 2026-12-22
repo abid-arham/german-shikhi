@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROUND, checkTyped, dayOf, levelState, nextLesson, passed, quiz, streakAfter } from './course.js';
+import { ROUND, builtRight, checkTyped, dayOf, levelState, nextLesson, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
 import { LEVELS, WORDS } from './words.js';
 
 test('the course is whole lessons of five different words', () => {
@@ -34,9 +34,11 @@ test('levels and their tasks open in order', () => {
   assert.ok(!s.lesson && s.listen && !s.type && !s.test, 'lessons done opens the listening game only');
   s = levelState(0, WORDS, cards, { '0:listen': true });
   assert.ok(s.type && !s.test, 'listening opens typing');
-  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true }).test, 'typing opens the test');
+  s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true });
+  assert.ok(s.build && !s.test, 'typing opens sentence building');
+  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:build': true }).test, 'sentence building opens the test');
 
-  const done = { '0:listen': true, '0:type': true, '0:test': true };
+  const done = { '0:listen': true, '0:type': true, '0:build': true, '0:test': true };
   assert.ok(levelState(0, WORDS, cards, done).passed);
   const next = levelState(1, WORDS, cards, done);
   assert.ok(next.open && next.lesson && !next.listen, 'passing the test opens the next level at its first lesson');
@@ -70,6 +72,28 @@ test('typed answers forgive case, punctuation and umlaut spelling, but not the a
   assert.equal(checkTyped('der Mutter', 'die Mutter'), 'article');
   assert.equal(checkTyped('die Vater', 'die Mutter'), 'wrong');
   assert.equal(checkTyped('', 'ja'), 'wrong');
+});
+
+test('every level has sentences to build, each a complete sentence with a meaning', () => {
+  for (const level of LEVELS) {
+    assert.ok(level.sentences.length >= 6, level.title);
+    for (const [de, bn] of level.sentences) {
+      assert.match(de, /^[A-ZÄÖÜ].*[.?!]$/, de);
+      assert.ok(bn && sentenceWords(de).length >= 3, de);
+    }
+  }
+});
+
+test('sentence tiles come shuffled and only the right order counts', () => {
+  const s = 'Der Kurs fängt um neun Uhr an.';
+  for (let k = 0; k < 20; k++) {
+    const t = tiles(s);
+    assert.deepEqual([...t].sort(), sentenceWords(s).sort());
+    assert.notDeepEqual(t, sentenceWords(s));
+  }
+  assert.deepEqual(sentenceWords('Die Rechnung, bitte.'), ['Die', 'Rechnung,', 'bitte']);
+  assert.ok(builtRight(['Der', 'Kurs', 'fängt', 'um', 'neun', 'Uhr', 'an'], s));
+  assert.ok(!builtRight(['Der', 'Kurs', 'um', 'neun', 'Uhr', 'fängt', 'an'], s));
 });
 
 test('the level test needs 80 percent', () => {

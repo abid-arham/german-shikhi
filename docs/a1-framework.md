@@ -87,7 +87,7 @@ Tasks open one after another, so each finished task unlocks the next.
 | 1 | 📘 Lessons (5 words each) | built | See, hear, then recall each word; missed words come back the same session |
 | 2 | 🎧 Listen and choose | built | Hear a word, pick its meaning from three |
 | 3 | ✍️ Type it | built | Type the German from the picture and meaning. Case, punctuation and ae/oe/ue/ss for ä/ö/ü/ß are forgiven; a wrong or missing der/die/das is not. Buttons for ä ö ü ß, since many phone keyboards lack them. |
-| 4 | 🧩 Build the sentence | planned | Put word tiles in order to practise the level's grammar step |
+| 4 | 🧩 Build the sentence | built | See a Bangla sentence and tap the German word tiles into order; 8 sentences per level, each using the level's grammar step. The sentences are chosen so the tiles fit only one correct order. |
 | 5 | 📝 Exam task | planned | A small version of the exam part the level trains (an announcement, a sign, a form, a 30-word message) |
 | 6 | 🗣️ Say it | planned | Record an answer to a speaking card; a mentor reviews it (paid plan) |
 | 7 | 🏆 Level test | built | Half listening, half reading; **80%** opens the next level and gives 20 bonus stars. It can be retaken. |
@@ -97,14 +97,14 @@ Reviews run across all levels: a word missed anywhere becomes due again and show
 ## 8. Rules the code enforces
 
 - Level 1 is open. Each later level opens when the level before it passes its test.
-- Inside a level: lessons in order, then the listening game, then typing, then the test.
+- Inside a level: lessons in order, then the listening game, typing, sentence building, then the test.
 - Each game and test asks 15 words picked at random from the level (or all of them in a smaller level), like each part of the exam.
 - Stars: +1 per remembered word or correct answer, +10 per finished lesson, +20 the first time a level test is passed.
 - Progress is stored per word, so new words can be added to a level without losing anyone's progress.
 
-These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `passed`) and are checked by `course.test.mjs`.
+These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `passed`) and are checked by `course.test.mjs`.
 
 ## 9. What's still to write
 
-- All 650 words are written (130 lessons). Every one still needs checking by a German speaker (words) and a Bangla speaker (meanings).
+- All 650 words (130 lessons) and 96 sentences are written. Every one still needs checking by a German speaker (German) and a Bangla speaker (meanings).
 - The planned tasks in section 7, then the mock exam.

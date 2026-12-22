@@ -1,8 +1,19 @@
 // The course as game levels. Each level follows one theme of the Goethe A1 exam (see docs/a1-framework.md).
-// Every 5 words make one lesson. Pictures are emoji, so no image files are needed.
+// Every 5 words make one lesson. Each level's sentences are for the sentence-building task;
+// they are chosen so their word tiles fit only one correct order.
+// Pictures are emoji, so no image files are needed.
 // Check every word with a German speaker and every meaning with a Bangla speaker before sharing.
 export const LEVELS = [
   { title: 'হ্যালো!', icon: '👋', grammar: 'ich / du / Sie, sein আর heißen: Ich heiße Rina. Ich bin aus Bangladesch.', exam: 'বলা ১: নিজের পরিচয় দেওয়া',
+    sentences: [
+      ['Ich heiße Rina.', 'আমার নাম রিনা।'],
+      ['Wie heißen Sie?', 'আপনার নাম কী?'],
+      ['Ich komme aus Bangladesch.', 'আমি বাংলাদেশ থেকে এসেছি।'],
+      ['Woher kommst du?', 'তুমি কোথা থেকে এসেছ?'],
+      ['Ich bin Karim.', 'আমি করিম।'],
+      ['Ich spreche Bengalisch.', 'আমি বাংলা বলি।'],
+      ['Sprechen Sie Deutsch?', 'আপনি কি জার্মান বলেন?'],
+      ['Er kommt aus Deutschland.', 'সে জার্মানি থেকে এসেছে।']],
     lessons: [
       ['শুভেচ্ছা', [
         ['Hallo', 'হ্যালো', '🙋'], ['Tschüss', 'বিদায়', '👋'], ['Guten Morgen', 'শুভ সকাল', '🌅'],
@@ -29,6 +40,15 @@ export const LEVELS = [
         ['Sie', 'আপনি', '🤵'], ['ihr', 'তোমরা', '👥'], ['Herr', 'জনাব', '🎩'],
         ['Frau', 'মিসেস', '👒'], ['Freut mich!', 'পরিচিত হয়ে খুশি হলাম', '😊']]]] },
   { title: 'সংখ্যা ও প্রশ্ন', icon: '🔢', grammar: 'প্রশ্ন: wer, was, wo… ক্রিয়া থাকে দ্বিতীয় জায়গায়।', exam: 'বলা ১: ফোন নম্বর বলা · লেখা ১: ফর্ম পূরণ',
+    sentences: [
+      ['Wie alt bist du?', 'তোমার বয়স কত?'],
+      ['Ich bin zwanzig Jahre alt.', 'আমার বয়স বিশ বছর।'],
+      ['Wo wohnen Sie?', 'আপনি কোথায় থাকেন?'],
+      ['Wie ist Ihre Telefonnummer?', 'আপনার ফোন নম্বর কী?'],
+      ['Wann ist Ihr Geburtstag?', 'আপনার জন্মদিন কবে?'],
+      ['Wie ist Ihre Adresse?', 'আপনার ঠিকানা কী?'],
+      ['Was ist das?', 'এটা কী?'],
+      ['Wer ist das?', 'উনি কে?']],
     lessons: [
       ['সংখ্যা ১–৫', [
         ['eins', 'এক', '1️⃣'], ['zwei', 'দুই', '2️⃣'], ['drei', 'তিন', '3️⃣'], ['vier', 'চার', '4️⃣'], ['fünf', 'পাঁচ', '5️⃣']]],
@@ -61,6 +81,15 @@ export const LEVELS = [
         ['das Alphabet', 'বর্ণমালা', '🔤'], ['der Buchstabe', 'অক্ষর', '🅰️'], ['schreiben', 'লেখা', '✏️'],
         ['lesen', 'পড়া', '📖'], ['die Zahl', 'সংখ্যা', '🔢']]]] },
   { title: 'পরিবার', icon: '👨‍👩‍👧', grammar: 'mein / dein (আমার / তোমার) আর haben: Ich habe einen Bruder.', exam: 'বলা ২: প্রশ্ন করা ও উত্তর দেওয়া',
+    sentences: [
+      ['Ich habe einen Bruder.', 'আমার একজন ভাই আছে।'],
+      ['Das ist meine Mutter.', 'ইনি আমার মা।'],
+      ['Hast du Geschwister?', 'তোমার কি ভাইবোন আছে?'],
+      ['Mein Vater heißt Rahim.', 'আমার বাবার নাম রহিম।'],
+      ['Meine Schwester wohnt in Dhaka.', 'আমার বোন ঢাকায় থাকে।'],
+      ['Ich bin verheiratet.', 'আমি বিবাহিত।'],
+      ['Wir haben zwei Kinder.', 'আমাদের দুটি সন্তান আছে।'],
+      ['Mein Mann kommt aus Deutschland.', 'আমার স্বামী জার্মানি থেকে এসেছেন।']],
     lessons: [
       ['পরিবার', [
         ['die Mutter', 'মা', '👩'], ['der Vater', 'বাবা', '👨'], ['der Bruder', 'ভাই', '👦'],
@@ -93,6 +122,15 @@ export const LEVELS = [
         ['das Haustier', 'পোষা প্রাণী', '🐾'], ['der Nachbar', 'প্রতিবেশী', '🏘️'], ['die Nachbarin', 'প্রতিবেশী (নারী)', '🏡'],
         ['der Kollege', 'সহকর্মী', '👔'], ['der Gast', 'অতিথি', '🛎️']]]] },
   { title: 'খাবার ও পানীয়', icon: '🍽️', grammar: 'ein / kein আর möchten: Ich möchte einen Kaffee.', exam: 'বলা ৩: কিছু চাওয়া',
+    sentences: [
+      ['Ich möchte einen Kaffee.', 'আমি একটা কফি চাই।'],
+      ['Ich esse kein Fleisch.', 'আমি মাংস খাই না।'],
+      ['Möchten Sie einen Tee?', 'আপনি কি চা নেবেন?'],
+      ['Ich trinke gern Wasser.', 'আমার পানি খেতে ভালো লাগে।'],
+      ['Das Essen ist lecker.', 'খাবারটা মজাদার।'],
+      ['Ich habe Hunger.', 'আমার খিদে পেয়েছে।'],
+      ['Die Rechnung, bitte.', 'বিলটা দিন, প্লিজ।'],
+      ['Ich nehme eine Suppe.', 'আমি একটা স্যুপ নেব।']],
     lessons: [
       ['খাবার', [
         ['das Brot', 'রুটি', '🍞'], ['der Apfel', 'আপেল', '🍎'], ['das Wasser', 'পানি', '💧'],
@@ -137,6 +175,15 @@ export const LEVELS = [
         ['der Teller', 'প্লেট', '🍽️'], ['der Löffel', 'চামচ', '🥄'], ['das Messer', 'ছুরি', '🔪'],
         ['die Gabel', 'কাঁটাচামচ', '🍴'], ['das Stück', 'টুকরা', '🍰']]]] },
   { title: 'কেনাকাটা', icon: '🛍️', grammar: 'বহুবচন আর দাম: Was kostet die Jacke?', exam: 'পড়া ২: বিজ্ঞাপন মেলানো',
+    sentences: [
+      ['Was kostet die Jacke?', 'জ্যাকেটটার দাম কত?'],
+      ['Die Schuhe sind teuer.', 'জুতাগুলো দামি।'],
+      ['Ich suche eine Hose.', 'আমি একটা প্যান্ট খুঁজছি।'],
+      ['Haben Sie das in Blau?', 'এটা কি নীল রঙে আছে?'],
+      ['Die Äpfel kosten zwei Euro.', 'আপেলগুলোর দাম দুই ইউরো।'],
+      ['Ich zahle mit Karte.', 'আমি কার্ডে দাম দেব।'],
+      ['Kann ich das anprobieren?', 'আমি কি এটা পরে দেখতে পারি?'],
+      ['Der Supermarkt ist heute geschlossen.', 'সুপারমার্কেট আজ বন্ধ।']],
     lessons: [
       ['কাপড়', [
         ['die Hose', 'প্যান্ট', '👖'], ['das Hemd', 'শার্ট', '👔'], ['der Schuh', 'জুতা', '👟'],
@@ -173,6 +220,15 @@ export const LEVELS = [
         ['die Kleidung', 'পোশাক', '👚'], ['die Größe', 'সাইজ', '📐'], ['die Farbe', 'রং', '🎨'],
         ['die Tüte', 'দোকানের ব্যাগ', '🛍️'], ['die Kasse', 'ক্যাশ কাউন্টার', '🧾']]]] },
   { title: 'সময় ও দিন', icon: '📅', grammar: 'am Montag, um 8 Uhr আর আলাদা হওয়া ক্রিয়া: Der Kurs fängt an.', exam: 'শোনা ৩: ফোনের মেসেজ',
+    sentences: [
+      ['Der Kurs fängt um neun Uhr an.', 'কোর্স নয়টায় শুরু হয়।'],
+      ['Ich stehe um sieben Uhr auf.', 'আমি সাতটায় ঘুম থেকে উঠি।'],
+      ['Am Montag arbeite ich.', 'সোমবার আমি কাজ করি।'],
+      ['Im Sommer ist es warm.', 'গ্রীষ্মে গরম থাকে।'],
+      ['Wie spät ist es?', 'কয়টা বাজে?'],
+      ['Es ist halb drei.', 'আড়াইটা বাজে।'],
+      ['Ich rufe dich morgen an.', 'আমি তোমাকে কাল ফোন করব।'],
+      ['Wir kaufen am Samstag ein.', 'আমরা শনিবার বাজার করি।']],
     lessons: [
       ['সপ্তাহের দিন', [
         ['der Montag', 'সোমবার', '📅'], ['der Dienstag', 'মঙ্গলবার', '📅'], ['der Mittwoch', 'বুধবার', '📅'],
@@ -211,6 +267,15 @@ export const LEVELS = [
         ['duschen', 'গোসল করা', '🚿'], ['frühstücken', 'নাশতা করা', '🥐'], ['anrufen', 'ফোন করা', '📞'],
         ['abholen', 'আনতে যাওয়া', '🚗'], ['mitkommen', 'সাথে আসা', '👫']]]] },
   { title: 'বাসা', icon: '🏠', grammar: 'কোথায় আছে: in / auf + Dativ: Das Buch ist auf dem Tisch.', exam: 'পড়া ১: ছোট নোট ও ইমেইল',
+    sentences: [
+      ['Das Buch ist auf dem Tisch.', 'বইটা টেবিলের ওপরে।'],
+      ['Die Katze ist unter dem Bett.', 'বিড়ালটা বিছানার নিচে।'],
+      ['Meine Wohnung hat drei Zimmer.', 'আমার ফ্ল্যাটে তিনটা রুম আছে।'],
+      ['Die Küche ist sehr klein.', 'রান্নাঘরটা খুব ছোট।'],
+      ['Die Miete ist teuer.', 'ভাড়া অনেক বেশি।'],
+      ['Wir ziehen im Mai um.', 'আমরা মে মাসে বাসা বদল করব।'],
+      ['Das Sofa steht im Wohnzimmer.', 'সোফাটা বসার ঘরে।'],
+      ['Der Schlüssel liegt neben der Lampe.', 'চাবিটা বাতির পাশে।']],
     lessons: [
       ['বাসা', [
         ['das Haus', 'বাড়ি', '🏠'], ['die Wohnung', 'ফ্ল্যাট', '🏢'], ['das Bett', 'বিছানা', '🛏️'],
@@ -249,6 +314,15 @@ export const LEVELS = [
         ['die Heizung', 'হিটার', '♨️'], ['das Licht', 'আলো', '💡'], ['der Müll', 'ময়লা', '🗑️'],
         ['die Dusche', 'শাওয়ার', '🚿'], ['die Toilette', 'টয়লেট', '🚽']]]] },
   { title: 'শহরে ও যাতায়াত', icon: '🚆', grammar: 'mit dem Bus, nach Berlin, zum Bahnhof আর আদেশ: Kommen Sie bitte!', exam: 'শোনা ২: ঘোষণা · পড়া ৩: সাইনবোর্ড',
+    sentences: [
+      ['Ich fahre mit dem Bus.', 'আমি বাসে যাই।'],
+      ['Wir fliegen nach Berlin.', 'আমরা বিমানে বার্লিন যাচ্ছি।'],
+      ['Wie komme ich zum Bahnhof?', 'রেলস্টেশনে কীভাবে যাব?'],
+      ['Gehen Sie geradeaus.', 'সোজা যান।'],
+      ['Gehen Sie nach links.', 'বাঁ দিকে যান।'],
+      ['Der Zug hat Verspätung.', 'ট্রেনটা দেরিতে আসছে।'],
+      ['Steigen Sie in Köln um.', 'কোলোনে ট্রেন বদলান।'],
+      ['Die Haltestelle ist hier rechts.', 'স্টপটা এখানে ডান দিকে।']],
     lessons: [
       ['যাতায়াত', [
         ['der Bus', 'বাস', '🚌'], ['der Zug', 'ট্রেন', '🚆'], ['das Auto', 'গাড়ি', '🚗'],
@@ -293,6 +367,15 @@ export const LEVELS = [
         ['der Eintritt', 'প্রবেশ', '🎟️'], ['frei', 'খালি', '🆓'], ['besetzt', 'ভর্তি', '⛔'],
         ['verboten', 'নিষিদ্ধ', '🚫'], ['die Information', 'তথ্যকেন্দ্র', 'ℹ️']]]] },
   { title: 'শরীর ও স্বাস্থ্য', icon: '🩺', grammar: 'müssen / dürfen: Ich muss zum Arzt.', exam: 'শোনা ৩: ডাক্তারের চেম্বারের মেসেজ',
+    sentences: [
+      ['Ich muss zum Arzt.', 'আমাকে ডাক্তারের কাছে যেতে হবে।'],
+      ['Mein Kopf tut weh.', 'আমার মাথা ব্যথা করছে।'],
+      ['Ich habe Fieber.', 'আমার জ্বর।'],
+      ['Sie müssen im Bett bleiben.', 'আপনাকে বিছানায় থাকতে হবে।'],
+      ['Ich brauche einen Termin.', 'আমার একটা অ্যাপয়েন্টমেন্ট দরকার।'],
+      ['Darf ich Wasser trinken?', 'আমি কি পানি খেতে পারি?'],
+      ['Sie müssen die Tabletten nehmen.', 'আপনাকে ট্যাবলেটগুলো খেতে হবে।'],
+      ['Rufen Sie einen Krankenwagen!', 'একটা অ্যাম্বুলেন্স ডাকুন!']],
     lessons: [
       ['শরীর', [
         ['das Auge', 'চোখ', '👁️'], ['das Ohr', 'কান', '👂'], ['die Nase', 'নাক', '👃'],
@@ -319,6 +402,15 @@ export const LEVELS = [
         ['müssen', 'করতেই হবে', '❗'], ['dürfen', 'অনুমতি থাকা', '✅'], ['sollen', 'উচিত', '👆'],
         ['liegen', 'শুয়ে থাকা', '🛌'], ['bleiben', 'থেকে যাওয়া', '🏠']]]] },
   { title: 'কাজ ও পড়াশোনা', icon: '💼', grammar: 'können / wollen আর অতীত (Perfekt): Ich habe gelernt.', exam: 'বলা ২: কাজ নিয়ে প্রশ্ন',
+    sentences: [
+      ['Ich kann gut kochen.', 'আমি ভালো রান্না করতে পারি।'],
+      ['Ich will Deutsch lernen.', 'আমি জার্মান শিখতে চাই।'],
+      ['Ich habe gestern gearbeitet.', 'আমি গতকাল কাজ করেছি।'],
+      ['Was sind Sie von Beruf?', 'আপনার পেশা কী?'],
+      ['Ich bin Krankenschwester.', 'আমি নার্স।'],
+      ['Wir haben viel gelernt.', 'আমরা অনেক শিখেছি।'],
+      ['Können Sie das bitte erklären?', 'আপনি কি এটা বুঝিয়ে বলতে পারবেন?'],
+      ['Er arbeitet in einer Firma.', 'সে একটা কোম্পানিতে কাজ করে।']],
     lessons: [
       ['কাজ ও কোর্স', [
         ['die Arbeit', 'কাজ', '🏭'], ['der Beruf', 'পেশা', '👷'], ['der Lehrer', 'শিক্ষক', '👨‍🏫'],
@@ -351,6 +443,15 @@ export const LEVELS = [
         ['gearbeitet', 'কাজ করেছে', '🏗️'], ['gelernt', 'শিখেছে', '📗'], ['gegessen', 'খেয়েছে', '🍽️'],
         ['geschlafen', 'ঘুমিয়েছে', '💤'], ['gesehen', 'দেখেছে', '👀']]]] },
   { title: 'অবসর ও আবহাওয়া', icon: '🌤️', grammar: 'gern আর und / aber / denn: Ich lese gern, aber…', exam: 'শোনা ১: ছোট কথোপকথন',
+    sentences: [
+      ['Ich spiele gern Fußball.', 'আমার ফুটবল খেলতে ভালো লাগে।'],
+      ['Das Wetter ist heute schön.', 'আজ আবহাওয়া সুন্দর।'],
+      ['Ich lese gern, aber mein Bruder nicht.', 'আমার পড়তে ভালো লাগে, কিন্তু আমার ভাইয়ের না।'],
+      ['Wir bleiben zu Hause, denn es ist kalt.', 'আমরা বাসায় থাকছি, কারণ ঠান্ডা।'],
+      ['Möchtest du ins Kino gehen?', 'তুমি কি সিনেমা দেখতে যেতে চাও?'],
+      ['Am Wochenende schwimme ich.', 'সপ্তাহান্তে আমি সাঁতার কাটি।'],
+      ['Hörst du gern Musik?', 'তোমার কি গান শুনতে ভালো লাগে?'],
+      ['Im Winter gibt es Schnee.', 'শীতে তুষার পড়ে।']],
     lessons: [
       ['আবহাওয়া', [
         ['das Wetter', 'আবহাওয়া', '🌤️'], ['die Sonne', 'সূর্য', '🌞'], ['der Regen', 'বৃষ্টি', '🌧️'],
@@ -383,6 +484,15 @@ export const LEVELS = [
         ['und', 'এবং', '➕'], ['oder', 'অথবা', '🔀'], ['aber', 'কিন্তু', '↩️'],
         ['denn', 'কারণ', '💡'], ['auch', '-ও', '🔁']]]] },
   { title: 'সেবা ও চিঠি', icon: '✉️', grammar: 'war / hatte আর চিঠির শুরু-শেষ: Liebe Anna, … Viele Grüße', exam: 'লেখা ২: ছোট মেসেজ লেখা (৩০ শব্দ)',
+    sentences: [
+      ['Ich war gestern krank.', 'আমি গতকাল অসুস্থ ছিলাম।'],
+      ['Ich hatte keine Zeit.', 'আমার সময় ছিল না।'],
+      ['Leider kann ich nicht kommen.', 'দুঃখিত, আমি আসতে পারব না।'],
+      ['Ich möchte ein Paket schicken.', 'আমি একটা পার্সেল পাঠাতে চাই।'],
+      ['Bitte füllen Sie das Formular aus.', 'অনুগ্রহ করে ফর্মটি পূরণ করুন।'],
+      ['Vielen Dank für die Einladung!', 'দাওয়াতের জন্য অনেক ধন্যবাদ!'],
+      ['Ich brauche ein Konto.', 'আমার একটা অ্যাকাউন্ট দরকার।'],
+      ['Wo bekomme ich eine Briefmarke?', 'ডাকটিকিট কোথায় পাব?']],
     lessons: [
       ['ডাকঘর ও অফিস', [
         ['die Post', 'ডাকঘর', '📮'], ['der Brief', 'চিঠি', '✉️'], ['die Polizei', 'পুলিশ', '👮'],

@@ -28,7 +28,7 @@ export const shuffle = (a, rand = Math.random) => a.map((x) => [rand(), x]).sort
 
 /**
  * Where a level stands. A level opens when the one before it passes its test.
- * Inside a level, tasks open in order: the lessons, then listening, then typing, then the level test.
+ * Inside a level, tasks open in order: the lessons, listening, typing, sentence building, then the level test.
  */
 export function levelState(i, words, cards, done) {
   const own = words.filter((w) => w.level === i);
@@ -39,7 +39,8 @@ export function levelState(i, words, cards, done) {
     lesson,
     listen: !lesson,
     type: !lesson && Boolean(done[`${i}:listen`]),
-    test: !lesson && Boolean(done[`${i}:listen`]) && Boolean(done[`${i}:type`]),
+    build: !lesson && Boolean(done[`${i}:listen`]) && Boolean(done[`${i}:type`]),
+    test: !lesson && ['listen', 'type', 'build'].every((t) => done[`${i}:${t}`]),
     passed: Boolean(done[`${i}:test`]),
   };
 }
@@ -74,3 +75,18 @@ export function checkTyped(typed, de) {
 }
 
 export const passed = (right, total) => right >= Math.ceil(total * PASS);
+
+/** A sentence's words as tiles, without its final . ? or ! (a comma stays on its word). */
+export const sentenceWords = (s) => s.replace(/[.?!]$/, '').split(' ');
+
+/** The tiles in random order, never already in the right order. */
+export function tiles(sentence, rand = Math.random) {
+  const words = sentenceWords(sentence);
+  if (new Set(words).size < 2) return words;
+  let out;
+  do out = shuffle(words, rand); while (out.join(' ') === words.join(' '));
+  return out;
+}
+
+/** Whether the tiles were put in the right order. Equal words are interchangeable. */
+export const builtRight = (chosen, sentence) => chosen.join(' ') === sentenceWords(sentence).join(' ');

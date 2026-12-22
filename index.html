@@ -32,6 +32,9 @@
   .card b { display: block; color: #666; font-size: .85rem; font-weight: 400; }
   input { font: inherit; font-size: 1.5rem; padding: .8rem 1rem; border: 2px solid #2d3e50; border-radius: 1rem; text-align: center; width: 100%; }
   .keys > button { font-size: 1.3rem; padding: .6rem; }
+  .line, .bank { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 3.6rem; padding: .5rem; }
+  .line { border-bottom: 2px dashed #c9bfa9; }
+  .tile { font-family: system-ui, sans-serif; font-size: 1.15rem; padding: .6rem .85rem; border-radius: .75rem; }
 </style>
 </head>
 <body>
@@ -39,7 +42,7 @@
 <script type="module">
 import { LEVELS, WORDS } from './words.js';
 import { isDue, review } from './srs.js';
-import { PASS, STARS, checkTyped, dayOf, levelState, passed, quiz, sample, shuffle, streakAfter } from './course.js';
+import { PASS, STARS, builtRight, checkTyped, dayOf, levelState, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
 
 const KEY = 'german-shikhi:v2';
 const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { cards: {}, stars: 0, streak: 0 };
@@ -135,6 +138,7 @@ function levelScreen(i) {
         onclick: () => start([], s.lesson.words, i) })),
       task('🎧 শুনে বাছো', { done: Boolean(state.done[`${i}:listen`]), open: s.listen, onclick: () => startQuiz(i, 'listen') }),
       task('✍️ লিখে দেখো', { done: Boolean(state.done[`${i}:type`]), open: s.type, onclick: () => startTyping(i) }),
+      task('🧩 বাক্য সাজাও', { done: Boolean(state.done[`${i}:build`]), open: s.build, onclick: () => startBuild(i) }),
       // The test can be retaken, so it never shows as done; the level map shows ✅ once passed.
       h('button', { disabled: !s.test, className: s.test ? 'yes' : 'soft', onclick: () => startQuiz(i, 'test') },
         h('span', { textContent: `🏆 লেভেল পরীক্ষা${s.passed ? ' (পাস)' : ''}` }),
@@ -215,6 +219,7 @@ function ask() {
   const q = session.questions.shift();
   if (!q) return endQuiz();
   if (session.mode === 'type') return typeCard(q.word);
+  if (session.mode === 'build') return buildCard(q.sentence);
   const w = q.word;
   const hear = q.kind === 'listen';
   const nextBtn = h('button', { textContent: 'পরের প্রশ্ন', onclick: ask, hidden: true });
@@ -282,6 +287,48 @@ function typeCard(w) {
   input.focus();
 }
 
+/** Sentence building: tap the German word tiles into the right order. */
+function startBuild(i) {
+  const questions = shuffle(LEVELS[i].sentences).map((sentence) => ({ sentence }));
+  session = { level: i, mode: 'build', right: 0, questions, total: questions.length };
+  ask();
+}
+
+function buildCard([de, bn]) {
+  const pool = tiles(de);
+  const chosen = []; // positions in pool, in the order tapped
+  const line = h('div', { className: 'line' });
+  const bank = h('div', { className: 'bank' });
+  const feedback = h('div', { className: 'grow' });
+  const nextBtn = h('button', { textContent: 'পরের বাক্য', onclick: ask, hidden: true });
+  let checked = false;
+  const draw = () => {
+    // Tap a tile below to add it; tap a placed tile to send it back.
+    line.replaceChildren(...chosen.map((k, j) => h('button', { className: 'tile', textContent: pool[k], disabled: checked,
+      onclick: () => { chosen.splice(j, 1); draw(); } })));
+    bank.replaceChildren(...pool.map((t, k) => h('button', { className: 'tile soft', textContent: t, disabled: checked || chosen.includes(k),
+      onclick: () => { chosen.push(k); draw(); } })));
+    check.disabled = chosen.length !== pool.length;
+  };
+  const check = h('button', { textContent: 'মিলিয়ে দেখুন', onclick: () => {
+    checked = true;
+    const right = builtRight(chosen.map((k) => pool[k]), de);
+    if (right) session.right += 1;
+    draw();
+    check.remove();
+    feedback.replaceChildren(h('p', { className: 'bn', textContent: right ? '✓ ঠিক!' : '✗ হয়নি। সঠিক বাক্য:' }),
+      h('p', { className: 'de', style: 'font-size:1.5rem', textContent: de }),
+      h('button', { className: 'soft', textContent: '🔊 শুনুন', onclick: () => say(de) }));
+    say(de);
+    nextBtn.hidden = false;
+  } });
+  show(h('p', { className: 'step', textContent: `🧩 বাক্য সাজাও · ${n(session.total - session.questions.length)}/${n(session.total)}` }),
+    h('p', { className: 'bn', textContent: bn }),
+    h('p', { className: 'hint', textContent: 'জার্মান শব্দগুলো ঠিক ক্রমে সাজান। ভুল হলে সাজানো শব্দে চাপ দিয়ে ফেরত আনুন।' }),
+    line, bank, feedback, check, nextBtn);
+  draw();
+}
+
 function endQuiz() {
   const { level: i, mode, right, total } = session;
   const score = `${n(right)}/${n(total)} ঠিক`;
@@ -291,7 +338,10 @@ function endQuiz() {
     reward(stars, 'শোনা শেষ!', '🎧', score, 'এবার লিখে দেখার পালা খুলে গেছে।');
   } else if (mode === 'type') {
     state.done[`${i}:type`] = true;
-    reward(stars, 'লেখা শেষ!', '✍️', score, 'এবার লেভেল পরীক্ষা খুলে গেছে।');
+    reward(stars, 'লেখা শেষ!', '✍️', score, 'এবার বাক্য সাজানোর পালা খুলে গেছে।');
+  } else if (mode === 'build') {
+    state.done[`${i}:build`] = true;
+    reward(stars, 'বাক্য সাজানো শেষ!', '🧩', score, 'এবার লেভেল পরীক্ষা খুলে গেছে।');
   } else if (passed(right, total)) {
     if (!state.done[`${i}:test`]) stars += STARS.levelPassed;
     state.done[`${i}:test`] = true;
