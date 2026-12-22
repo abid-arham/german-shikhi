@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dayOf, nextLesson, streakAfter } from './course.js';
-import { WORDS } from './words.js';
+import { dayOf, levelState, nextLesson, passed, quiz, streakAfter } from './course.js';
+import { LEVELS, WORDS } from './words.js';
 
 test('the course is whole lessons of five different words', () => {
-  assert.equal(WORDS.length % 5, 0);
+  for (const level of LEVELS) for (const [, words] of level.lessons) assert.equal(words.length, 5, level.title);
   assert.equal(new Set(WORDS.map((w) => w.de)).size, WORDS.length);
-  for (const w of WORDS) assert.ok(w.de && w.bn && w.pic && w.topic, JSON.stringify(w));
+  for (const w of WORDS) assert.ok(w.de && w.bn && w.pic && w.topic && w.level >= 0, JSON.stringify(w));
+  // Listening answers are told apart by their Bangla meaning, so it must be unique inside a level.
+  LEVELS.forEach((_, i) => {
+    const own = WORDS.filter((w) => w.level === i);
+    assert.equal(new Set(own.map((w) => w.bn)).size, own.length, LEVELS[i].title);
+  });
 });
 
 test('the next lesson is the first five words not yet studied', () => {
@@ -16,6 +21,40 @@ test('the next lesson is the first five words not yet studied', () => {
   assert.equal(lesson.number, 2);
   assert.deepEqual(lesson.words.map((w) => w.de), WORDS.slice(7, 10).map((w) => w.de));
   assert.equal(nextLesson(WORDS, Object.fromEntries(WORDS.map((w) => [w.de, {}]))), null);
+});
+
+test('levels and their tasks open in order', () => {
+  const cards = {};
+  let s = levelState(0, WORDS, cards, {});
+  assert.ok(s.open && s.lesson && !s.listen && !s.test);
+  assert.equal(levelState(1, WORDS, cards, {}).open, false);
+
+  for (const w of s.words) cards[w.de] = {};
+  s = levelState(0, WORDS, cards, {});
+  assert.ok(!s.lesson && s.listen && !s.test, 'lessons done opens the listening game only');
+  assert.ok(levelState(0, WORDS, cards, { '0:listen': true }).test, 'the listening game opens the test');
+
+  const done = { '0:listen': true, '0:test': true };
+  assert.ok(levelState(0, WORDS, cards, done).passed);
+  const next = levelState(1, WORDS, cards, done);
+  assert.ok(next.open && next.lesson && !next.listen, 'passing the test opens the next level at its first lesson');
+});
+
+test('a quiz asks every word once with three different choices', () => {
+  const words = WORDS.filter((w) => w.level === 0);
+  const q = quiz(words, ['read', 'listen']);
+  assert.deepEqual(q.map((x) => x.word.de).sort(), words.map((w) => w.de).sort());
+  assert.deepEqual(q.slice(0, 2).map((x) => x.kind), ['read', 'listen']);
+  for (const x of q) {
+    assert.equal(new Set(x.choices).size, 3);
+    assert.ok(x.choices.includes(x.word));
+  }
+});
+
+test('the level test needs 80 percent', () => {
+  assert.ok(passed(12, 15));
+  assert.ok(!passed(11, 15));
+  assert.ok(passed(8, 10) && !passed(7, 10));
 });
 
 test('the streak grows on consecutive days and restarts after a gap', () => {

@@ -6,7 +6,9 @@ German for Bangla speakers, built around the Goethe A1 exam. Everything is expla
 
 ## What works now
 
-There are 20 lessons of 5 words each (100 words: greetings, numbers, family, food, home, travel, pronouns, everyday verbs, question words, days, colours, body, clothes, places in town and more). Each day brings one new lesson plus any words due for review, and you can take another lesson if you want more. For each word you see a picture, the German and the Bangla meaning, and can hear it. Then you try to recall the German from the picture and meaning, and say whether you remembered. Words you miss come back before the session ends. Words you remember come back after 1, 3, 7, 14, then 30 days. You earn a star for each word you remember and 10 for each finished lesson, and a streak counts the days in a row you study. Progress is saved in your browser, so there's no sign-up.
+The course is a game of 12 levels, one per theme of the Goethe A1 exam (greetings, numbers, family, food, shopping, time, home, town, health, work, free time, services). Level 1 is open; the rest are locked. Inside a level, tasks unlock in order: lessons of 5 words, then a listening game, then a level test. Scoring 80% on the test opens the next level. Each level also shows the grammar step it teaches and the exam part it prepares for. The full structure is in [docs/a1-framework.md](docs/a1-framework.md).
+
+In a lesson you see a picture, the German and the Bangla meaning, and can hear the word. Then you try to recall the German and say whether you remembered. Words you miss come back before the session ends, and words missed in a game or test come back in reviews. Remembered words come back after 1, 3, 7, 14, then 30 days. You earn stars for remembered words, correct answers, finished lessons and passed levels, and a streak counts the days in a row you study. Progress is saved in your browser, so there's no sign-up.
 
 Sound uses the phone's built-in German voice. If a phone has none, it says so and explains how to add one.
 
@@ -14,7 +16,7 @@ Sound uses the phone's built-in German voice. If a phone has none, it says so an
 
 ```bash
 npm start   # serves the page on http://localhost:8000
-npm test    # checks the review schedule and lessons
+npm test    # checks the review schedule, lessons and level unlocking
 ```
 
 No install step: it's plain HTML and JavaScript, so it needs no build.
