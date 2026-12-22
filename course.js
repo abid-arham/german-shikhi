@@ -28,7 +28,7 @@ export const shuffle = (a, rand = Math.random) => a.map((x) => [rand(), x]).sort
 
 /**
  * Where a level stands. A level opens when the one before it passes its test.
- * Inside a level, tasks open in order: the lessons, then the listening game, then the level test.
+ * Inside a level, tasks open in order: the lessons, then listening, then typing, then the level test.
  */
 export function levelState(i, words, cards, done) {
   const own = words.filter((w) => w.level === i);
@@ -38,18 +38,37 @@ export function levelState(i, words, cards, done) {
     words: own,
     lesson,
     listen: !lesson,
-    test: !lesson && Boolean(done[`${i}:listen`]),
+    type: !lesson && Boolean(done[`${i}:listen`]),
+    test: !lesson && Boolean(done[`${i}:listen`]) && Boolean(done[`${i}:type`]),
     passed: Boolean(done[`${i}:test`]),
   };
 }
 
-/** One question per word, in random order. Each offers the word and two others from the same list. */
+/** Each game and test asks this many words, like each part of the Goethe exam (15 questions). */
+export const ROUND = 15;
+export const sample = (words, rand = Math.random) => shuffle(words, rand).slice(0, ROUND);
+
+/** One question per sampled word. Each offers the word and two others from the whole list. */
 export function quiz(words, kinds, rand = Math.random) {
-  return shuffle(words, rand).map((word, j) => ({
+  return sample(words, rand).map((word, j) => ({
     word,
     kind: kinds[j % kinds.length],
     choices: shuffle([word, ...shuffle(words.filter((w) => w !== word), rand).slice(0, 2)], rand),
   }));
+}
+
+/** Typed German, made comparable: case, punctuation and extra spaces don't count, and ae/oe/ue/ss stand for ä/ö/ü/ß. */
+const plain = (s) => s.toLowerCase()
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+const withoutArticle = (s) => s.replace(/^(der|die|das) /, '');
+
+/** 'right', 'article' (the word is right but der/die/das is wrong or missing), or 'wrong'. */
+export function checkTyped(typed, de) {
+  const [a, b] = [plain(typed), plain(de)];
+  if (a === b) return 'right';
+  if (a && withoutArticle(a) === withoutArticle(b)) return 'article';
+  return 'wrong';
 }
 
 export const passed = (right, total) => right >= Math.ceil(total * PASS);

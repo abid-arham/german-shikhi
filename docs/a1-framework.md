@@ -64,9 +64,9 @@ Twelve levels, each built on one theme from section 3, with one grammar step fro
 
 | # | Level | Theme | Grammar step | Exam part it trains | Words now / target |
 |---|---|---|---|---|---|
-| 1 | হ্যালো! | Person: greeting, introducing yourself | ich/du/Sie, *sein*, *heißen* | Speaking 1 | 15 / 40 |
-| 2 | সংখ্যা ও প্রশ্ন | Numbers, phone, age, alphabet | W-questions, verb second | Speaking 1, Writing 1 | 15 / 60 |
-| 3 | পরিবার | Family and relationships | mein/dein, *haben*, accusative | Speaking 2 | 10 / 50 |
+| 1 | হ্যালো! | Person: greeting, introducing yourself | ich/du/Sie, *sein*, *heißen* | Speaking 1 | 40 / 40 |
+| 2 | সংখ্যা ও প্রশ্ন | Numbers, phone, age, alphabet | W-questions, verb second | Speaking 1, Writing 1 | 60 / 60 |
+| 3 | পরিবার | Family and relationships | mein/dein, *haben*, accusative | Speaking 2 | 50 / 50 |
 | 4 | খাবার ও পানীয় | Food, drink, café | ein/kein, *möchten* | Speaking 3 | 15 / 70 |
 | 5 | কেনাকাটা | Shopping, prices, clothes, colours | plurals, *Was kostet…?* | Reading 2 | 10 / 60 |
 | 6 | সময় ও দিন | Time, days, months, daily routine | am/um/im, separable verbs | Listening 3 | 10 / 60 |
@@ -86,7 +86,7 @@ Tasks open one after another, so each finished task unlocks the next.
 |---|---|---|---|
 | 1 | 📘 Lessons (5 words each) | built | See, hear, then recall each word; missed words come back the same session |
 | 2 | 🎧 Listen and choose | built | Hear a word, pick its meaning from three |
-| 3 | ✍️ Type it | planned | Type the German word from the picture and meaning |
+| 3 | ✍️ Type it | built | Type the German from the picture and meaning. Case, punctuation and ae/oe/ue/ss for ä/ö/ü/ß are forgiven; a wrong or missing der/die/das is not. Buttons for ä ö ü ß, since many phone keyboards lack them. |
 | 4 | 🧩 Build the sentence | planned | Put word tiles in order to practise the level's grammar step |
 | 5 | 📝 Exam task | planned | A small version of the exam part the level trains (an announcement, a sign, a form, a 30-word message) |
 | 6 | 🗣️ Say it | planned | Record an answer to a speaking card; a mentor reviews it (paid plan) |
@@ -97,13 +97,14 @@ Reviews run across all levels: a word missed anywhere becomes due again and show
 ## 8. Rules the code enforces
 
 - Level 1 is open. Each later level opens when the level before it passes its test.
-- Inside a level: lessons in order, then the listening game, then the test.
+- Inside a level: lessons in order, then the listening game, then typing, then the test.
+- Each game and test asks 15 words picked at random from the level (or all of them in a smaller level), like each part of the exam.
 - Stars: +1 per remembered word or correct answer, +10 per finished lesson, +20 the first time a level test is passed.
 - Progress is stored per word, so new words can be added to a level without losing anyone's progress.
 
-These rules live in `course.js` (`levelState`, `quiz`, `passed`) and are checked by `course.test.mjs`.
+These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `passed`) and are checked by `course.test.mjs`.
 
 ## 9. What's still to write
 
-- About 525 more words to reach the targets in section 6, checked by a German speaker (words) and a Bangla speaker (meanings).
+- About 420 more words to reach the targets in section 6 (levels 4–12), checked by a German speaker (words) and a Bangla speaker (meanings).
 - The planned tasks in section 7, then the mock exam.

@@ -30,6 +30,8 @@
   .list > button { display: flex; justify-content: space-between; gap: .5rem; text-align: left; font-size: 1.1rem; }
   .card { background: #fff; border-radius: 1rem; padding: .75rem 1rem; text-align: left; font-size: 1rem; }
   .card b { display: block; color: #666; font-size: .85rem; font-weight: 400; }
+  input { font: inherit; font-size: 1.5rem; padding: .8rem 1rem; border: 2px solid #2d3e50; border-radius: 1rem; text-align: center; width: 100%; }
+  .keys > button { font-size: 1.3rem; padding: .6rem; }
 </style>
 </head>
 <body>
@@ -37,7 +39,7 @@
 <script type="module">
 import { LEVELS, WORDS } from './words.js';
 import { isDue, review } from './srs.js';
-import { PASS, STARS, dayOf, levelState, passed, quiz, shuffle, streakAfter } from './course.js';
+import { PASS, STARS, checkTyped, dayOf, levelState, passed, quiz, sample, shuffle, streakAfter } from './course.js';
 
 const KEY = 'german-shikhi:v2';
 const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { cards: {}, stars: 0, streak: 0 };
@@ -132,6 +134,7 @@ function levelScreen(i) {
         done: !current || j + 1 < current, open: j + 1 === current,
         onclick: () => start([], s.lesson.words, i) })),
       task('🎧 শুনে বাছো', { done: Boolean(state.done[`${i}:listen`]), open: s.listen, onclick: () => startQuiz(i, 'listen') }),
+      task('✍️ লিখে দেখো', { done: Boolean(state.done[`${i}:type`]), open: s.type, onclick: () => startTyping(i) }),
       // The test can be retaken, so it never shows as done; the level map shows ✅ once passed.
       h('button', { disabled: !s.test, className: s.test ? 'yes' : 'soft', onclick: () => startQuiz(i, 'test') },
         h('span', { textContent: `🏆 লেভেল পরীক্ষা${s.passed ? ' (পাস)' : ''}` }),
@@ -211,6 +214,7 @@ function startQuiz(i, mode) {
 function ask() {
   const q = session.questions.shift();
   if (!q) return endQuiz();
+  if (session.mode === 'type') return typeCard(q.word);
   const w = q.word;
   const hear = q.kind === 'listen';
   const nextBtn = h('button', { textContent: 'পরের প্রশ্ন', onclick: ask, hidden: true });
@@ -239,13 +243,55 @@ function ask() {
   if (hear) say(w.de);
 }
 
+/** Typing practice: see the picture and meaning, type the German. */
+function startTyping(i) {
+  const questions = sample(level(i).words).map((word) => ({ word }));
+  session = { level: i, mode: 'type', right: 0, questions, total: questions.length };
+  ask();
+}
+
+function typeCard(w) {
+  const input = h('input', { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, lang: 'de', enterKeyHint: 'done' });
+  input.setAttribute('autocorrect', 'off');
+  const feedback = h('div', { className: 'grow' });
+  const nextBtn = h('button', { textContent: 'পরের শব্দ', onclick: ask, hidden: true });
+  // Many phone keyboards here have no German letters, so offer them as buttons.
+  const keys = h('div', { className: 'row keys' }, ...['ä', 'ö', 'ü', 'ß'].map((k) => h('button', { className: 'soft', type: 'button', textContent: k,
+    onclick: () => { input.setRangeText(k, input.selectionStart, input.selectionEnd, 'end'); input.focus(); } })));
+  const check = h('button', { textContent: 'মিলিয়ে দেখুন', onclick: () => {
+    if (!input.value.trim()) return input.focus();
+    const result = checkTyped(input.value, w.de);
+    if (result === 'right') session.right += 1;
+    else { state.cards[w.de] = review(state.cards[w.de], false); save(); } // comes back in reviews
+    input.disabled = true;
+    keys.remove();
+    check.remove();
+    feedback.replaceChildren(
+      h('p', { className: 'bn', textContent: { right: '✓ ঠিক!', article: '✗ শব্দ ঠিক, কিন্তু der / die / das ভুল।', wrong: '✗ হয়নি। সঠিক উত্তর:' }[result] }),
+      german(w));
+    say(w.de);
+    nextBtn.hidden = false;
+    nextBtn.focus();
+  } });
+  input.onkeydown = (e) => { if (e.key === 'Enter' && !input.disabled) check.click(); };
+  const hasArticle = /^(der|die|das) /.test(w.de);
+  show(h('p', { className: 'step', textContent: `✍️ লিখে দেখো · ${n(session.total - session.questions.length)}/${n(session.total)}` }),
+    h('div', { className: 'pic', textContent: w.pic }), h('p', { className: 'bn', textContent: w.bn }),
+    h('p', { className: 'hint', textContent: hasArticle ? 'জার্মানে লিখুন, der / die / das সহ।' : 'জার্মানে লিখুন।' }),
+    input, keys, feedback, check, nextBtn);
+  input.focus();
+}
+
 function endQuiz() {
   const { level: i, mode, right, total } = session;
   const score = `${n(right)}/${n(total)} ঠিক`;
   let stars = right * STARS.correct;
   if (mode === 'listen') {
     state.done[`${i}:listen`] = true;
-    reward(stars, 'শোনা শেষ!', '🎧', score, 'এবার লেভেল পরীক্ষা খুলে গেছে।');
+    reward(stars, 'শোনা শেষ!', '🎧', score, 'এবার লিখে দেখার পালা খুলে গেছে।');
+  } else if (mode === 'type') {
+    state.done[`${i}:type`] = true;
+    reward(stars, 'লেখা শেষ!', '✍️', score, 'এবার লেভেল পরীক্ষা খুলে গেছে।');
   } else if (passed(right, total)) {
     if (!state.done[`${i}:test`]) stars += STARS.levelPassed;
     state.done[`${i}:test`] = true;

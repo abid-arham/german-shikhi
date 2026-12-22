@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dayOf, levelState, nextLesson, passed, quiz, streakAfter } from './course.js';
+import { ROUND, checkTyped, dayOf, levelState, nextLesson, passed, quiz, streakAfter } from './course.js';
 import { LEVELS, WORDS } from './words.js';
 
 test('the course is whole lessons of five different words', () => {
@@ -31,24 +31,40 @@ test('levels and their tasks open in order', () => {
 
   for (const w of s.words) cards[w.de] = {};
   s = levelState(0, WORDS, cards, {});
-  assert.ok(!s.lesson && s.listen && !s.test, 'lessons done opens the listening game only');
-  assert.ok(levelState(0, WORDS, cards, { '0:listen': true }).test, 'the listening game opens the test');
+  assert.ok(!s.lesson && s.listen && !s.type && !s.test, 'lessons done opens the listening game only');
+  s = levelState(0, WORDS, cards, { '0:listen': true });
+  assert.ok(s.type && !s.test, 'listening opens typing');
+  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true }).test, 'typing opens the test');
 
-  const done = { '0:listen': true, '0:test': true };
+  const done = { '0:listen': true, '0:type': true, '0:test': true };
   assert.ok(levelState(0, WORDS, cards, done).passed);
   const next = levelState(1, WORDS, cards, done);
   assert.ok(next.open && next.lesson && !next.listen, 'passing the test opens the next level at its first lesson');
 });
 
-test('a quiz asks every word once with three different choices', () => {
+test('a quiz asks 15 different words with three different choices each', () => {
   const words = WORDS.filter((w) => w.level === 0);
+  assert.ok(words.length > ROUND);
   const q = quiz(words, ['read', 'listen']);
-  assert.deepEqual(q.map((x) => x.word.de).sort(), words.map((w) => w.de).sort());
+  assert.equal(q.length, ROUND);
+  assert.equal(new Set(q.map((x) => x.word)).size, ROUND);
+  assert.equal(quiz(words.slice(0, 5), ['read']).length, 5, 'a small level asks every word');
   assert.deepEqual(q.slice(0, 2).map((x) => x.kind), ['read', 'listen']);
   for (const x of q) {
     assert.equal(new Set(x.choices).size, 3);
     assert.ok(x.choices.includes(x.word));
   }
+});
+
+test('typed answers forgive case, punctuation and umlaut spelling, but not the article', () => {
+  assert.equal(checkTyped('die mutter', 'die Mutter'), 'right');
+  assert.equal(checkTyped('  Der   Fuss ', 'der Fuß'), 'right');
+  assert.equal(checkTyped('fuenf', 'fünf'), 'right');
+  assert.equal(checkTyped("wie gehts", "Wie geht's?"), 'right');
+  assert.equal(checkTyped('Mutter', 'die Mutter'), 'article');
+  assert.equal(checkTyped('der Mutter', 'die Mutter'), 'article');
+  assert.equal(checkTyped('die Vater', 'die Mutter'), 'wrong');
+  assert.equal(checkTyped('', 'ja'), 'wrong');
 });
 
 test('the level test needs 80 percent', () => {
