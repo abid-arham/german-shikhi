@@ -6,7 +6,7 @@ German for Bangla speakers, built around the Goethe A1 exam. Everything is expla
 
 ## What works now
 
-There are 10 lessons of 5 words each (50 words: greetings, numbers, family, food, home, travel and more). Each day brings one new lesson plus any words due for review, and you can take another lesson if you want more. For each word you see a picture, the German and the Bangla meaning, and can hear it. Then you try to recall the German from the picture and meaning, and say whether you remembered. Words you miss come back before the session ends. Words you remember come back after 1, 3, 7, 14, then 30 days. You earn a star for each word you remember and 10 for each finished lesson, and a streak counts the days in a row you study. Progress is saved in your browser, so there's no sign-up.
+There are 20 lessons of 5 words each (100 words: greetings, numbers, family, food, home, travel, pronouns, everyday verbs, question words, days, colours, body, clothes, places in town and more). Each day brings one new lesson plus any words due for review, and you can take another lesson if you want more. For each word you see a picture, the German and the Bangla meaning, and can hear it. Then you try to recall the German from the picture and meaning, and say whether you remembered. Words you miss come back before the session ends. Words you remember come back after 1, 3, 7, 14, then 30 days. You earn a star for each word you remember and 10 for each finished lesson, and a streak counts the days in a row you study. Progress is saved in your browser, so there's no sign-up.
 
 Sound uses the phone's built-in German voice. If a phone has none, it says so and explains how to add one.
 

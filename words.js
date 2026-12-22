@@ -29,6 +29,36 @@ const topics = [
   ['চারপাশে', [
     ['die Katze', 'বিড়াল', '🐱'], ['der Hund', 'কুকুর', '🐶'], ['das Buch', 'বই', '📖'],
     ['das Handy', 'মোবাইল ফোন', '📱'], ['die Uhr', 'ঘড়ি', '⌚']]],
+  // New topics go at the end: saved progress is keyed by word, so inserting earlier would skip learners past them.
+  ['আমি, তুমি, সে', [
+    ['ich', 'আমি', '☝️'], ['du', 'তুমি', '👉'], ['er', 'সে (ছেলে)', '👨'],
+    ['sie', 'সে (মেয়ে)', '👩'], ['wir', 'আমরা', '👨‍👩‍👧']]],
+  ['কাজের শব্দ ১', [
+    ['sein', 'হওয়া', '🟰'], ['haben', 'থাকা (আমার আছে)', '🤲'], ['kommen', 'আসা', '🚶'],
+    ['gehen', 'যাওয়া', '🏃'], ['wohnen', 'বাস করা', '🏡']]],
+  ['প্রশ্ন', [
+    ['wer?', 'কে?', '🧑'], ['was?', 'কী?', '❓'], ['wo?', 'কোথায়?', '📍'],
+    ['wann?', 'কখন?', '⏰'], ['wie viel?', 'কত?', '💰']]],
+  ['সপ্তাহের দিন', [
+    ['der Montag', 'সোমবার', '📅'], ['der Dienstag', 'মঙ্গলবার', '📅'], ['der Mittwoch', 'বুধবার', '📅'],
+    ['der Donnerstag', 'বৃহস্পতিবার', '📅'], ['der Freitag', 'শুক্রবার', '📅']]],
+  ['ছুটির দিন ও সময়', [
+    ['der Samstag', 'শনিবার', '🎉'], ['der Sonntag', 'রবিবার', '☀️'], ['heute', 'আজ', '📍'],
+    ['morgen', 'আগামীকাল', '➡️'], ['gestern', 'গতকাল', '⬅️']]],
+  ['রং', [
+    ['rot', 'লাল', '🔴'], ['blau', 'নীল', '🔵'], ['grün', 'সবুজ', '🟢'], ['gelb', 'হলুদ', '🟡'], ['schwarz', 'কালো', '⚫']]],
+  ['কাজের শব্দ ২', [
+    ['essen', 'খাওয়া', '🍽️'], ['trinken', 'পান করা', '🥤'], ['schlafen', 'ঘুমানো', '😴'],
+    ['arbeiten', 'কাজ করা', '💼'], ['lernen', 'শেখা', '✏️']]],
+  ['শরীর', [
+    ['das Auge', 'চোখ', '👁️'], ['das Ohr', 'কান', '👂'], ['die Nase', 'নাক', '👃'],
+    ['die Hand', 'হাত', '✋'], ['der Fuß', 'পা', '🦶']]],
+  ['কাপড়', [
+    ['die Hose', 'প্যান্ট', '👖'], ['das Hemd', 'শার্ট', '👔'], ['der Schuh', 'জুতা', '👟'],
+    ['die Jacke', 'জ্যাকেট', '🧥'], ['das Kleid', 'মেয়েদের জামা', '👗']]],
+  ['শহরে', [
+    ['der Supermarkt', 'সুপারমার্কেট', '🛒'], ['die Apotheke', 'ওষুধের দোকান', '💊'], ['das Krankenhaus', 'হাসপাতাল', '🏥'],
+    ['die Bank', 'ব্যাংক', '🏦'], ['die Schule', 'স্কুল', '🏫']]],
 ];
 
 export const WORDS = topics.flatMap(([topic, words]) => words.map(([de, bn, pic]) => ({ de, bn, pic, topic })));
