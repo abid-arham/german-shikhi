@@ -9,6 +9,7 @@
   body { margin: 0; font-family: 'Noto Sans Bengali', system-ui, sans-serif; background: #fffaf0; color: #222; }
   main { max-width: 28rem; margin: 0 auto; padding: 1.5rem 1rem; min-height: 100vh; display: flex; flex-direction: column; gap: 1rem; text-align: center; }
   h1 { margin: 0; font-size: 1.6rem; }
+  .bar { display: flex; justify-content: space-between; font-size: 1.1rem; }
   .step { color: #666; font-size: 1rem; }
   .pic { font-size: 6rem; line-height: 1.2; }
   .de { font-size: 2.2rem; font-weight: 700; font-family: system-ui, sans-serif; }
@@ -29,9 +30,10 @@
 <script type="module">
 import { WORDS } from './words.js';
 import { isDue, review } from './srs.js';
+import { STARS, dayOf, nextLesson, streakAfter } from './course.js';
 
-const KEY = 'german-shikhi:lesson1';
-const state = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+const KEY = 'german-shikhi:v2';
+const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { cards: {}, stars: 0, streak: 0 };
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const n = (x) => x.toLocaleString('bn-BD');
 const app = document.getElementById('app');
@@ -69,48 +71,76 @@ function voiceNote() {
   if ('speechSynthesis' in window && germanVoice()) return null;
   return h('p', { className: 'note', textContent: 'এই ফোনে জার্মান উচ্চারণ না-ও শোনা যেতে পারে। ফোনের Settings-এ Text-to-speech থেকে German ভাষা যোগ করুন।' });
 }
+/** Stars and the streak. A streak counts only if the last study day was today or yesterday. */
+function bar() {
+  const now = Date.now();
+  const alive = [dayOf(now), dayOf(new Date(now).setDate(new Date(now).getDate() - 1))].includes(state.lastDay);
+  return h('div', { className: 'bar' },
+    h('span', { textContent: `⭐ ${n(state.stars)}` }), h('span', { textContent: `🔥 ${n(alive ? state.streak : 0)} দিন` }));
+}
 
 let queue = [];
-let total = 0;
+let session = null;
 
 function home() {
+  session = null;
   const now = Date.now();
-  const due = WORDS.filter((w) => state[w.de] && isDue(state[w.de], now));
-  const fresh = WORDS.filter((w) => !state[w.de]);
-  const learned = WORDS.filter((w) => state[w.de]?.box >= 0).length;
-  if (due.length + fresh.length === 0) {
-    const next = Math.min(...WORDS.map((w) => state[w.de].due));
-    const tomorrow = WORDS.filter((w) => state[w.de].due <= next).length;
-    return show(h('h1', { textContent: 'জার্মান শিখি' }),
-      h('div', { className: 'pic', textContent: '🎉' }),
-      h('p', { className: 'bn', textContent: `আজকের কাজ শেষ! শিখেছেন ${n(learned)}টি শব্দ।` }),
-      h('p', { className: 'hint', textContent: `কাল আবার আসুন: ${n(tomorrow)}টি শব্দ ঝালাই করতে হবে।` }));
+  const due = WORDS.filter((w) => state.cards[w.de] && isDue(state.cards[w.de], now));
+  const lesson = nextLesson(WORDS, state.cards);
+  const newToday = Boolean(lesson) && state.newDay !== dayOf(now);
+  const learned = WORDS.filter((w) => state.cards[w.de]?.box >= 0).length;
+  const parts = [h('h1', { textContent: 'জার্মান শিখি' }), bar()];
+  if (lesson) parts.push(h('p', { className: 'step', textContent: `পাঠ ${n(lesson.number)}/${n(lesson.total)} · ${lesson.words[0].topic}` }));
+
+  if (due.length || newToday) {
+    const todo = [due.length ? `${n(due.length)}টি শব্দ ঝালাই` : '', newToday ? `${n(lesson.words.length)}টি নতুন শব্দ` : ''];
+    return show(...parts,
+      h('p', { className: 'bn', textContent: `আজ: ${todo.filter(Boolean).join(' + ')}` }),
+      h('p', { className: 'hint', textContent: 'ছবি দেখুন, শুনুন, তারপর জার্মান শব্দটি মনে করার চেষ্টা করুন।' }),
+      voiceNote(), h('div', { className: 'grow' }),
+      h('button', { textContent: 'শুরু করুন', onclick: () => start(due, newToday ? lesson.words : []) }));
   }
-  const plan = due.length ? `আজ ঝালাই: ${n(due.length)}টি শব্দ` : 'পাঠ ১ · প্রথম ১০টি শব্দ';
-  show(h('h1', { textContent: 'জার্মান শিখি' }),
-    h('p', { className: 'bn', textContent: plan }),
-    h('p', { className: 'hint', textContent: 'ছবি দেখুন, শুনুন, তারপর জার্মান শব্দটি মনে করার চেষ্টা করুন।' }),
-    voiceNote(), h('div', { className: 'grow' }),
-    h('button', { textContent: 'শুরু করুন', onclick: () => start(due, fresh) }));
+  show(...parts,
+    h('div', { className: 'pic', textContent: '🎉' }),
+    h('p', { className: 'bn', textContent: `আজকের কাজ শেষ! শিখেছেন ${n(learned)}টি শব্দ।` }),
+    h('p', { className: 'hint', textContent: lesson ? 'কাল আবার আসুন। চাইলে আজই আরেকটি পাঠ শিখতে পারেন।' : 'সব পাঠ শেষ! নতুন পাঠ শীঘ্রই আসছে। ঝালাই করতে কাল আবার আসুন।' }),
+    h('div', { className: 'grow' }),
+    lesson ? h('button', { className: 'soft', textContent: 'আরেকটি পাঠ', onclick: () => start([], lesson.words) }) : null);
 }
 
 function start(due, fresh) {
   const mix = (a) => a.map((w) => [Math.random(), w]).sort((x, y) => x[0] - y[0]).map(([, w]) => w);
   queue = [...fresh.map((w) => ({ w, learn: true })), ...mix([...due, ...fresh]).map((w) => ({ w }))];
-  total = fresh.length;
+  session = { fresh: fresh.length, stars: 0 };
   next();
 }
 
 function next() {
   const item = queue.shift();
-  if (!item) return home();
+  if (!item) return finish();
   if (item.learn) return learnCard(item.w);
   recallCard(item.w);
 }
 
+function finish() {
+  const now = Date.now();
+  if (session.fresh) {
+    state.newDay = dayOf(now);
+    session.stars += STARS.lessonDone;
+  }
+  state.stars += session.stars;
+  Object.assign(state, streakAfter(state, now));
+  save();
+  show(h('h1', { textContent: 'দারুণ!' }), bar(),
+    h('div', { className: 'pic', textContent: '⭐' }),
+    h('p', { className: 'bn', textContent: `এবার পেয়েছেন ${n(session.stars)}টি তারা।` }),
+    h('div', { className: 'grow' }),
+    h('button', { textContent: 'ঠিক আছে', onclick: home }));
+}
+
 function learnCard(w) {
-  const done = total - queue.filter((i) => i.learn).length;
-  show(h('p', { className: 'step', textContent: `নতুন শব্দ ${n(done)}/${n(total)}` }),
+  const done = session.fresh - queue.filter((i) => i.learn).length;
+  show(h('p', { className: 'step', textContent: `নতুন শব্দ ${n(done)}/${n(session.fresh)} · ${w.topic}` }),
     h('div', { className: 'pic', textContent: w.pic }), german(w), listen(w),
     h('p', { className: 'bn', textContent: `মানে: ${w.bn}` }), h('div', { className: 'grow' }),
     h('button', { textContent: 'পরের শব্দ', onclick: next }));
@@ -132,14 +162,15 @@ function recallCard(w) {
 }
 
 function grade(w, remembered) {
-  state[w.de] = review(state[w.de], remembered);
+  state.cards[w.de] = review(state.cards[w.de], remembered);
+  if (remembered) session.stars += STARS.remembered;
+  else queue.push({ w }); // try again before the session ends
   save();
-  if (!remembered) queue.push({ w }); // try again before the session ends
   next();
 }
 
 home();
-if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (!queue.length) home(); };
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (!session) home(); };
 </script>
 </body>
 </html>
