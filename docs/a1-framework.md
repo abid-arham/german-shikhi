@@ -67,9 +67,9 @@ Twelve levels, each built on one theme from section 3, with one grammar step fro
 | 1 | হ্যালো! | Person: greeting, introducing yourself | ich/du/Sie, *sein*, *heißen* | Speaking 1 | 40 / 40 |
 | 2 | সংখ্যা ও প্রশ্ন | Numbers, phone, age, alphabet | W-questions, verb second | Speaking 1, Writing 1 | 60 / 60 |
 | 3 | পরিবার | Family and relationships | mein/dein, *haben*, accusative | Speaking 2 | 50 / 50 |
-| 4 | খাবার ও পানীয় | Food, drink, café | ein/kein, *möchten* | Speaking 3 | 15 / 70 |
-| 5 | কেনাকাটা | Shopping, prices, clothes, colours | plurals, *Was kostet…?* | Reading 2 | 10 / 60 |
-| 6 | সময় ও দিন | Time, days, months, daily routine | am/um/im, separable verbs | Listening 3 | 10 / 60 |
+| 4 | খাবার ও পানীয় | Food, drink, café | ein/kein, *möchten* | Speaking 3 | 70 / 70 |
+| 5 | কেনাকাটা | Shopping, prices, clothes, colours | plurals, *Was kostet…?* | Reading 2 | 60 / 60 |
+| 6 | সময় ও দিন | Time, days, months, daily routine | am/um/im, separable verbs | Listening 3 | 60 / 60 |
 | 7 | বাসা | Home, rooms, furniture, rent | in/auf + dative | Reading 1 | 10 / 60 |
 | 8 | শহরে ও যাতায়াত | Town, transport, directions | mit/nach/zu, imperative | Listening 2, Reading 3 | 10 / 70 |
 | 9 | শরীর ও স্বাস্থ্য | Body, doctor, appointments | müssen/dürfen | Listening 3 | 10 / 40 |
@@ -106,5 +106,5 @@ These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `passed`) a
 
 ## 9. What's still to write
 
-- About 420 more words to reach the targets in section 6 (levels 4–12), checked by a German speaker (words) and a Bangla speaker (meanings).
+- About 265 more words to reach the targets in section 6 (levels 7–12), checked by a German speaker (words) and a Bangla speaker (meanings).
 - The planned tasks in section 7, then the mock exam.

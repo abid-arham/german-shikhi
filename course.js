@@ -60,6 +60,7 @@ export function quiz(words, kinds, rand = Math.random) {
 /** Typed German, made comparable: case, punctuation and extra spaces don't count, and ae/oe/ue/ss stand for ä/ö/ü/ß. */
 const plain = (s) => s.toLowerCase()
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // other accents: Café = Cafe
   .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 const withoutArticle = (s) => s.replace(/^(der|die|das) /, '');
 
