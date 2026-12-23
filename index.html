@@ -30,12 +30,16 @@
   .list > button { display: flex; justify-content: space-between; gap: .5rem; text-align: left; font-size: 1.1rem; }
   .card { background: #fff; border-radius: 1rem; padding: .75rem 1rem; text-align: left; font-size: 1rem; }
   .card b { display: block; color: #666; font-size: .85rem; font-weight: 400; }
+  textarea { font: inherit; font-family: system-ui, sans-serif; font-size: 1.15rem; padding: .8rem 1rem; border: 2px solid #2d3e50; border-radius: 1rem; width: 100%; }
   input { font: inherit; font-size: 1.5rem; padding: .8rem 1rem; border: 2px solid #2d3e50; border-radius: 1rem; text-align: center; width: 100%; }
   .keys > button { font-size: 1.3rem; padding: .6rem; }
   .line, .bank { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 3.6rem; padding: .5rem; }
   .line { border-bottom: 2px dashed #c9bfa9; }
   .passage { background: #fff; border-radius: 1rem; padding: 1rem; text-align: left; font-family: system-ui, sans-serif; font-size: 1.1rem; line-height: 1.5; }
   .prompt { font-family: system-ui, sans-serif; font-size: 1.3rem; font-weight: 600; }
+  .sticky { position: sticky; top: 0; background: #fffaf0; padding: .75rem 0; border-bottom: 2px solid #e8e1d3; font-weight: 600; }
+  section { padding: 1rem 0; border-bottom: 1px solid #e8e1d3; } section p { margin: 0; }
+  .list > .bar { display: flex; font-size: 1.1rem; }
   .tile { font-family: system-ui, sans-serif; font-size: 1.15rem; padding: .6rem .85rem; border-radius: .75rem; }
 </style>
 </head>
@@ -44,8 +48,9 @@
 <script type="module">
 import { LEVELS, WORDS } from './words.js';
 import { isDue, review } from './srs.js';
-import { PASS, STARS, builtRight, checkTyped, dayOf, examRight, levelState, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
+import { MOCK_PASS, PASS, STARS, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
 import { EXAM } from './exam.js';
+import { MOCK } from './mock.js';
 
 const KEY = 'german-shikhi:v2';
 const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { cards: {}, stars: 0, streak: 0 };
@@ -73,6 +78,7 @@ function say(text, rate = 0.9) {
   u.voice = germanVoice() || null;
   u.rate = rate;
   speechSynthesis.speak(u);
+  return u;
 }
 function german(word) {
   const [article] = word.de.split(' ');
@@ -109,6 +115,8 @@ let redraw = () => {}; // the map or level screen on show, redrawn when the phon
 function home() {
   session = null;
   redraw = home;
+  // The mock exam opens after the last level. The #mock link opens it early, for people checking the texts.
+  const mockOpen = level(LEVELS.length - 1).passed || location.hash === '#mock';
   const due = WORDS.filter((w) => state.cards[w.de] && isDue(state.cards[w.de], Date.now()));
   show(h('h1', { textContent: 'জার্মান শিখি' }), bar(), voiceNote(),
     due.length ? h('button', { className: 'yes', textContent: `🔁 ${n(due.length)}টি শব্দ ঝালাই করুন`, onclick: () => start(due, [], null) }) : null,
@@ -120,8 +128,9 @@ function home() {
         return h('button', { className: s.passed ? 'done' : s.open ? '' : 'soft', disabled: !s.open, onclick: () => levelScreen(i) },
           h('span', { textContent: `${lv.icon} লেভেল ${n(i + 1)} · ${lv.title}` }), h('span', { textContent: status }));
       }),
-      h('button', { className: 'soft', disabled: true },
-        h('span', { textContent: '🎓 Goethe A1 মক পরীক্ষা' }), h('span', { textContent: 'শীঘ্রই' }))));
+      h('button', { className: mockOpen ? 'yes' : 'soft', disabled: !mockOpen, onclick: mock },
+        h('span', { textContent: '🎓 Goethe A1 মক পরীক্ষা' }),
+        h('span', { textContent: !mockOpen ? '🔒' : state.mock ? '⏳ চলছে' : state.mockBest !== undefined ? `সেরা ${n(state.mockBest)}` : '▶' }))));
 }
 
 /** One level: what it teaches, and its tasks in order. */
@@ -409,12 +418,189 @@ function endQuiz() {
     if (!state.done[`${i}:test`]) stars += STARS.levelPassed;
     state.done[`${i}:test`] = true;
     reward(stars, 'পাস!', '🏆', score,
-      i + 1 < LEVELS.length ? `লেভেল ${n(i + 2)} · ${LEVELS[i + 1].title} খুলে গেছে 🔓` : 'সব লেভেল শেষ! মক পরীক্ষা শীঘ্রই আসছে।');
+      i + 1 < LEVELS.length ? `লেভেল ${n(i + 2)} · ${LEVELS[i + 1].title} খুলে গেছে 🔓` : 'সব লেভেল শেষ! মক পরীক্ষা খুলে গেছে 🔓');
   } else {
     reward(stars, 'আরেকবার চেষ্টা করুন', '💪', score, `পাস করতে ${n(Math.ceil(total * PASS))}টি ঠিক লাগবে। ভুল শব্দগুলো ঝালাইয়ে আসবে।`);
     app.append(h('button', { className: 'soft', textContent: 'আবার পরীক্ষা দিন', onclick: () => startQuiz(i, 'test') }));
   }
   app.append(h('button', { textContent: 'ঠিক আছে', onclick: () => levelScreen(i) }));
+}
+
+/** The mock exam: four timed parts on one paper each. An unfinished sitting is saved in state.mock, so it survives a reload. */
+const MARKS = [[1, 'পুরো'], [0.5, 'আংশিক'], [0, 'হয়নি']];
+const clockText = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `⏱ ${n(Math.floor(s / 60))}:${n(s % 60).padStart(2, '০')}`; };
+
+function mock() {
+  session = { mock: true };
+  const m = state.mock ?? { part: 0, endsAt: null, marking: false, late: false, given: {}, plays: {}, marks: {} };
+  if (m.part === MOCK.length) return mockResult(m);
+  if (m.marking) return mockMark(m);
+  if (m.endsAt) return mockPaper(m);
+  const part = MOCK[m.part];
+  show(h('button', { className: 'soft', textContent: '← সব লেভেল', onclick: home }),
+    h('p', { className: 'step', textContent: `🎓 মক পরীক্ষা · অংশ ${n(m.part + 1)}/${n(MOCK.length)}` }),
+    m.late ? h('p', { className: 'note', textContent: 'আগের অংশের সময় শেষ, তাই উত্তরগুলো জমা হয়ে গেছে।' }) : null,
+    h('div', { className: 'pic', textContent: part.icon }),
+    h('h1', { textContent: `${part.name} · ${part.bn}` }),
+    h('p', { className: 'bn', textContent: `${n(part.minutes)} মিনিট · ২৫ পয়েন্ট` }),
+    h('p', { className: 'hint', textContent: part.about }),
+    part.tasks.some((t) => t.plays) ? voiceNote() : null,
+    h('p', { className: 'hint', textContent: m.part ? 'এখানে বিরতি নিতে পারেন। শুরু করলে ঘড়ি আর থামবে না।'
+      : `মোট ৪টি অংশ, ১০০ পয়েন্ট। পাস করতে ${n(MOCK_PASS)} লাগবে। শুরু করলে ঘড়ি আর থামবে না।` }),
+    h('div', { className: 'grow' }),
+    h('button', { className: 'yes', textContent: 'শুরু করুন', onclick: () => {
+      state.mock = Object.assign(m, { late: false, endsAt: Date.now() + part.minutes * 60000 });
+      save();
+      mock();
+    } }));
+}
+
+/** One part as a single paper: answers can be changed until it is handed in or the time is up. */
+function mockPaper(m) {
+  const part = MOCK[m.part];
+  const questions = mockQuestions(part, m.part);
+  let timer;
+  const submit = (late) => {
+    clearInterval(timer);
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    Object.assign(m, { endsAt: null, late });
+    if (questions.some(({ q }) => q.max)) m.marking = true; else m.part += 1;
+    save();
+    mock();
+  };
+  if (Date.now() >= m.endsAt) return submit(true);
+  const clock = h('span', { textContent: clockText(m.endsAt - Date.now()) });
+  timer = setInterval(() => {
+    clock.textContent = clockText(m.endsAt - Date.now());
+    if (Date.now() >= m.endsAt) submit(true);
+  }, 1000);
+
+  const keep = (key, value) => { m.given[key] = value; save(); };
+  const question = ({ q, key }, number) => {
+    if (q.max) return h('p', { className: 'prompt', textContent: q.ask });
+    const [prompt, choices] = q;
+    const label = h('p', { className: 'prompt', textContent: `${n(number)}. ${prompt}` });
+    if (typeof choices === 'string') {
+      const input = germanInput();
+      input.value = m.given[key] ?? '';
+      input.setAttribute('aria-label', prompt);
+      input.oninput = () => keep(key, input.value);
+      const keys = umlautKeys(input);
+      keys.addEventListener('click', () => keep(key, input.value));
+      return h('div', { className: 'list' }, label, input, keys);
+    }
+    const buttons = choices.map((c, k) => h('button', { textContent: c, onclick: () => { keep(key, k); draw(); } }));
+    const draw = () => buttons.forEach((b, k) => { b.className = m.given[key] === k ? '' : 'soft'; b.ariaPressed = String(m.given[key] === k); });
+    draw();
+    return h('div', { className: 'list' }, label, ...buttons);
+  };
+  const player = (t, key) => {
+    const left = () => t.plays - (m.plays[key] ?? 0);
+    const label = () => (left() ? `🔊 শুনুন (${n(left())} বার)` : '🔇 আর শোনা যাবে না');
+    const button = h('button', { className: 'soft', textContent: label(), disabled: !left(), onclick: () => {
+      m.plays[key] = (m.plays[key] ?? 0) + 1;
+      save();
+      button.disabled = true; // until this playing ends, so a double tap doesn't use up both
+      button.textContent = '🔊 …';
+      const ready = () => { clearTimeout(fallback); button.textContent = label(); button.disabled = !left(); };
+      const fallback = setTimeout(ready, 30000); // some phones never report the end
+      const u = say(t.text, 0.85);
+      u.onend = u.onerror = ready;
+    } });
+    return button;
+  };
+  const message = (key) => {
+    const count = h('p', { className: 'step' });
+    const box = h('textarea', { rows: 7, lang: 'de', spellcheck: false, value: m.given[key] ?? '' });
+    box.setAttribute('aria-label', 'মেসেজ');
+    const draw = () => { count.textContent = `${n(box.value.split(/\s+/).filter(Boolean).length)} শব্দ (প্রায় ৩০টি লিখুন)`; };
+    const changed = () => { keep(key, box.value); draw(); };
+    box.oninput = changed;
+    const keys = umlautKeys(box);
+    keys.addEventListener('click', changed);
+    draw();
+    return [box, keys, count];
+  };
+
+  const blank = () => questions.filter(({ q, key }) => !q.max && (m.given[key] ?? '') === '').length
+    + part.tasks.filter((t, j) => t.write && !m.given[`${m.part}.${j}.write`]?.trim()).length;
+  let asked = false;
+  const hand = h('button', { className: 'yes', textContent: 'জমা দিন', onclick: () => {
+    if (blank() && !asked) {
+      asked = true;
+      hand.textContent = `${n(blank())}টি উত্তর বাকি। তবু জমা দেবেন?`;
+      return;
+    }
+    submit(false);
+  } });
+
+  let number = 0;
+  show(h('div', { className: 'bar sticky' }, h('span', { textContent: `${part.icon} ${part.name}` }), clock),
+    ...part.tasks.map((t, j) => {
+      const key = `${m.part}.${j}`;
+      const heard = t.plays && germanVoice();
+      return h('section', { className: 'list' },
+        h('p', { className: 'step', textContent: t.part }), h('p', { className: 'hint', textContent: t.intro }),
+        heard ? player(t, key) : null,
+        t.plays && !heard ? h('p', { className: 'note', textContent: 'জার্মান ভয়েস নেই, তাই লেখাটি দেখানো হচ্ছে।' }) : null,
+        t.text && !heard ? h('p', { className: 'passage', textContent: t.text }) : null,
+        ...questions.filter((x) => x.t === t).map((x) => question(x, x.q.max ? 0 : ++number)),
+        ...(t.write ? message(`${key}.write`) : []));
+    }), hand);
+}
+
+/** The message and the speaking cards can't be marked by the app, so the learner marks them against a sample answer. */
+function mockMark(m) {
+  const part = MOCK[m.part];
+  const own = mockQuestions(part, m.part).filter(({ q }) => q.max);
+  const done = h('button', { className: 'yes', textContent: 'পরের ধাপ', onclick: () => {
+    Object.assign(m, { marking: false, part: m.part + 1 });
+    save();
+    mock();
+  } });
+  const check = () => { done.disabled = own.some(({ key }) => m.marks[key] === undefined); };
+  check();
+  show(h('p', { className: 'step', textContent: `${part.icon} ${part.name} · নিজে নম্বর দিন` }),
+    m.late ? h('p', { className: 'note', textContent: 'সময় শেষ, তাই উত্তরগুলো জমা হয়ে গেছে।' }) : null,
+    h('p', { className: 'hint', textContent: 'নমুনা উত্তরের সঙ্গে মিলিয়ে সৎভাবে নম্বর দিন। হুবহু এক হতে হবে না, অর্থ আর ব্যাকরণ ঠিক থাকলেই হলো।' }),
+    ...part.tasks.flatMap((t, j) => (!t.write ? [] : [
+      h('div', { className: 'passage' }, h('b', { textContent: 'আপনার মেসেজ: ' }), m.given[`${m.part}.${j}.write`]?.trim() || '—'),
+      h('div', { className: 'passage' }, h('b', { textContent: 'নমুনা: ' }), t.model)])),
+    ...own.map(({ q, key }) => {
+      const buttons = MARKS.map(([v, label]) => h('button', { textContent: label, onclick: () => { m.marks[key] = v; save(); draw(); check(); } }));
+      const draw = () => buttons.forEach((b, k) => { const on = m.marks[key] === MARKS[k][0]; b.className = on ? '' : 'soft'; b.ariaPressed = String(on); });
+      draw();
+      return h('section', { className: 'list' }, h('p', { className: 'prompt', textContent: q.ask }),
+        h('p', { className: 'passage', textContent: `✓ ${q.model}` }), h('div', { className: 'row' }, ...buttons));
+    }), done);
+}
+
+function mockResult(m) {
+  const { parts, points, passed: pass } = mockScore(MOCK, m.given, m.marks);
+  const wrong = MOCK.flatMap((part, p) => mockQuestions(part, p)
+    .filter(({ q, key }) => !q.max && !examRight(q, m.given[key])).map((x) => ({ ...x, part })));
+  const auto = MOCK.flatMap((part, p) => mockQuestions(part, p)).filter(({ q }) => !q.max).length;
+  state.mockBest = Math.max(state.mockBest ?? 0, points);
+  delete state.mock; // reward() saves
+  reward(auto - wrong.length + STARS.mockDone, pass ? 'পাস!' : 'আরেকটু প্রস্তুতি দরকার', pass ? '🎓' : '💪',
+    `${n(points)}/১০০ পয়েন্ট`, pass ? 'আসল পরীক্ষাতেও ৬০ পেলেই পাস।' : `পাস করতে ${n(MOCK_PASS)} লাগবে।`);
+  app.append(h('div', { className: 'list' }, ...MOCK.map((part, p) => h('div', { className: 'card bar' },
+    h('span', { textContent: `${part.icon} ${part.name}` }), h('span', { textContent: `${n(Math.round(parts[p] / 15 * 250) / 10)}/২৫` })))),
+    h('p', { className: 'note', textContent: 'মেসেজ আর বলার নম্বর আপনার নিজের দেওয়া, তাই আসল পরীক্ষার ফল আলাদা হতে পারে।' }));
+  if (wrong.length) app.append(h('button', { className: 'soft', textContent: `ভুলগুলো দেখুন (${n(wrong.length)})`, onclick: () => mockReview(wrong, m.given) }));
+  app.append(h('button', { textContent: 'ঠিক আছে', onclick: home }));
+}
+
+function mockReview(wrong, given) {
+  const text = (q, a) => (Array.isArray(q[1]) ? q[1][a] : a) || '—';
+  show(h('h1', { textContent: 'ভুলগুলো' }),
+    ...wrong.map(({ t, q, key, part }) => h('section', { className: 'list' },
+      h('p', { className: 'step', textContent: `${part.icon} ${part.name} · ${t.part}` }),
+      t.text ? h('p', { className: 'passage', textContent: t.text }) : null,
+      h('p', { className: 'prompt', textContent: q[0] }),
+      h('p', { className: 'hint', textContent: `✗ আপনার উত্তর: ${text(q, given[key])}` }),
+      h('p', { className: 'bn', textContent: `✓ ${text(q, Array.isArray(q[1]) ? q[2] : q[1])}` }))),
+    h('button', { textContent: 'ঠিক আছে', onclick: home }));
 }
 
 home();

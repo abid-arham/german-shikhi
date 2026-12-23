@@ -1,6 +1,6 @@
 // What to study today, and the rewards for it. Pure functions, so they can be tested.
 export const LESSON_SIZE = 5;
-export const STARS = { remembered: 1, lessonDone: 10, correct: 1, levelPassed: 20 };
+export const STARS = { remembered: 1, lessonDone: 10, correct: 1, levelPassed: 20, mockDone: 20 };
 export const PASS = 0.8; // share of test answers needed to open the next level
 
 /** The local calendar day, written as 2026-12-23. */
@@ -94,4 +94,21 @@ export const builtRight = (chosen, sentence) => chosen.join(' ') === sentenceWor
 
 /** Whether an exam-practice answer is right: the chosen choice's index, or the typed text for a gap. */
 export const examRight = ([, choices, answer], given) =>
-  typeof choices === 'string' ? checkTyped(given, choices) === 'right' : given === answer;
+  typeof choices === 'string' ? checkTyped(given ?? '', choices) === 'right' : given === answer;
+
+export const MOCK_PASS = 60; // of 100 points, as in the Goethe exam
+
+/** A mock exam part's questions in order, each with the key its answer is saved under. */
+export const mockQuestions = (part, p) =>
+  part.tasks.flatMap((t, j) => t.questions.map((q, k) => ({ t, q, key: `${p}.${j}.${k}` })));
+
+/**
+ * The mock exam's result. `given` holds answers and `marks` the learner's own marks (0, 0.5 or 1), both by question key.
+ * Each part is worth 15 raw points, which count as 25 of the 100.
+ */
+export function mockScore(mock, given, marks) {
+  const parts = mock.map((part, p) => mockQuestions(part, p).reduce((sum, { q, key }) =>
+    sum + (q.max ? q.max * (marks[key] ?? 0) : Number(examRight(q, given[key]))), 0));
+  const points = Math.round(parts.reduce((a, b) => a + b, 0) / 60 * 100);
+  return { parts, points, passed: points >= MOCK_PASS };
+}

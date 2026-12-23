@@ -76,7 +76,7 @@ Twelve levels, each built on one theme from section 3, with one grammar step fro
 | 10 | কাজ ও পড়াশোনা | Work, school, courses | können/wollen, Perfekt | Speaking 2 | 50 / 50 |
 | 11 | অবসর ও আবহাওয়া | Free time, sport, weather | gern, und/aber/denn | Listening 1 | 50 / 50 |
 | 12 | সেবা ও চিঠি | Post, bank, police, messages | war/hatte, letter openings and closings | Writing 2 | 40 / 40 |
-| 🎓 | Mock exam | All | All | The full exam, timed, 60 to pass | coming |
+| 🎓 | Mock exam | All | All | The full exam, timed, 60 to pass | built |
 
 ## 7. Tasks inside a level
 
@@ -102,9 +102,14 @@ Reviews run across all levels: a word missed anywhere becomes due again and show
 - Stars: +1 per remembered word or correct answer, +10 per finished lesson, +20 the first time a level test is passed.
 - Progress is stored per word, so new words can be added to a level without losing anyone's progress.
 
-These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `examRight`, `passed`) and are checked by `course.test.mjs`.
+- The mock exam opens after the last level's test. It has the four parts and times from section 2. Each part is 15 raw points, which count as 25 of the 100, and 60 passes. A part is handed in automatically when its time is up. An unfinished exam is saved, but the clock keeps running.
+- The learner marks their own message and speaking cards against a sample answer (full, half or none), because the app can't. How the points are split between the speaking cards is our choice.
+- Adding `#mock` to the site address opens the mock exam early, for people checking the texts.
+
+These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `examRight`, `passed`, `mockScore`) and are checked by `course.test.mjs`.
 
 ## 9. What's still to write
 
 - All 650 words (130 lessons) and 96 sentences are written. Every one still needs checking by a German speaker (German) and a Bangla speaker (meanings).
-- The "Say it" task in section 7, then the mock exam.
+- The mock exam has one paper (`mock.js`), so a retake asks the same questions. It needs more papers, and a German speaker's check like the rest.
+- The "Say it" task in section 7.

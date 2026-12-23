@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROUND, builtRight, checkTyped, dayOf, examRight, levelState, nextLesson, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
+import { ROUND, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, nextLesson, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
 import { EXAM } from './exam.js';
+import { MOCK } from './mock.js';
 import { LEVELS, WORDS } from './words.js';
 
 test('the course is whole lessons of five different words', () => {
@@ -125,6 +126,40 @@ test('exam answers: the right choice, or typed text that matches', () => {
   assert.ok(examRight(['Vorname', 'Rina'], ' rina '));
   assert.ok(examRight(['Anrede', 'Liebe Anna'], 'Liebe Anna,'));
   assert.ok(!examRight(['Alter', '28'], '82'));
+});
+
+test('the mock exam has four parts of 15 points, and every question can be answered', () => {
+  assert.deepEqual(MOCK.map((p) => [p.name, p.minutes]), [['Hören', 20], ['Lesen', 25], ['Schreiben', 20], ['Sprechen', 15]]);
+  MOCK.forEach((part, p) => {
+    const all = mockQuestions(part, p);
+    assert.equal(all.reduce((sum, { q }) => sum + (q.max ?? 1), 0), 15, part.name);
+    assert.equal(new Set(all.map((x) => x.key)).size, all.length);
+    for (const { t, q } of all) {
+      if (t.plays) assert.ok(t.text, t.part);
+      if (q.max) assert.ok(q.ask && q.model, JSON.stringify(q));
+      else if (Array.isArray(q[1])) assert.ok(new Set(q[1]).size === q[1].length && q[1][q[2]], q[0]);
+      else assert.ok(examRight(q, q[1]), q[0]);
+    }
+  });
+  assert.deepEqual(MOCK[0].tasks.map((t) => t.plays), [2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+});
+
+test('the mock exam is scored out of 100 and needs 60', () => {
+  const given = {};
+  const marks = {};
+  assert.deepEqual(mockScore(MOCK, given, marks), { parts: [0, 0, 0, 0], points: 0, passed: false }, 'a blank paper');
+  MOCK.forEach((part, p) => mockQuestions(part, p).forEach(({ q, key }) => {
+    if (q.max) marks[key] = 1; else given[key] = Array.isArray(q[1]) ? q[2] : q[1];
+  }));
+  assert.deepEqual(mockScore(MOCK, given, marks), { parts: [15, 15, 15, 15], points: 100, passed: true });
+
+  // Listening and reading full, the form full, then the message marks decide it: 35 raw points fail, 36 pass.
+  for (const k of Object.keys(marks)) marks[k] = 0;
+  assert.equal(mockScore(MOCK, given, marks).passed, false);
+  marks['2.1.3'] = 1; // greeting and closing, 1 point
+  assert.deepEqual(mockScore(MOCK, given, marks), { parts: [15, 15, 6, 0], points: 60, passed: true });
+  marks['2.1.3'] = 0.5;
+  assert.equal(mockScore(MOCK, given, marks).points, 59);
 });
 
 test('the level test needs 80 percent', () => {
