@@ -87,30 +87,36 @@ Tasks open one after another, so each finished task unlocks the next.
 | 1 | 📘 Lessons (5 words each) | built | See, hear, then recall each word; missed words come back the same session |
 | 2 | 🎧 Listen and choose | built | Hear a word, pick its meaning from three |
 | 3 | ✍️ Type it | built | Type the German from the picture and meaning. Case, punctuation and ae/oe/ue/ss for ä/ö/ü/ß are forgiven; a wrong or missing der/die/das is not. Buttons for ä ö ü ß, since many phone keyboards lack them. |
-| 4 | 🧩 Build the sentence | built | See a Bangla sentence and tap the German word tiles into order; 8 sentences per level, each using the level's grammar step. The sentences are chosen so the tiles fit only one correct order. |
-| 5 | 📝 Exam task | built | A small version of the exam part the level trains (an announcement, a sign, a form, a message). Listening texts play from recordings, typed gaps forgive spelling. Lives in `exam.js` |
-| any time | 🗣️ Say it (optional) | built | Hear one of the level's sentences, record yourself saying it, and compare. The recording stays on the phone. A mentor's review for paying learners is still to come. |
-| 6 | 🏆 Level test | built | Half listening, half reading; **80%** opens the next level and gives 20 bonus stars. It can be retaken. |
+| 4 | 📐 Grammar | built | A short lesson in Bangla with tables and spoken examples, then 6 questions that each explain the right answer. It can be repeated, and read ahead from the practice page. Lives in `grammar.js` |
+| 5 | 🧩 Build the sentence | built | See a Bangla sentence and tap the German word tiles into order; 8 sentences per level, each using the level's grammar step. The sentences are chosen so the tiles fit only one correct order. |
+| 6 | 📝 Exam task | built | A small version of the exam part the level trains (an announcement, a sign, a form, a message). Listening texts play from recordings, typed gaps forgive spelling. Lives in `exam.js` |
+| after the lessons | 📖 Story (optional) | built | One episode per town of *Rina's suitcase* (`stories.js`). The lines come one by one, spoken; a tap shows the Bangla; three questions follow. |
+| after the lessons | 🗣️ Say it (optional) | built | Hear one of the level's sentences, record yourself saying it, and compare. The recording stays on the phone. A mentor's review for paying learners is still to come. |
+| 7 | 🏆 Level test | built | Half listening, half reading; **80%** opens the next level and gives 20 bonus stars. It can be retaken. |
+
+Outside the levels, the practice page (`#practice`) has every opened episode, all 12 grammar lessons, a sounds guide (`sounds.js`) and three games: der/die/das, numbers by ear and letters by ear. The best score of each game is kept; the article game only counts it when played against the clock.
 
 Reviews run across all levels: a word missed anywhere becomes due again and shows up in the "ঝালাই" (review) button on the map.
 
 ## 8. Rules the code enforces
 
 - Level 1 is open. Each later level opens when the level before it passes its test.
-- Inside a level: lessons in order, then the listening game, typing, sentence building, exam practice, then the test.
+- Inside a level: lessons in order, then the listening game, typing, grammar, sentence building, exam practice, then the test. The story and "Say it" open after the lessons and are never required.
 - Each game and test asks 15 words picked at random from the level (or all of them in a smaller level), like each part of the exam.
 - Stars: +1 per remembered word or correct answer, +10 per finished lesson, +20 the first time a level test is passed.
 - Progress is stored per word, so new words can be added to a level without losing anyone's progress.
+- After a wrong article, a tip shows only when the word's ending really decides the article (`articleTip`); a test checks the tips against every word in the course.
+- Numbers can be typed in Bangla or Latin digits (`typedNumber`).
 - With an exam date set, the home screen counts the days and how many lessons a day finish the course two weeks early (`pace`). Above 10 a day it suggests reviews and a mock exam instead.
 - The mock exam opens after the last level's test. It has the four parts and times from section 2. Each part is 15 raw points, which count as 25 of the 100, and 60 passes. A part is handed in automatically when its time is up. An unfinished exam is saved, but the clock keeps running.
 - The learner marks their own message and speaking cards against a sample answer (full, half or none), because the app can't. How the points are split between the speaking cards is our choice.
 - A retake uses the other paper (`PAPERS` in `mock.js`).
 - Adding `#mock` to the site address opens the mock exam early, for people checking the texts.
 
-These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `examRight`, `passed`, `mockScore`, `pace`) and are checked by `course.test.mjs`.
+These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `examRight`, `passed`, `mockScore`, `pace`, `numberDe`, `typedNumber`, `articleTip`) and are checked by `course.test.mjs`.
 
 ## 9. What's still to write
 
 - All 650 words (130 lessons) and 96 sentences are written. Every one still needs checking by a German speaker (German) and a Bangla speaker (meanings).
-- The two mock papers and the exam tasks need a German speaker's check too, and so do the recordings: the voices are computer-made, and the woman's voice is based on an English speaker.
+- The two mock papers, the exam tasks, the story and the grammar lessons need a German speaker's check too, and so do the recordings: the voices are computer-made, and the woman's voice is based on an English speaker.
 - A mentor's review of the "Say it" recordings (section 7).

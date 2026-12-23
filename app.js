@@ -1,8 +1,12 @@
 import { LEVELS, WORDS } from './words.js';
 import { isDue, review } from './srs.js';
-import { MOCK_PASS, PASS, STARS, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, pace, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
+import { MOCK_PASS, PASS, ROUND, STARS, articleTip, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, numberDe, pace, passed, quiz, sample, shuffle, streakAfter, tiles, typedNumber } from './course.js';
 import { EXAM } from './exam.js';
 import { PAPERS } from './mock.js';
+import { GRAMMAR } from './grammar.js';
+import { RINA, STORIES } from './stories.js';
+import { LETTERS, SOUNDS, letterText } from './sounds.js';
+import { SKYLINES } from './skylines.js';
 import { SPOKEN, audioName } from './audio.js';
 
 // The payment page goes here once bKash or bdapps is connected. While it's empty, the plan page says payment isn't open yet.
@@ -24,6 +28,7 @@ const isGerman = (text) => /[a-zäöü]/i.test(text) && !/[\u0980-\u09ff]/.test(
 /** Builds an element. Text always goes in as text, never as HTML. German-only text is marked as German for screen readers. */
 function h(tag, props = {}, ...children) {
   const el = Object.assign(document.createElement(tag), props);
+  if (props?.textContent) el.textContent = String(props.textContent).replace(/([a-zäöüß])-(?=[\u0980-\u09ff])/gi, '$1-\u2060'); // keeps Berlin-এ on one line
   if (props?.textContent && isGerman(props.textContent) && !props.lang) el.lang = 'de';
   el.append(...children.filter((c) => c !== null && c !== undefined));
   return el;
@@ -37,6 +42,7 @@ const ICONS = {
   route: 'M7 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9.5 17.5H14a4 4 0 0 0 4-4V9',
   book: 'M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h11',
   ticket: 'M4 7h16v3.5a1.8 1.8 0 0 0 0 3.5V17H4v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10',
+  hall: 'M4 9.5v5M7 7v10M17 7v10M20 9.5v5M7 12h10',
   train: 'M7 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 11h14M9 14h.01M15 14h.01M8.5 17l-2 3M15.5 17l2 3',
 };
 function icon(name) {
@@ -97,7 +103,8 @@ let fetching = null;
 async function keepOffline(i) {
   if (fetching === i || !navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
   fetching = i;
-  const texts = [...level(i).words.map((w) => w.de), ...LEVELS[i].sentences.map(([de]) => de), ...EXAM[i].filter((t) => t.listen).map((t) => t.text)];
+  const texts = [...level(i).words.map((w) => w.de), ...LEVELS[i].sentences.map(([de]) => de),
+    ...STORIES[i].lines.map(([, de]) => de), ...GRAMMAR[i].points.flatMap((p) => p.ex ?? []).map(([de]) => de), ...EXAM[i].filter((t) => t.listen).map((t) => t.text)];
   for (const text of texts) {
     if (fetching !== i) return;
     try { await fetch(`audio/${audioName(text)}`); } catch { fetching = null; return; } // offline: try again next visit
@@ -125,6 +132,23 @@ const leavingSign = (next, town) => {
   el.setAttribute('aria-label', `${town} পার হয়েছেন, সামনে ${next}`);
   return el;
 };
+/** The town's skyline, to stand on its sign. */
+function skyline(town) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 400 120');
+  svg.setAttribute('class', 'skyline');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of SKYLINES[town]) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+const onSign = (town, el) => h('div', { className: 'city' }, skyline(town), el);
+/** A German sentence with its meaning, to tap and hear. */
+const sayRow = (de, bn, pic) => h('button', { type: 'button', className: 'word', onclick: () => say(de) },
+  pic ? h('span', { textContent: pic }) : null, h('span', {}, h('b', { className: article(de), lang: 'de', textContent: de }), h('small', { textContent: bn })), icon('sound'));
 const townAfter = (i) => LEVELS[i + 1]?.town ?? 'Berlin';
 
 /** Stars and the streak. A streak counts only if the last study day was today or yesterday. */
@@ -161,8 +185,11 @@ function route() {
   const busy = page === 'mock';
   document.body.classList.toggle('busy', busy);
   nav.hidden = busy;
-  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === (page === 'level' ? '' : page));
+  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: '', grammar: 'practice', sounds: 'practice' }[page] ?? page));
   if (page === 'level' && LEVELS[i - 1] && level(i - 1).open) return levelScreen(i - 1);
+  if (page === 'practice') return practice();
+  if (page === 'grammar' && GRAMMAR[i - 1]) return grammarPage(i - 1);
+  if (page === 'sounds') return soundsPage();
   if (page === 'words') return wordBook();
   if (page === 'plan') return plan();
   if (page === 'mock') return mock();
@@ -178,6 +205,8 @@ function begin(details) {
   session = details;
 }
 const leave = () => history.back();
+/** Leaves the finished session, then starts another one from the page below it. */
+const thenStart = (fn) => { history.back(); addEventListener('popstate', () => setTimeout(fn), { once: true }); };
 
 /** The next thing to do on the route, or null when everything is done. */
 function nextStep() {
@@ -186,7 +215,7 @@ function nextStep() {
   const s = level(i);
   if (s.lesson) return { i, label: `পাঠ ${n(s.lesson.number)}: ${s.lesson.words[0].topic}`, start: () => start([], s.lesson.words, i) };
   const task = TASKS.find((t) => t.id !== 'say' && s[t.id] && !state.done[`${i}:${t.id}`]);
-  return { i, label: task.label, start: () => task.start(i) };
+  return { i, label: task.id === 'story' ? `গল্প: ${STORIES[i].title}` : task.label, start: () => task.start(i) };
 }
 
 /** The first page: what to do today, and the route from Frankfurt to Berlin. */
@@ -204,7 +233,7 @@ function home() {
     examDay());
 
   const intro = h('section', { className: 'hero' },
-    leavingSign('Berlin', 'Dhaka'),
+    onSign('Berlin', leavingSign('Berlin', 'Dhaka')),
     h('h1', { textContent: 'শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়' }),
     h('p', { textContent: 'প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।' }),
     button('প্রথম ৫টি শব্দ শিখুন', step?.start, { className: 'main', pic: 'play' }),
@@ -215,7 +244,8 @@ function home() {
       return h('button', { type: 'button', className: 'soft', onclick: () => say(de) }, h('span', { className: 'pic', textContent: w.pic }),
         h('b', { className: article(de), lang: 'de', textContent: de }), h('span', { textContent: w.bn }));
     })),
-    h('p', { className: 'small', textContent: 'জার্মানে প্রতিটি জিনিসের আগে der, die বা das বসে। এখানে der নীল, die লাল আর das সবুজ, যেন চোখে দেখেই মনে থাকে।' }));
+    h('p', { className: 'small', textContent: 'জার্মানে প্রতিটি জিনিসের আগে der, die বা das বসে। এখানে der নীল, die লাল আর das সবুজ, যেন চোখে দেখেই মনে থাকে।' }),
+    storyTeaser());
 
   const stops = LEVELS.map((lv, i) => {
     const s = level(i);
@@ -242,6 +272,12 @@ function home() {
   document.body.classList.add('wide');
 }
 
+/** The first episode is open to everyone, before any lesson. */
+const storyTeaser = () => h('section', { className: 'card list' },
+  h('h2', { textContent: 'গল্পে গল্পে জার্মান' }),
+  h('p', {}, h('b', { textContent: 'রিনার স্যুটকেস। ' }), 'ভুল স্যুটকেস হাতে Frankfurt-এ নেমেছেন রিনা। মালিককে খুঁজতে ঘুরতে হবে ১২টি শহর। প্রতি শহরে একটি পর্ব।'),
+  button('প্রথম পর্ব শুনুন', () => startStory(0), { pic: 'sound' }));
+
 /** The exam countdown: how many lessons a day finish the course in time. */
 function examDay() {
   const input = h('input', { type: 'date', name: 'exam-day', value: state.examDay ?? '', min: dayOf(Date.now()), onchange: () => {
@@ -261,9 +297,11 @@ function examDay() {
 
 /** What a level asks after its lessons, in order. `opens` is what finishing it unlocks. */
 const TASKS = [
+  { id: 'story', icon: '🧳', label: 'গল্প', start: (i) => startStory(i) },
   { id: 'say', icon: '🗣️', label: 'বলে দেখুন', start: (i) => startSay(i) },
   { id: 'listen', icon: '🎧', label: 'শুনে বাছুন', start: (i) => startQuiz(i, 'listen'), opens: 'এবার লিখে দেখার পালা।' },
-  { id: 'type', icon: '✍️', label: 'লিখে দেখুন', start: (i) => startTyping(i), opens: 'এবার বাক্য সাজানোর পালা।' },
+  { id: 'type', icon: '✍️', label: 'লিখে দেখুন', start: (i) => startTyping(i), opens: 'এবার ব্যাকরণের পালা।' },
+  { id: 'grammar', icon: '📐', label: 'ব্যাকরণ', start: (i) => go(`#grammar-${i + 1}`), opens: 'এবার বাক্য সাজানোর পালা।' },
   { id: 'build', icon: '🧩', label: 'বাক্য সাজান', start: (i) => startBuild(i), opens: 'এবার পরীক্ষার মতো অনুশীলনের পালা।' },
   { id: 'exam', icon: '📝', label: 'পরীক্ষার মতো অনুশীলন', start: (i) => startExam(i), opens: 'এবার লেভেল পরীক্ষা দিতে পারেন।' },
   { id: 'test', icon: '🏆', label: 'লেভেল পরীক্ষা', start: (i) => startQuiz(i, 'test') },
@@ -284,24 +322,24 @@ function levelScreen(i) {
   show(
     h('div', { className: 'side' },
       h('header', { className: 'top' }, button('যাত্রাপথ', () => go(''), { className: 'plain', pic: 'back' }), stats()),
-      sign(lv.town, `লেভেল ${n(i + 1)} · ${lv.title}`),
+      onSign(lv.town, sign(lv.town, `লেভেল ${n(i + 1)} · ${lv.title}`)),
       h('p', { className: 'center', textContent: lv.fact }),
-      h('div', { className: 'card' }, h('h2', { textContent: 'ব্যাকরণ' }), h('p', { textContent: lv.grammar })),
+      h('div', { className: 'card' }, h('h2', { textContent: 'ব্যাকরণ' }), h('p', { textContent: lv.grammar }),
+        button('পুরোটা পড়ুন', () => go(`#grammar-${i + 1}`), { className: 'plain' })),
       h('div', { className: 'card' }, h('h2', { textContent: 'পরীক্ষার কোন অংশের প্রস্তুতি' }), h('p', { textContent: lv.exam }))),
     h('section', { className: 'list' },
       ...(current ? [h('h2', { textContent: 'পাঠ' }), ...lessons]
         : [h('details', {}, h('summary', { textContent: `${n(lessons.length)}টি পাঠ শেষ` }), h('div', { className: 'list inside' }, ...lessons))]),
       h('h2', { textContent: 'অনুশীলন' }),
-      // Speaking and the test can be repeated.
-      ...TASKS.map((t) => taskRow(`${t.icon} ${t.label}${t.id === 'say' ? ' (ঐচ্ছিক)' : t.id === 'test' ? ` (${n(PASS * 100)}% লাগবে)` : ''}`, {
-        done: Boolean(state.done[`${i}:${t.id}`]), open: s[t.id], again: ['say', 'test'].includes(t.id), onclick: () => t.start(i) }))));
+      // The story, grammar, speaking and the test can be repeated.
+      ...TASKS.map((t) => taskRow(`${t.icon} ${t.label}${t.id === 'story' ? `: ${STORIES[i].title}` : t.id === 'say' ? ' (ঐচ্ছিক)' : t.id === 'test' ? ` (${n(PASS * 100)}% লাগবে)` : ''}`, {
+        done: Boolean(state.done[`${i}:${t.id}`]), open: s[t.id], again: ['story', 'say', 'grammar', 'test'].includes(t.id), onclick: () => t.start(i) }))));
   document.body.classList.add('wide');
 }
 
 /** Every word of the course, to look up and hear. */
 function wordBook() {
-  const row = (w) => h('button', { type: 'button', className: 'word', onclick: () => say(w.de) },
-    h('span', { textContent: w.pic }), h('span', {}, h('b', { className: article(w.de), lang: 'de', textContent: w.de }), h('small', { textContent: w.bn })), icon('sound'));
+  const row = (w) => sayRow(w.de, w.bn, w.pic);
   const results = h('div', { className: 'list' });
   const draw = () => {
     const find = search.value.trim().toLowerCase();
@@ -335,7 +373,10 @@ function plan() {
       h('div', { className: 'fare' }, h('div', {}, h('b', { textContent: '৳৫' }), h('p', { textContent: 'প্রতিদিন' })), h('p', { textContent: 'মাসে ৳১৫০' })),
       h('div', { className: 'tear' }),
       h('ul', {},
-        has('১২টি লেভেল, ৬৫০টি শব্দ, ১৩০টি ছোট পাঠ'),
+        has('১২টি শহর, ৬৫০টি শব্দ, ১৩০টি ছোট পাঠ'),
+        has('১২ পর্বের গল্প, প্রতিটি কথা কণ্ঠে শোনা যায়'),
+        has('পুরো A1 ব্যাকরণ, সহজ বাংলায় আর ছক এঁকে'),
+        has('উচ্চারণের গাইড আর তিনটি গেম'),
         has('প্রতিটি শব্দ আর বাক্যের উচ্চারণ, ধীরে শোনার সুবিধাসহ'),
         has('নিজের কণ্ঠ রেকর্ড করে মিলিয়ে দেখা'),
         has('ভুলে যাওয়ার আগেই পুরোনো শব্দ ফিরিয়ে আনা'),
@@ -382,7 +423,7 @@ function reward(stars, title, pic, lines, ...buttons) {
   show(h('header', { className: 'top' }, h('span', { className: 'title', textContent: `+${n(stars)} ⭐` }), stats()),
     typeof pic === 'string' ? h('div', { className: 'pic', textContent: pic }) : pic,
     h('h1', { className: 'center', textContent: title }),
-    ...lines.map((t) => h('p', { className: 'bn', textContent: t })),
+    ...lines.map((t) => (typeof t === 'string' ? h('p', { className: 'bn', textContent: t }) : t)),
     h('div', { className: 'end' }, ...buttons));
 }
 
@@ -390,7 +431,7 @@ function finish() {
   if (session.fresh) session.stars += STARS.lessonDone;
   const step = session.fresh ? nextStep() : null; // straight on to the next lesson, or back
   reward(session.stars, session.fresh ? 'পাঠ শেষ!' : 'ঝালাই শেষ!', '⭐', [session.fresh ? `আরও ${n(session.fresh)}টি শব্দ আপনার।` : 'শব্দগুলো আবার মনে পড়ল।'],
-    step ? button(`পরেরটি: ${step.label}`, () => { history.back(); addEventListener('popstate', () => setTimeout(step.start), { once: true }); }, { className: 'main', pic: 'play' }) : null,
+    step ? button(`পরেরটি: ${step.label}`, () => thenStart(step.start), { className: 'main', pic: 'play' }) : null,
     button('আজ এটুকুই', leave, { className: step ? 'soft' : 'main' }));
 }
 
@@ -430,7 +471,7 @@ function round(i, mode, questions) {
   begin({ level: i, mode, right: 0, questions, total: questions.length });
   ask();
 }
-const CARDS = { listen: choiceCard, test: choiceCard, type: typeCard, build: buildCard, exam: examCard, say: sayCard };
+const CARDS = { listen: choiceCard, test: choiceCard, type: typeCard, build: buildCard, exam: examCard, say: sayCard, story: quizCard, grammar: quizCard, numbers: numberCard, letters: letterCard };
 function ask() {
   const q = session.questions.shift();
   if (!q) return endRound();
@@ -474,9 +515,10 @@ function germanInput(label) {
   return input;
 }
 /** An answer to type, with its German letters and a check button. `onanswer` gets the text once. */
-function typedAnswer(label, onanswer) {
+function typedAnswer(label, onanswer, digits = false) {
   const input = germanInput(label);
-  const keys = umlautKeys(input);
+  if (digits) input.inputMode = 'numeric';
+  const keys = digits ? h('span', { hidden: true }) : umlautKeys(input);
   const check = button('মিলিয়ে দেখুন', () => {
     if (!input.value.trim()) return input.focus();
     input.disabled = true;
@@ -625,6 +667,15 @@ function endRound() {
   const key = `${i}:${mode}`;
   const score = `${n(right)}/${n(total)} ঠিক`;
   const back = button('ঠিক আছে', leave, { className: 'main' });
+  if (GAMES[mode]) return gameOver(mode, right, total);
+  if (mode === 'story') {
+    const firstTime = !state.done[key];
+    state.done[key] = true;
+    const fresh = !Object.keys(state.cards).length; // came here straight from the first page
+    return reward(right + (firstTime ? STARS.lessonDone : 0), 'পর্ব শেষ!', skyline(townAfter(i)), [score, STORIES[i].end],
+      fresh ? button('প্রথম ৫টি শব্দ শিখুন', () => thenStart(nextStep().start), { className: 'main', pic: 'play' }) : back,
+      fresh ? button('পরে শিখব', leave, { className: 'soft' }) : null);
+  }
   if (mode === 'say') {
     state.done[key] = true;
     return reward(right, 'দারুণ বলেছেন!', '🗣️', ['প্রতিদিন একটু করে জোরে বলুন।'], back);
@@ -632,19 +683,250 @@ function endRound() {
   if (mode !== 'test') {
     state.done[key] = true;
     const task = TASKS.find((t) => t.id === mode);
-    return reward(right * STARS.correct, `${task.label}: শেষ!`, task.icon, [score, task.opens], back);
+    const inLevel = level(i).open; // grammar can also be read ahead, from the practice page
+    return reward(right * STARS.correct, `${task.label}: শেষ!`, task.icon, inLevel ? [score, task.opens] : [score],
+      mode === 'grammar' ? button(inLevel ? `${LEVELS[i].town}-এ ফিরুন` : 'ঠিক আছে', () => location.replace(inLevel ? `#level-${i + 1}` : '#practice'), { className: 'main' }) : back);
   }
   if (!passed(right, total)) {
     return reward(right * STARS.correct, 'আরেকবার চেষ্টা করুন', '💪', [score, `পাস করতে ${n(Math.ceil(total * PASS))}টি ঠিক লাগবে। ভুল শব্দগুলো ঝালাইয়ে আসবে।`],
-      button('আবার পরীক্ষা দিন', () => { history.back(); addEventListener('popstate', () => setTimeout(() => startQuiz(i, 'test')), { once: true }); }, { className: 'main' }),
+      button('আবার পরীক্ষা দিন', () => thenStart(() => startQuiz(i, 'test')), { className: 'main' }),
       button('পরে দেব', leave, { className: 'soft' }));
   }
   const firstTime = !state.done[key];
   state.done[key] = true;
-  reward(right * STARS.correct + (firstTime ? STARS.levelPassed : 0), `${LEVELS[i].town} পার!`, leavingSign(townAfter(i), LEVELS[i].town),
+  reward(right * STARS.correct + (firstTime ? STARS.levelPassed : 0), `${LEVELS[i].town} পার!`, onSign(townAfter(i), leavingSign(townAfter(i), LEVELS[i].town)),
     [score, i + 1 < LEVELS.length ? `পরের শহর ${townAfter(i)}: ${LEVELS[i + 1].title}` : 'সব লেভেল শেষ! Berlin-এ মক পরীক্ষা খুলে গেছে।'],
     button('বন্ধুদের জানান', () => share(LEVELS[i].town, `${n(i + 1)}টি লেভেল পাস, ${n(state.stars)} তারা`), { className: 'soft', pic: 'share' }),
     button('যাত্রাপথে ফিরুন', () => location.replace('#'), { className: 'main' }));
+}
+
+// ---------- Stories, grammar, sounds and games ----------
+
+/** An episode: its lines come one by one, spoken, then a few questions about it. */
+function startStory(i) {
+  const { title, intro, lines, questions } = STORIES[i];
+  begin({ level: i, mode: 'story', right: 0, questions: shuffle(questions), total: questions.length });
+  const label = `গল্প · পর্ব ${n(i + 1)}: ${title}`;
+  const talk = h('ol', { className: `talk ${state.storyBn ? 'both' : ''}` });
+  talk.setAttribute('aria-live', 'polite');
+  const bangla = button('', () => { state.storyBn = !state.storyBn; save(); talk.classList.toggle('both', state.storyBn); name(); }, { className: 'plain' });
+  const name = () => { bangla.firstChild.textContent = state.storyBn ? 'বাংলা লুকান' : 'সব কথার বাংলা দেখান'; };
+  name();
+  const top = h('div');
+  const more = button('পরের কথা', () => turn(), { className: 'main' });
+  let at = 0;
+  const turn = () => {
+    if (at === lines.length) return ask();
+    const [who, de, bn] = lines[at++];
+    const line = h('li', { className: `turn ${who === RINA ? 'rina' : ''}` }, h('small', { textContent: who }),
+      h('button', { type: 'button', className: 'bubble', onclick: () => { line.classList.add('open'); say(de); } }, h('span', { lang: 'de', textContent: de }), icon('sound'), h('span', { className: 'meaning', textContent: bn })));
+    talk.append(line);
+    top.replaceChildren(progress(label, at, lines.length));
+    say(de, { onfail: () => {} });
+    if (at === lines.length) more.replaceChildren(h('span', { textContent: `${n(questions.length)}টি প্রশ্নের উত্তর দিন` }));
+    scrollTo({ top: document.body.scrollHeight });
+  };
+  show(progress(label, 0, lines.length), h('div', { className: 'grow list center story' }, onSign(LEVELS[i].town, sign(LEVELS[i].town, title)), h('p', { className: 'bn', textContent: intro })),
+    h('div', { className: 'end' }, button('শুরু করুন', () => {
+      show(top, h('p', { className: 'hint', textContent: 'কথায় চাপ দিলে আবার শুনবেন, আর বাংলাও দেখবেন।' }), bangla, talk, h('div', { className: 'end float' }, more));
+      turn();
+    }, { className: 'main', pic: 'play' })));
+}
+
+/** A question with three choices, and why the right one is right. */
+function quizCard([prompt, choices, answer, why]) {
+  const end = h('div', { className: 'end' });
+  const feedback = spot();
+  const order = shuffle(choices.map((_, k) => k));
+  const buttons = order.map((k) => h('button', { type: 'button', className: 'soft', textContent: choices[k], onclick: () => {
+    const right = k === answer;
+    if (right) session.right += 1;
+    buttons.forEach((b, m) => { b.disabled = true; if (order[m] === answer) b.className = 'right'; });
+    if (!right) buttons[order.indexOf(k)].className = 'wrong';
+    if (prompt.includes('___')) line.textContent = prompt.replace('___', choices[answer]);
+    feedback.replaceChildren(verdict(right, right ? 'ঠিক!' : `সঠিক উত্তর: ${choices[answer]}`, why ? h('p', { textContent: why }) : ''));
+    end.replaceChildren(button(session.questions.length ? 'পরের প্রশ্ন' : 'ফল দেখুন', ask));
+    end.firstChild.focus({ preventScroll: true });
+  } }));
+  const line = h('p', { className: 'prompt center', textContent: prompt });
+  show(roundProgress(session.mode === 'story' ? `গল্প: ${STORIES[session.level].title}` : `ব্যাকরণ: ${GRAMMAR[session.level].title}`),
+    line, h('div', { className: 'list' }, ...buttons), feedback, end);
+}
+
+/** A level's grammar, to read at any time. */
+function grammarPage(i) {
+  const { title, points, quiz: questions } = GRAMMAR[i];
+  const cell = (tag) => (text) => h(tag, { textContent: text.replaceAll(' / ', '\u00a0/\u00a0'), className: article(text) });
+  const table = ([head, ...rows]) => h('div', { className: 'scroll', tabIndex: 0 }, h('table', {},
+    h('thead', {}, h('tr', {}, ...head.map(cell('th')))), h('tbody', {}, ...rows.map((cells) => h('tr', {}, ...cells.map(cell('td')))))));
+  const open = level(i).open;
+  show(h('header', { className: 'top' }, button(open ? LEVELS[i].town : 'অনুশীলন', () => go(open ? `#level-${i + 1}` : '#practice'), { className: 'plain', pic: 'back' }), stats()),
+    h('div', {}, h('p', { className: 'small', textContent: `ব্যাকরণ ${n(i + 1)}` }), h('h1', { textContent: title })),
+    ...points.map((p) => h('section', { className: 'card point' }, h('h2', { textContent: p.h }), h('p', { textContent: p.p }), p.table ? table(p.table) : null,
+      p.ex ? h('div', { className: 'examples' }, ...p.ex.map(([de, bn]) => sayRow(de, bn))) : null)),
+    button(`${n(questions.length)}টি প্রশ্নে যাচাই করুন`, () => round(i, 'grammar', shuffle(questions)), { className: 'main', pic: 'play' }));
+}
+
+/** The alphabet and the spellings that surprise a Bangla speaker. */
+function soundsPage() {
+  show(h('header', { className: 'top' }, button('অনুশীলন', () => go('#practice'), { className: 'plain', pic: 'back' }), stats()),
+    h('h1', { textContent: 'জার্মান উচ্চারণ' }),
+    h('p', { textContent: 'জার্মানে যা লেখা, প্রায় তা-ই পড়া হয়। এই নিয়মগুলো জানলে নতুন শব্দও ঠিক পড়তে পারবেন।' }),
+    h('h2', { textContent: 'বর্ণমালা' }),
+    h('p', { className: 'small', textContent: 'পরীক্ষায় নিজের নাম বানান করে বলতে হয়। চাপ দিয়ে শুনুন।' }),
+    h('div', { className: 'letters' }, ...LETTERS.map(([letter, bn]) => h('button', { type: 'button', className: 'soft', onclick: () => say(letterText(letter)) },
+      h('b', { lang: 'de', textContent: letter }), h('small', { textContent: bn })))),
+    button('শুনে বর্ণ চিনুন', () => GAMES.letters.start(), { className: 'main', pic: 'play' }),
+    h('h2', { textContent: 'যেখানে সবাই আটকায়' }),
+    ...SOUNDS.map(([spelling, how, words]) => h('section', { className: 'card sound' }, h('b', { textContent: spelling }), h('p', { textContent: how }),
+      h('div', { className: 'chips' }, ...words.map((de) => button(de, () => say(de), { className: 'soft', pic: 'sound' }))))));
+}
+
+const nouns = (words) => words.filter((w) => article(w.de));
+/** Games outside the towns. The best score of each is kept. */
+const GAMES = {
+  articles: { icon: '🏁', label: 'der, die, das দৌড়', about: '৬০ সেকেন্ডে কয়টা ঠিক?', start: () => articleIntro() },
+  numbers: { icon: '🔢', label: 'সংখ্যা শুনুন', about: 'শুনে সংখ্যায় লিখুন', start: () => round(null, 'numbers', shuffle(Array.from({ length: 87 }, (_, k) => k + 13)).slice(0, 10)) },
+  letters: { icon: '🔤', label: 'বর্ণ চিনুন', about: 'শুনে ঠিক বর্ণটি বাছুন', start: () => round(null, 'letters', shuffle(LETTERS).slice(0, 10)) },
+};
+function gameOver(mode, right, total, ...extra) {
+  const best = state.best?.[mode] ?? 0;
+  const counts = mode !== 'articles' || !total; // without the clock, that game keeps no best score
+  if (counts && right > best) state.best = { ...state.best, [mode]: right };
+  reward(right * STARS.correct, total ? `${n(right)}/${n(total)} ঠিক` : `${n(right)}টি ঠিক!`, GAMES[mode].icon,
+    [!counts ? 'এবার ঘড়ি চালিয়ে দেখুন!' : right > best ? 'আপনার নতুন সেরা!' : `আপনার সেরা: ${n(best)}`, ...extra],
+    button('আবার খেলুন', () => thenStart(GAMES[mode].start), { className: 'main', pic: 'play' }), button('আজ এটুকুই', leave, { className: 'soft' }));
+}
+
+function numberCard(x) {
+  const de = numberDe(x);
+  const feedback = spot();
+  const { input, keys, check } = typedAnswer('সংখ্যাটি লিখুন', (typed) => {
+    const right = typedNumber(typed) === x;
+    if (right) session.right += 1;
+    const [ones, tens] = [x % 10, x - (x % 10)];
+    feedback.replaceChildren(verdict(right, right ? `ঠিক! ${n(x)}` : `হয়নি। সঠিক উত্তর: ${n(x)}`, german(de, 'sentence'),
+      x > 20 && ones ? h('p', { textContent: `আগে ${n(ones)}, তারপর ${n(tens)}।` }) : ''));
+    end.replaceChildren(button(session.questions.length ? 'পরের সংখ্যা' : 'ফল দেখুন', ask));
+    end.firstChild.focus();
+  }, true);
+  const end = h('div', { className: 'end' }, check);
+  const heard = h('div', { className: 'list' }, listen(de));
+  show(roundProgress('সংখ্যা শুনুন'), h('div', { className: 'pic', textContent: '🔢' }), h('p', { className: 'hint', textContent: 'কোন সংখ্যা শুনলেন? যেমন ৪৭ বা 47 লিখুন।' }), heard, input, keys, feedback, end);
+  say(de, { onfail: () => heard.replaceChildren(german(de)) });
+  input.focus();
+}
+
+const ALIKE = ['AEIÄ', 'GJKH', 'VWFB', 'UÜOÖ', 'CZSß', 'BDPT', 'MNLR', 'QXYU']; // letters whose names are easily confused
+function letterCard([letter]) {
+  const end = h('div', { className: 'end' });
+  const feedback = spot();
+  const text = letterText(letter);
+  const buttons = shuffle([...ALIKE.find((g) => g.includes(letter))]).map((c) => h('button', { type: 'button', className: 'soft', lang: 'de', textContent: c, onclick: (e) => {
+    const right = c === letter;
+    if (right) session.right += 1; else e.currentTarget.className = 'wrong';
+    buttons.forEach((b) => { b.disabled = true; if (b.textContent === letter) b.className = 'right'; });
+    feedback.replaceChildren(verdict(right, `${letter}: ${LETTERS.find(([l]) => l === letter)[1]}`));
+    end.replaceChildren(button(session.questions.length ? 'পরের বর্ণ' : 'ফল দেখুন', ask));
+    end.firstChild.focus({ preventScroll: true });
+  } }));
+  const heard = h('div', { className: 'list' }, listen(text));
+  show(roundProgress('বর্ণ চিনুন'), h('div', { className: 'pic', textContent: '👂' }), h('p', { className: 'hint', textContent: 'কোন বর্ণ শুনলেন?' }), heard, h('div', { className: 'four' }, ...buttons), feedback, end);
+  say(text, { onfail: () => heard.replaceChildren(h('p', { className: 'note', textContent: `শব্দ শোনানো যাচ্ছে না। বর্ণটির নাম: ${LETTERS.find(([l]) => l === letter)[1]}` })) });
+}
+
+/** der, die or das? As many as you can in a minute, or fifteen without a clock. */
+function articleIntro() {
+  begin({ mode: 'articles' });
+  const tip = (end, art, de) => h('li', {}, h('b', { lang: 'de', textContent: `-${end}` }), ' → ', h('b', { className: art, lang: 'de', textContent: art }), ' ', h('span', { lang: 'de', textContent: de }));
+  show(h('header', { className: 'top' }, button('অনুশীলন', leave, { className: 'plain', pic: 'back' })),
+    h('div', { className: 'pic', textContent: '🏁' }), h('h1', { className: 'center', textContent: 'der, die, das দৌড়' }),
+    h('p', { className: 'bn', textContent: '৬০ সেকেন্ড। যতগুলো পারেন।' }),
+    h('section', { className: 'card list' }, h('h2', { textContent: 'শেষটা দেখেই বোঝা যায়' }),
+      h('ul', { className: 'list' }, tip('ung', 'die', 'die Wohnung'), tip('ion', 'die', 'die Information'), tip('chen', 'das', 'das Mädchen'), tip('tag', 'der', 'der Montag'))),
+    h('div', { className: 'end' }, button('ঘড়ি চালু করুন', () => articleRun(true), { className: 'main', pic: 'play' }), button(`ঘড়ি ছাড়া ${n(ROUND)}টি`, () => articleRun(false), { className: 'soft' })));
+}
+function articleRun(timed) {
+  const own = nouns(WORDS.filter((w) => state.cards[w.de]));
+  const words = own.length >= 20 ? own : nouns(WORDS.filter((w) => w.level < 5)); // too few learned yet: common ones
+  let deck = [];
+  let right = 0;
+  let asked = 0;
+  const wrong = new Set();
+  const until = Date.now() + 60000;
+  const mine = session;
+  let ended = false;
+  const over = () => {
+    if (ended || session !== mine) return;
+    ended = true;
+    tidy();
+    tidy = () => {};
+    gameOver('articles', right, timed ? 0 : ROUND, wrong.size ? h('div', { className: 'card', style: 'padding: 0' }, ...[...wrong].map((w) => sayRow(w.de, w.bn, w.pic))) : null);
+  };
+  const line = progress('der, die, das দৌড়', 0, timed ? 60 : ROUND);
+  const [, bar, count, score] = line.children; // changed in place, so the way out can always be tapped
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    bar.value = timed ? left : asked;
+    count.textContent = timed ? `⏱️ ${n(left)}` : `${n(asked)}/${n(ROUND)}`;
+    score.textContent = `${n(right)}টি ঠিক`;
+    if (timed && !left) over();
+  };
+  const clock = timed ? setInterval(tick, 1000) : 0;
+  tidy = () => clearInterval(clock);
+  const card = h('div', { className: 'list grow center' });
+  const feedback = spot();
+  const next = () => {
+    if (ended || session !== mine) return;
+    if (!timed && asked === ROUND) return over();
+    if (!deck.length) deck = shuffle(words);
+    const w = deck.pop();
+    const art = article(w.de);
+    asked += 1;
+    tick();
+    if (ended) return;
+    const noun = german(w.de.slice(4));
+    card.replaceChildren(h('div', { className: 'pic', textContent: w.pic }), noun, h('p', { className: 'bn', textContent: w.bn }));
+    const buttons = ['der', 'die', 'das'].map((a) => h('button', { type: 'button', className: `art-${a}`, lang: 'de', textContent: a, onclick: () => {
+      const good = a === art;
+      if (good) right += 1; else wrong.add(w);
+      buttons.forEach((b) => { b.disabled = true; b.style.opacity = b.textContent === art ? 1 : 0.25; });
+      noun.textContent = w.de;
+      noun.classList.add(art);
+      const hint = !good && articleTip(w.de);
+      feedback.replaceChildren(h('p', { className: 'hint', textContent: good ? 'ঠিক!' : hint ? `-${hint[0]} থাকলে সব সময় ${hint[1]}` : `হয়নি: ${w.de}` }));
+      setTimeout(next, good ? 350 : 1500);
+    } }));
+    feedback.replaceChildren(h('p', { className: 'hint', textContent: 'কোনটি বসবে?' }));
+    choices.replaceChildren(...buttons);
+  };
+  const choices = h('div', { className: 'row' });
+  show(line, card, feedback, h('div', { className: 'end' }, choices));
+  next();
+}
+
+/** Everything that can be practised at any time. */
+function practice() {
+  const storyRow = (s, i) => {
+    const done = Boolean(state.done[`${i}:story`]);
+    return taskRow(`${s.pic} ${n(i + 1)}. ${s.title}`, { done, open: i === 0 || done || (level(i).open && level(i).story), again: true, onclick: () => startStory(i) });
+  };
+  const rows = STORIES.map(storyRow);
+  const shown = rows.filter((r) => !r.disabled).length + 1; // the open episodes and the next one
+  show(h('div', { className: 'side' }, h('header', { className: 'top' }, h('h1', { textContent: 'অনুশীলন' }), stats()),
+    h('h2', { textContent: 'গেম' }),
+    ...Object.entries(GAMES).map(([id, g]) => h('button', { type: 'button', className: 'soft game', onclick: g.start }, h('span', { className: 'pic', textContent: g.icon }),
+      h('span', {}, h('b', { textContent: g.label }), h('small', { textContent: state.best?.[id] ? `আপনার সেরা: ${n(state.best[id])}` : g.about })), icon('play'))),
+    h('button', { type: 'button', className: 'soft game', onclick: () => go('#sounds') }, h('span', { className: 'pic', textContent: '🗣️' }),
+      h('span', {}, h('b', { textContent: 'জার্মান উচ্চারণ' }), h('small', { textContent: 'বর্ণমালা আর কঠিন ধ্বনি' })), icon('play'))),
+  h('div', { className: 'side' },
+    h('section', { className: 'list' }, h('h2', { textContent: 'গল্প: রিনার স্যুটকেস' }),
+      h('p', { className: 'small', textContent: 'প্রতিটি শহরের পাঠ শেষ করলে সেখানকার পর্ব খোলে।' }), ...rows.slice(0, shown), rows.length > shown ? h('details', {}, h('summary', { textContent: `আরও ${n(rows.length - shown)}টি পর্ব` }), h('div', { className: 'list inside' }, ...rows.slice(shown))) : null),
+    h('section', { className: 'list' }, h('h2', { textContent: 'ব্যাকরণ' }),
+      h('p', { className: 'small', textContent: 'পুরো A1 ব্যাকরণ, যখন খুশি পড়ুন।' }),
+      ...GRAMMAR.map((g, i) => h('button', { type: 'button', className: `task ${state.done[`${i}:grammar`] ? 'done' : 'soft'}`, onclick: () => go(`#grammar-${i + 1}`) },
+        h('span', { textContent: `${n(i + 1)}. ${g.title}` }), icon(state.done[`${i}:grammar`] ? 'check' : 'book'))))));
+  document.body.classList.add('wide');
 }
 
 /** A town sign as a picture to share, made on the phone. Where sharing files isn't possible, it's downloaded. */
@@ -652,23 +934,26 @@ async function share(town, line) {
   await document.fonts.ready;
   const canvas = h('canvas', { width: 1080, height: 1080 });
   const g = canvas.getContext('2d');
-  const box = (color, inset, r) => { g.fillStyle = color; g.beginPath(); g.roundRect(90 + inset, 250 + inset, 900 - 2 * inset, 480 - 2 * inset, r); g.fill(); };
+  const box = (color, inset, r) => { g.fillStyle = color; g.beginPath(); g.roundRect(90 + inset, 450 + inset, 900 - 2 * inset, 400 - 2 * inset, r); g.fill(); };
+  const words = (text, y, font, color) => { g.fillStyle = color; g.font = font; g.fillText(text, 540, y, 820); };
+  const [land, holes] = SKYLINES[town];
   g.fillStyle = '#0a4d86';
   g.fillRect(0, 0, 1080, 1080);
+  g.save();
+  g.translate(90, 183); // the skyline, 900 wide, standing on the sign
+  g.scale(2.25, 2.25);
+  g.fillStyle = '#7fb2da';
+  g.fill(new Path2D(land));
+  g.fillStyle = '#0a4d86';
+  g.fill(new Path2D(holes));
+  g.restore();
   box('#ffcc00', 0, 48); box('#000', 14, 38); box('#ffcc00', 24, 30);
   g.textAlign = 'center';
-  g.fillStyle = '#000';
-  g.font = '600 170px Barlow';
-  g.fillText(town, 540, 500, 800);
-  g.font = "600 58px 'Baloo Da 2'";
-  g.fillText(line, 540, 640, 800);
-  g.fillStyle = '#fff';
-  g.font = "700 72px 'Baloo Da 2'";
-  g.fillText('আমি জার্মান শিখছি!', 540, 170);
-  g.font = "600 46px 'Baloo Da 2'";
-  g.fillText('জার্মান শিখি: বাংলায় জার্মান A1', 540, 880);
-  g.font = '600 40px Barlow';
-  g.fillText(SITE.replace('https://', ''), 540, 960);
+  words(town, 660, '600 170px Barlow', '#000');
+  words(line, 775, "600 58px 'Baloo Da 2'", '#000');
+  words('আমি জার্মান শিখছি!', 130, "700 72px 'Baloo Da 2'", '#fff');
+  words('জার্মান শিখি: বাংলায় জার্মান A1', 945, "600 46px 'Baloo Da 2'", '#fff');
+  words(SITE.replace('https://', ''), 1015, '600 40px Barlow', '#fff');
   const file = new File([await new Promise((ok) => { canvas.toBlob(ok, 'image/png'); })], 'german-shikhi.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], text: `${town} পার! জার্মান শিখছি বাংলায়: ${SITE}` }); } catch { /* closed the share sheet */ }
@@ -855,7 +1140,7 @@ function mockReview(wrong, given) {
 
 // ---------- Start ----------
 
-nav.append(...[['', 'route', 'যাত্রা'], ['words', 'book', 'শব্দ'], ['plan', 'ticket', 'প্ল্যান']].map(([hash, pic, label]) =>
+nav.append(...[['', 'route', 'যাত্রা'], ['practice', 'hall', 'অনুশীলন'], ['words', 'book', 'শব্দ'], ['plan', 'ticket', 'প্ল্যান']].map(([hash, pic, label]) =>
   h('a', { href: `#${hash}` }, icon(pic), h('span', { textContent: label }))));
 addEventListener('popstate', route); // also fires when an address in the menu is followed
 route();

@@ -28,7 +28,7 @@ export const shuffle = (a, rand = Math.random) => a.map((x) => [rand(), x]).sort
 
 /**
  * Where a level stands. A level opens when the one before it passes its test.
- * Inside a level, tasks open in order: the lessons, listening, typing, sentence building, exam practice, then the level test.
+ * Inside a level, tasks open in order: the lessons, listening, typing, grammar, sentence building, exam practice, then the level test.
  */
 export function levelState(i, words, cards, done) {
   const own = words.filter((w) => w.level === i);
@@ -37,12 +37,14 @@ export function levelState(i, words, cards, done) {
     open: i === 0 || Boolean(done[`${i - 1}:test`]),
     words: own,
     lesson,
-    say: !lesson, // speaking practice is optional, so nothing waits for it
+    say: !lesson, // the story and speaking practice are optional, so nothing waits for them
+    story: !lesson,
     listen: !lesson,
     type: !lesson && Boolean(done[`${i}:listen`]),
-    build: !lesson && ['listen', 'type'].every((t) => done[`${i}:${t}`]),
-    exam: !lesson && ['listen', 'type', 'build'].every((t) => done[`${i}:${t}`]),
-    test: !lesson && ['listen', 'type', 'build', 'exam'].every((t) => done[`${i}:${t}`]),
+    grammar: !lesson && ['listen', 'type'].every((t) => done[`${i}:${t}`]),
+    build: !lesson && ['listen', 'type', 'grammar'].every((t) => done[`${i}:${t}`]),
+    exam: !lesson && ['listen', 'type', 'grammar', 'build'].every((t) => done[`${i}:${t}`]),
+    test: !lesson && ['listen', 'type', 'grammar', 'build', 'exam'].every((t) => done[`${i}:${t}`]),
     passed: Boolean(done[`${i}:test`]),
   };
 }
@@ -121,4 +123,20 @@ export function mockScore(mock, given, marks) {
 export function pace(examDay, lessonsLeft, now) {
   const days = Math.round((new Date(`${examDay}T00:00`) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
   return { days, perDay: days > 0 ? Math.ceil(lessonsLeft / Math.max(1, days - 14)) : 0 };
+}
+
+const ONES = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
+const TENS = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
+/** 0 to 99 in German words. The ones come first: 47 is siebenundvierzig. */
+export const numberDe = (x) => (x < 20 ? ONES[x] : `${x % 10 ? `${x % 10 === 1 ? 'ein' : ONES[x % 10]}und` : ''}${TENS[Math.floor(x / 10)]}`);
+
+/** The number typed, in Bangla or Western digits, or NaN. */
+export const typedNumber = (s) => Number.parseInt(s.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\s/g, ''), 10);
+
+// Endings that give a noun's article away. Only the ones with no exception in the course.
+const ENDINGS = [[/(ung|heit|keit|schaft|tät|ion)$/, 'die'], [/chen$/, 'das'], [/tag$/, 'der']];
+/** The ending that tells the article, as [ending, article], or null. */
+export function articleTip(de) {
+  const [, art] = ENDINGS.find(([end]) => end.test(de)) ?? [];
+  return art ? [/(ung|heit|keit|schaft|tät|ion|chen|tag)$/.exec(de)[1], art] : null;
 }

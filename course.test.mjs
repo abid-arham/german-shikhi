@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROUND, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, nextLesson, pace, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
+import { GRAMMAR } from './grammar.js';
+import { SKYLINES } from './skylines.js';
+import { LETTERS, SOUNDS } from './sounds.js';
+import { RINA, STORIES } from './stories.js';
+import { ROUND, articleTip, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, nextLesson, numberDe, pace, passed, quiz, sentenceWords, streakAfter, tiles, typedNumber } from './course.js';
 import { EXAM } from './exam.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { SPOKEN, audioName } from './audio.js';
@@ -38,13 +42,13 @@ test('levels and their tasks open in order', () => {
   assert.ok(!s.lesson && s.listen && !s.type && !s.test, 'lessons done opens the listening game only');
   s = levelState(0, WORDS, cards, { '0:listen': true });
   assert.ok(s.type && !s.test, 'listening opens typing');
-  s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true });
-  assert.ok(s.build && !s.test, 'typing opens sentence building');
-  s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:build': true });
+  s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:grammar': true });
+  assert.ok(s.build && !s.test, 'grammar opens sentence building');
+  s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:grammar': true, '0:build': true });
   assert.ok(s.exam && !s.test, 'sentence building opens exam practice');
-  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:build': true, '0:exam': true }).test, 'exam practice opens the test');
+  assert.ok(levelState(0, WORDS, cards, { '0:listen': true, '0:type': true, '0:grammar': true, '0:build': true, '0:exam': true }).test, 'exam practice opens the test');
 
-  const done = { '0:listen': true, '0:type': true, '0:build': true, '0:exam': true, '0:test': true };
+  const done = { '0:listen': true, '0:type': true, '0:grammar': true, '0:build': true, '0:exam': true, '0:test': true };
   assert.ok(levelState(0, WORDS, cards, done).passed);
   const next = levelState(1, WORDS, cards, done);
   assert.ok(next.open && next.lesson && !next.listen, 'passing the test opens the next level at its first lesson');
@@ -209,4 +213,45 @@ test('every town differs, and every file kept for offline use exists', () => {
   const files = /const FILES = \[([^\]]+)/.exec(readFileSync('sw.js', 'utf8'))[1].match(/'[^']+'/g).map((f) => f.slice(1, -1));
   for (const f of files) assert.ok(existsSync(f), f);
   for (const f of readdirSync('.').filter((x) => x.endsWith('.js') && x !== 'sw.js')) assert.ok(files.includes(f), `${f} is missing from sw.js`);
+});
+
+test('grammar comes between typing and sentence building', () => {
+  const cards = Object.fromEntries(WORDS.filter((w) => w.level === 0).map((w) => [w.de, {}]));
+  const s = levelState(0, WORDS, cards, { '0:listen': true, '0:type': true });
+  assert.ok(s.story && s.grammar && !s.build && !s.test);
+});
+
+test('numbers in German, and typed answers in either script', () => {
+  assert.deepEqual([0, 1, 7, 12, 16, 17, 20, 21, 47, 66, 77, 99].map(numberDe), ['null', 'eins', 'sieben', 'zwölf', 'sechzehn', 'siebzehn', 'zwanzig',
+    'einundzwanzig', 'siebenundvierzig', 'sechsundsechzig', 'siebenundsiebzig', 'neunundneunzig']);
+  assert.deepEqual(['৪৭', '47', ' 4 7 ', '৪7'].map(typedNumber), [47, 47, 47, 47]);
+  assert.ok(Number.isNaN(typedNumber('abc')));
+});
+
+test('article tips are never wrong about a word of the course', () => {
+  for (const { de } of WORDS.filter((w) => /^(der|die|das) /.test(w.de))) {
+    const tip = articleTip(de);
+    if (tip) assert.equal(tip[1], de.slice(0, 3), de);
+  }
+  assert.deepEqual(articleTip('die Wohnung'), ['ung', 'die']);
+  assert.equal(articleTip('der Tisch'), null);
+});
+
+test('every level has a story, a grammar lesson and a skyline, and their questions can be answered', () => {
+  assert.deepEqual([STORIES.length, GRAMMAR.length], [LEVELS.length, LEVELS.length]);
+  for (const l of [...LEVELS, { town: 'Berlin' }]) assert.equal(SKYLINES[l.town]?.length, 2, l.town);
+  for (const [prompt, choices, answer] of [...STORIES, ...GRAMMAR].flatMap((x) => x.questions ?? x.quiz)) {
+    assert.ok(new Set(choices).size === 3 && choices[answer], prompt);
+  }
+  for (const s of STORIES) for (const [who, de, bn] of s.lines) {
+    assert.ok(bn, de);
+    assert.equal(SPOKEN.get(de), who === RINA ? 'F' : 'M', `${who} speaks with the wrong voice: ${de}`);
+  }
+  for (const g of GRAMMAR) for (const p of g.points) if (p.table) for (const r of p.table) assert.equal(r.length, p.table[0].length, p.h);
+});
+
+test('every sound example is a word of the course, and letters that sound alike cover the alphabet', () => {
+  const words = new Set(WORDS.map((w) => w.de));
+  for (const [, , examples] of SOUNDS) for (const de of examples) assert.ok(words.has(de), de);
+  assert.equal(new Set(LETTERS.map(([l]) => l)).size, 30);
 });
