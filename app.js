@@ -1,6 +1,6 @@
 import { LEVELS, WORDS } from './words.js';
 import { isDue, review } from './srs.js';
-import { MOCK_PASS, PASS, ROUND, STARS, articleTip, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, numberDe, pace, passed, quiz, sample, shuffle, streakAfter, tiles, typedNumber } from './course.js';
+import { LESSON_SIZE, MOCK_PASS, PASS, ROUND, STARS, articleTip, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, numberDe, pace, passed, quiz, sample, shuffle, streakAfter, tiles, typedNumber } from './course.js';
 import { EXAM } from './exam.js';
 import { PAPERS } from './mock.js';
 import { GRAMMAR } from './grammar.js';
@@ -8,9 +8,8 @@ import { RINA, STORIES } from './stories.js';
 import { LETTERS, SOUNDS, letterText } from './sounds.js';
 import { SKYLINES } from './skylines.js';
 import { SPOKEN, audioName } from './audio.js';
+import { DAY, DAYS, PAY, PRICE, askServer, readTicket } from './pay.js';
 
-// The payment page goes here once bKash or bdapps is connected. While it's empty, the plan page says payment isn't open yet.
-const PAY_URL = '';
 const SITE = 'https://abid-arham.github.io/german-shikhi/';
 
 const KEY = 'german-shikhi:v2';
@@ -170,6 +169,132 @@ function progress(label, done, total) {
     h('span', { className: 'small', style: 'grid-column: 1 / -1', textContent: label }));
 }
 
+// ---------- The ticket. The first lesson and the first story episode are free. ----------
+// ponytail: this lock runs on the phone and the course texts are public files, so someone technical can get around it.
+// If that ever costs real money, serve the lessons from server/pay.js to ticket holders only.
+
+const FREE = WORDS.slice(0, LESSON_SIZE);
+let ticket = await readTicket(state.ticket);
+const paid = () => !PAY.ways.length || ticket?.until > Date.now();
+/** Sends a learner without a ticket to the ticket desk. */
+const needsTicket = () => !paid() && (go('#plan-more'), true);
+
+async function keepTicket(text) {
+  const found = await readTicket(text);
+  if (found && found.until >= (ticket?.until ?? 0)) { ticket = found; state.ticket = text; save(); }
+  return found;
+}
+function dropTicket() { ticket = null; delete state.ticket; save(); }
+
+/** A link with a ticket in it: back from paying, or a gift. */
+async function openTicket(text) {
+  const found = await keepTicket(text);
+  history.replaceState(null, '', `#pay-${!found ? 'broken' : found.until > Date.now() ? 'done' : 'ended'}`); // the ticket shouldn't stay in the address
+  route();
+}
+
+/** A bdapps subscription can be stopped by SMS too, so ask about it once a day. Without internet the ticket still lasts a week. */
+async function refreshTicket() {
+  if (!PAY.ways.includes('bdapps') || !ticket?.sub || ticket.until - Date.now() > 6 * DAY) return;
+  const before = paid();
+  try {
+    const answer = await askServer('/bdapps/refresh', { ticket: state.ticket });
+    if (answer.ended) dropTicket(); else if (answer.ticket) await keepTicket(answer.ticket);
+  } catch { return; } // no internet: next visit
+  if (before !== paid() && !session) route();
+}
+
+const daysLeft = () => Math.ceil((ticket.until - Date.now()) / DAY);
+const dateBn = (time) => new Date(time).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' });
+/** On the first page: the ticket ends soon, or has ended. A bdapps subscription renews itself, so it isn't mentioned while it runs. */
+function ticketNote() {
+  if (!PAY.ways.length || !ticket || (paid() && (ticket.sub || daysLeft() > 3))) return null;
+  return h('a', { className: 'note', href: '#plan', textContent: paid() ? `টিকিটের আর ${n(daysLeft())} দিন বাকি। এখন নবায়ন করলেও বাকি দিনগুলো থাকবে।` : 'আপনার টিকিটের মেয়াদ শেষ। শেখা শব্দ ঝালাই করতে পারবেন, নতুন পাঠের জন্য টিকিট নিন।' });
+}
+
+const PAY_NOTES = {
+  more: 'এই অংশ থেকে টিকিট লাগবে। শেখা শব্দ আর তারা সব থাকবে, টিকিট নিয়ে ঠিক এখান থেকেই শুরু করবেন।',
+  done: 'টিকিট চালু হয়েছে। শুভ যাত্রা!',
+  cancel: 'পেমেন্ট বাতিল হয়েছে। কোনো টাকা কাটা হয়নি।',
+  failed: 'পেমেন্ট হয়নি। আবার চেষ্টা করতে পারেন। bKash থেকে টাকা কাটার মেসেজ পেয়ে থাকলে আবার টাকা না দিয়ে নিচে TrxID দিয়ে টিকিট নিন।',
+  wait: 'bKash থেকে নিশ্চিত উত্তর আসেনি। আবার টাকা দেবেন না, আগে নিচের বোতামে যাচাই করুন।',
+  ended: 'এই টিকিটের মেয়াদ শেষ।',
+  broken: 'এই টিকিট ঠিক নেই। পুরো লিংকটি কপি হয়েছে কি না দেখুন।',
+  phones: 'এই টিকিট ৫ বার চালু করা হয়ে গেছে, আর করা যাবে না।',
+};
+const REFUSALS = {
+  offline: 'ইন্টারনেট সংযোগ নেই, অথবা সার্ভারে পৌঁছানো যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।',
+  busy: 'bKash-এর সঙ্গে সংযোগ হচ্ছে না। আধা ঘণ্টা পরে আবার চেষ্টা করুন।',
+  phone: 'নম্বরটি ঠিক নেই। ০১ দিয়ে শুরু ১১ সংখ্যার নম্বর দিন।',
+  code: 'কোডটি মেলেনি। SMS দেখে আবার লিখুন।',
+  refused: 'এই নম্বরে চালু করা যায়নি। Robi বা Airtel নম্বর কি না দেখুন।',
+  'slow-down': 'অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।',
+  'not-found': 'এই TrxID আর নম্বরের কোনো টিকিট পাওয়া যায়নি। bKash-এর মেসেজ দেখে মিলিয়ে নিন।',
+  ended: PAY_NOTES.ended,
+  phones: PAY_NOTES.phones,
+  server: 'কিছু একটা কাজ করেনি। একটু পরে আবার চেষ্টা করুন।',
+};
+const latinDigits = (text) => text.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+
+/** Where a ticket is bought, seen, stopped or brought back. */
+function ticketDesk() {
+  if (!PAY.ways.length) return [h('p', { className: 'note', textContent: 'পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।' })];
+  const answer = spot();
+  /** A form that waits for the server and explains a refusal under the desk. */
+  const form = (label, fields, work, className = 'main') => {
+    const send = h('button', { className, textContent: label });
+    return h('form', { className: 'list', onsubmit: async (e) => {
+      e.preventDefault();
+      send.disabled = true;
+      answer.replaceChildren(h('p', { className: 'hint', textContent: 'একটু অপেক্ষা করুন…' }));
+      try { await work(); answer.replaceChildren(); } catch (error) { answer.replaceChildren(h('p', { className: 'note', textContent: REFUSALS[error.message] ?? REFUSALS.server })); }
+      send.disabled = false;
+    } }, ...fields, send);
+  };
+  const field = (label, props) => {
+    const input = h('input', { required: true, autocomplete: 'off', ...props });
+    return [h('label', {}, h('span', { textContent: label }), input), () => latinDigits(input.value.trim())];
+  };
+  const opened = async (text) => { await keepTicket(text); go(paid() ? '#pay-done' : '#plan'); };
+
+  const bkash = (label) => form(label, [], async () => { location.assign((await askServer('/bkash/start', { ticket: state.ticket })).url); });
+  const bkashNote = () => h('p', { className: 'small center', textContent: `একবার দিলে ${n(DAYS)} দিন। নিজে থেকে আবার টাকা কাটে না।` });
+  const restore = () => {
+    const [trxField, trx] = field('bKash মেসেজের TrxID', { name: 'trx', autocapitalize: 'characters', spellcheck: false, maxLength: 20 });
+    const [walletField, wallet] = field('যে নম্বর থেকে টাকা দিয়েছেন, তার শেষ ৪ সংখ্যা', { name: 'wallet', inputMode: 'numeric', maxLength: 4 });
+    return h('details', {}, h('summary', { textContent: 'আগেই টাকা দিয়েছেন? টিকিট ফিরিয়ে আনুন' }), h('div', { className: 'inside' },
+      form('টিকিট ফিরিয়ে আনুন', [trxField, walletField], async () => opened((await askServer('/restore', { trx: trx(), wallet: wallet() })).ticket), 'soft')));
+  };
+  const balance = () => {
+    const [phoneField, phone] = field('Robi বা Airtel নম্বর', { type: 'tel', name: 'phone', autocomplete: 'tel', maxLength: 16 });
+    const box = h('div', { className: 'inside list' }, h('p', { textContent: 'ফোনের ব্যালেন্স থেকে প্রতিদিন ৳৫ কাটবে, যতদিন আপনি বন্ধ না করেন। বন্ধ করার বোতাম এই পাতাতেই থাকবে।' }),
+      form('SMS-এ কোড নিন', [phoneField], async () => {
+        const { ref } = await askServer('/bdapps/request', { phone: phone() });
+        const [codeField, code] = field('SMS-এ আসা কোড', { name: 'code', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 8 });
+        box.replaceChildren(form('দিনে ৳৫-এ চালু করুন', [codeField], async () => opened((await askServer('/bdapps/verify', { ref, code: code() })).ticket)));
+        box.querySelector('input').focus();
+      }));
+    return h('details', { open: PAY.ways.length === 1 }, h('summary', { textContent: 'ফোনের ব্যালেন্স থেকে: দিনে ৳৫' }), box);
+  };
+
+  if (ticket?.sub) {
+    const stop = form('সাবস্ক্রিপশন বন্ধ করুন', [], async () => { await askServer('/bdapps/stop', { ticket: state.ticket }); dropTicket(); route(); }, 'soft');
+    return [h('section', { className: 'card list' }, h('h2', { textContent: 'আপনার টিকিট' }),
+      h('p', { textContent: paid() ? 'সাবস্ক্রিপশন চালু আছে। প্রতিদিন ফোনের ব্যালেন্স থেকে ৳৫ কাটে।' : 'সাবস্ক্রিপশন এখনো চালু দেখাচ্ছে না। ফোনে ব্যালেন্স আছে কি না দেখুন, তারপর আবার যাচাই করুন।' }),
+      paid() ? '' : form('আবার যাচাই করুন', [], async () => {
+        const result = await askServer('/bdapps/refresh', { ticket: state.ticket });
+        if (result.ended) dropTicket();
+        if (result.ticket) await opened(result.ticket); else route();
+      }), stop), answer];
+  }
+  if (paid()) return [h('section', { className: 'card list' }, h('h2', { textContent: 'আপনার টিকিট' }),
+    h('p', {}, h('b', { textContent: `${dateBn(ticket.until)} পর্যন্ত` }), `, আর ${n(daysLeft())} দিন।`),
+    ticket.trx ? h('p', { className: 'small', textContent: `TrxID: ${ticket.trx}। অন্য ফোনে টিকিট আনতে এটি লাগবে।` }) : ''),
+  ...(PAY.ways.includes('bkash') ? [bkash(`আরও ${n(DAYS)} দিন যোগ করুন: ৳${n(PRICE)}`), bkashNote()] : []), answer];
+  return [...(PAY.ways.includes('bkash') ? [bkash(`bKash-এ ${n(DAYS)} দিনের টিকিট: ৳${n(PRICE)}`), bkashNote()] : []),
+    PAY.ways.includes('bdapps') ? balance() : null, answer, PAY.ways.includes('bkash') ? restore() : null];
+}
+
 // ---------- Pages. Each has an address, so the phone's Back button works. ----------
 
 let queue = [];
@@ -181,17 +306,20 @@ function route() {
   tidy = () => {};
   hush();
   session = null;
-  const [page, i] = location.hash.slice(1).split('-');
+  if (location.hash.startsWith('#ticket=')) return openTicket(location.hash.slice(8));
+  const [page, i, ...rest] = location.hash.slice(1).split('-');
+  if ((['grammar', 'sounds'].includes(page) || (page === 'mock' && !state.mock)) && needsTicket()) return; // a mock exam that has begun can be finished
   const busy = page === 'mock';
   document.body.classList.toggle('busy', busy);
   nav.hidden = busy;
-  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: '', grammar: 'practice', sounds: 'practice' }[page] ?? page));
+  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: '', grammar: 'practice', sounds: 'practice', pay: 'plan' }[page] ?? page));
   if (page === 'level' && LEVELS[i - 1] && level(i - 1).open) return levelScreen(i - 1);
   if (page === 'practice') return practice();
   if (page === 'grammar' && GRAMMAR[i - 1]) return grammarPage(i - 1);
   if (page === 'sounds') return soundsPage();
   if (page === 'words') return wordBook();
-  if (page === 'plan') return plan();
+  if (page === 'plan') return plan(i);
+  if (page === 'pay') return plan(i, rest.join('-'));
   if (page === 'mock') return mock();
   if (page) history.replaceState(null, '', location.pathname); // #play after a reload, or an unknown address
   home();
@@ -213,7 +341,7 @@ function nextStep() {
   const i = LEVELS.findIndex((_, k) => !level(k).passed);
   if (i === -1) return null;
   const s = level(i);
-  if (s.lesson) return { i, label: `পাঠ ${n(s.lesson.number)}: ${s.lesson.words[0].topic}`, start: () => start([], s.lesson.words, i) };
+  if (s.lesson) return { i, free: s.lesson.words.every((w) => FREE.includes(w)), label: `পাঠ ${n(s.lesson.number)}: ${s.lesson.words[0].topic}`, start: () => start([], s.lesson.words, i) };
   const task = TASKS.find((t) => t.id !== 'say' && s[t.id] && !state.done[`${i}:${t.id}`]);
   return { i, label: task.id === 'story' ? `গল্প: ${STORIES[i].title}` : task.label, start: () => task.start(i) };
 }
@@ -227,17 +355,17 @@ function home() {
 
   const today = h('section', { className: 'today' },
     h('h2', { textContent: step ? `আজকের যাত্রা: ${LEVELS[step.i].town}` : 'আপনি Berlin-এ! এবার মক পরীক্ষা।' }),
-    step ? button(step.label, step.start, { className: 'main', pic: 'play' })
+    step ? button(step.label, step.start, { className: 'main', pic: paid() || step.free ? 'play' : 'lock' })
       : button('মক পরীক্ষা দিন', () => go('#mock'), { className: 'main', pic: 'play' }),
     due.length ? button(`${n(due.length)}টি পুরোনো শব্দ ঝালাই করুন`, () => start(due, [], null), { className: 'review' }) : null,
-    examDay());
+    ticketNote(), examDay());
 
   const intro = h('section', { className: 'hero' },
     onSign('Berlin', leavingSign('Berlin', 'Dhaka')),
     h('h1', { textContent: 'শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়' }),
     h('p', { textContent: 'প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।' }),
     button('প্রথম ৫টি শব্দ শিখুন', step?.start, { className: 'main', pic: 'play' }),
-    h('p', { className: 'small center', textContent: 'অ্যাকাউন্ট লাগে না। অগ্রগতি এই ফোনেই থাকে।' }),
+    h('p', { className: 'small center', textContent: `${paid() ? '' : `প্রথম পাঠ আর গল্পের প্রথম পর্ব বিনা মূল্যে, এরপর ${n(DAYS)} দিনে ৳${n(PRICE)}। `}অ্যাকাউন্ট লাগে না। অগ্রগতি এই ফোনেই থাকে।` }),
     h('h2', { textContent: 'চাপ দিয়ে শুনুন' }),
     h('div', { className: 'tries' }, ...['der Apfel', 'die Milch', 'das Brot'].map((de) => {
       const w = WORDS.find((x) => x.de === de);
@@ -316,7 +444,7 @@ function levelScreen(i) {
   const lv = LEVELS[i];
   const s = level(i);
   const current = s.lesson?.number;
-  keepOffline(i);
+  if (paid()) keepOffline(i);
   const lessons = lv.lessons.map(([topic], j) => taskRow(`${n(j + 1)}. ${topic}`, {
     done: !current || j + 1 < current, open: j + 1 === current, onclick: () => start([], s.lesson.words, i) }));
   show(
@@ -341,11 +469,13 @@ function levelScreen(i) {
 function wordBook() {
   const row = (w) => sayRow(w.de, w.bn, w.pic);
   const results = h('div', { className: 'list' });
+  const open = paid() ? WORDS : WORDS.filter((w) => state.cards[w.de] || FREE.includes(w)); // what you've learned stays yours
   const draw = () => {
     const find = search.value.trim().toLowerCase();
-    const found = find ? WORDS.filter((w) => w.de.toLowerCase().includes(find) || w.bn.includes(find)) : [];
+    const found = find ? open.filter((w) => w.de.toLowerCase().includes(find) || w.bn.includes(find)) : [];
     if (find) results.replaceChildren(found.length ? h('div', { className: 'card', style: 'padding: 0' }, ...found.map(row))
-      : h('p', { className: 'hint', textContent: 'এই শব্দটি A1 তালিকায় নেই।' }));
+      : h('p', { className: 'hint', textContent: paid() ? 'এই শব্দটি A1 তালিকায় নেই।' : 'আপনার শেখা শব্দের মধ্যে এটি নেই।' }));
+    else if (!paid()) results.replaceChildren(h('div', { className: 'card', style: 'padding: 0' }, ...open.map(row)), button('সব শব্দ খুলুন', needsTicket, { className: 'main', pic: 'ticket' }));
     else results.replaceChildren(...LEVELS.map((lv, i) => {
       const box = h('details', {}, h('summary', { textContent: `${lv.icon} ${lv.title} (${n(level(i).words.length)}টি)` }));
       box.addEventListener('toggle', () => { if (box.open && box.children.length === 1) box.append(...level(i).words.map(row)); });
@@ -362,16 +492,20 @@ function wordBook() {
 let installPrompt = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
 
-/** The plan: what it costs, what's in it, and what isn't. */
-function plan() {
+/** The plan: what it costs, what's in it, and what isn't. `note` says how the learner got here, as in #pay-done. */
+function plan(note, payment) {
   const has = (text) => h('li', {}, icon('check'), h('span', { textContent: text }));
   const ask = (q, a) => h('details', {}, h('summary', { textContent: q }), h('p', { textContent: a }));
   const install = installPrompt && button('ফোনের হোম স্ক্রিনে রাখুন', async () => { await installPrompt.prompt(); installPrompt = null; install.remove(); }, { className: 'soft' });
-  show(h('h1', { textContent: 'এক টিকিটে Frankfurt থেকে Berlin' }),
+  const news = Object.hasOwn(PAY_NOTES, note ?? '') && h('p', { className: `note ${note === 'done' ? 'good' : ''}`, textContent: PAY_NOTES[note] });
+  if (news) news.setAttribute('role', 'status');
+  show(h('h1', { textContent: note === 'more' && !ticket && FREE.every((w) => state.cards[w.de]) ? 'প্রথম পাঠ শেষ। পরের স্টেশনে চলুন!' : 'এক টিকিটে Frankfurt থেকে Berlin' }), news || null,
+    note === 'wait' && payment ? h('a', { className: 'button main', href: `${PAY.server}/bkash/back?status=success&paymentID=${payment}`, textContent: 'আবার যাচাই করুন' }) : null,
     h('section', { className: 'ticket' },
       h('header', { lang: 'de' }, h('span', { textContent: 'MONATSKARTE' }), h('span', { textContent: 'Deutsch A1' })),
-      h('div', { className: 'fare' }, h('div', {}, h('b', { textContent: '৳৫' }), h('p', { textContent: 'প্রতিদিন' })), h('p', { textContent: 'মাসে ৳১৫০' })),
-      h('div', { className: 'tear' }),
+      h('div', { className: 'fare' }, h('div', {}, h('b', { textContent: '৳৫' }), h('p', { textContent: 'প্রতিদিন' })), h('p', { textContent: 'মাসে ৳১৫০' }))),
+    ...ticketDesk(),
+    h('section', { className: 'ticket' }, h('div', { className: 'tear' }),
       h('ul', {},
         has('১২টি শহর, ৬৫০টি শব্দ, ১৩০টি ছোট পাঠ'),
         has('১২ পর্বের গল্প, প্রতিটি কথা কণ্ঠে শোনা যায়'),
@@ -382,9 +516,7 @@ function plan() {
         has('ভুলে যাওয়ার আগেই পুরোনো শব্দ ফিরিয়ে আনা'),
         has('২টি পুরো মক পরীক্ষা, Goethe A1-এর মতো সময় আর নম্বরে'),
         has('একবার খোলা লেভেল ইন্টারনেট ছাড়াও চলে'))),
-    PAY_URL ? h('a', { className: 'button main', href: PAY_URL, textContent: 'টিকিট নিন: মাসে ৳১৫০' })
-      : h('p', { className: 'note', textContent: 'পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।' }),
-    button('পড়া চালিয়ে যান', () => go(''), PAY_URL ? { className: 'soft' } : { className: 'main' }),
+    button(paid() ? 'পড়া চালিয়ে যান' : 'যাত্রাপথে ফিরুন', () => go(''), { className: paid() ? 'main' : 'soft' }),
     install || null,
     h('section', { className: 'card list' }, h('h2', { textContent: 'ক্লাসরুম কোর্সের সঙ্গে তুলনা' }),
       h('p', { textContent: 'বাংলাদেশে ক্লাসরুম A1 কোর্সের দাম দেখা গেছে ৳৮,০০০ থেকে ৳৩৯,০০০ (ডিসেম্বর ২০২৬)। এখানে ছয় মাস পড়লেও খরচ ৳৯০০।' }),
@@ -392,7 +524,7 @@ function plan() {
     h('section', { className: 'list' }, h('h2', { textContent: 'প্রশ্ন' }),
       ask('এটা শেষ করলে কি পাস নিশ্চিত?', 'না, কেউ সেটা নিশ্চিত করতে পারে না। কোর্সের শব্দ আর অনুশীলন Goethe A1-এর কাঠামো ধরে সাজানো, আর মক পরীক্ষায় বুঝবেন আপনি কতটা তৈরি।'),
       ask('উচ্চারণগুলো কার?', 'কম্পিউটারে তৈরি কণ্ঠ, কোনো শিক্ষকের রেকর্ডিং নয়।'),
-      ask('আমার তথ্য কোথায় থাকে?', 'আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।'),
+      ask('আমার তথ্য কোথায় থাকে?', `আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।${PAY.ways.includes('bkash') ? ' bKash-এ টিকিট নিলে আমাদের সার্ভারে শুধু TrxID, মেয়াদ আর নম্বরের শেষ ৪ সংখ্যা থাকে। PIN শুধু bKash-এর পাতায় দেবেন, আমরা তা দেখি না।' : ''}${PAY.ways.includes('bdapps') ? ' ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।' : ''}`),
       ask('Goethe-Institut কি এর সঙ্গে যুক্ত?', 'না। এটি আলাদা একটি উদ্যোগ। পরীক্ষার কাঠামো অনুসরণ করা হয়েছে, কিন্তু সব প্রশ্ন আমাদের নিজেদের লেখা।')),
     h('p', { className: 'small' }, CREDITS));
 }
@@ -401,6 +533,7 @@ const CREDITS = 'Voices: Thorsten-Voice (CC0) with Piper; VCTK speaker p229 (CC 
 // ---------- Lessons and reviews ----------
 
 function start(due, fresh, levelIndex) {
+  if (fresh.some((w) => !FREE.includes(w)) && needsTicket()) return;
   queue = [...fresh.map((w) => ({ w, learn: true })), ...shuffle([...due, ...fresh]).map((w) => ({ w }))];
   begin({ fresh: fresh.length, stars: 0, level: levelIndex, total: queue.length });
   next();
@@ -431,7 +564,7 @@ function finish() {
   if (session.fresh) session.stars += STARS.lessonDone;
   const step = session.fresh ? nextStep() : null; // straight on to the next lesson, or back
   reward(session.stars, session.fresh ? 'পাঠ শেষ!' : 'ঝালাই শেষ!', '⭐', [session.fresh ? `আরও ${n(session.fresh)}টি শব্দ আপনার।` : 'শব্দগুলো আবার মনে পড়ল।'],
-    step ? button(`পরেরটি: ${step.label}`, () => thenStart(step.start), { className: 'main', pic: 'play' }) : null,
+    step ? button(`পরেরটি: ${step.label}`, () => thenStart(step.start), { className: 'main', pic: paid() || step.free ? 'play' : 'lock' }) : null,
     button('আজ এটুকুই', leave, { className: step ? 'soft' : 'main' }));
 }
 
@@ -468,6 +601,7 @@ const missed = (w) => { state.cards[w.de] = review(state.cards[w.de], false); sa
 // ---------- Games and tests ----------
 
 function round(i, mode, questions) {
+  if (needsTicket()) return;
   begin({ level: i, mode, right: 0, questions, total: questions.length });
   ask();
 }
@@ -704,6 +838,7 @@ function endRound() {
 
 /** An episode: its lines come one by one, spoken, then a few questions about it. */
 function startStory(i) {
+  if (i > 0 && needsTicket()) return;
   const { title, intro, lines, questions } = STORIES[i];
   begin({ level: i, mode: 'story', right: 0, questions: shuffle(questions), total: questions.length });
   const label = `গল্প · পর্ব ${n(i + 1)}: ${title}`;
@@ -837,6 +972,7 @@ function letterCard([letter]) {
 
 /** der, die or das? As many as you can in a minute, or fifteen without a clock. */
 function articleIntro() {
+  if (needsTicket()) return;
   begin({ mode: 'articles' });
   const tip = (end, art, de) => h('li', {}, h('b', { lang: 'de', textContent: `-${end}` }), ' → ', h('b', { className: art, lang: 'de', textContent: art }), ' ', h('span', { lang: 'de', textContent: de }));
   show(h('header', { className: 'top' }, button('অনুশীলন', leave, { className: 'plain', pic: 'back' })),
@@ -1144,4 +1280,5 @@ nav.append(...[['', 'route', 'যাত্রা'], ['practice', 'hall', 'অন
   h('a', { href: `#${hash}` }, icon(pic), h('span', { textContent: label }))));
 addEventListener('popstate', route); // also fires when an address in the menu is followed
 route();
+refreshTicket();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // without it the course still works online

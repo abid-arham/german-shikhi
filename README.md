@@ -29,6 +29,10 @@ No install step: it's plain HTML and JavaScript, so it needs no build.
 
 After changing a German text, run `tools/make-audio.py` to record it (the file explains how).
 
+## Payment
+
+The whole course is free for now. The lock and the payment server (bKash and bdapps) are built but switched off until the accounts exist: see [server/README.md](server/README.md).
+
 ## Voices and fonts
 
 The voices are computer-made. Man: [Thorsten-Voice](https://www.thorsten-voice.de/) (CC0) with [Piper](https://github.com/rhasspy/piper). Woman: speaker p229 of the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) (CC BY 4.0) with [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (CC BY 4.0). Fonts: Baloo Da 2 and Barlow, both under the Open Font License (see `fonts/`).

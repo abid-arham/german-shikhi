@@ -3,7 +3,7 @@
 // change under the same name, so they are kept. (After re-recording a text that didn't change, raise the number in MEDIA.)
 const APP = 'app';
 const MEDIA = 'media-1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'audio.js', 'course.js', 'exam.js', 'grammar.js', 'mock.js', 'skylines.js', 'sounds.js', 'srs.js', 'stories.js', 'words.js',
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'audio.js', 'course.js', 'exam.js', 'grammar.js', 'mock.js', 'pay.js', 'skylines.js', 'sounds.js', 'srs.js', 'stories.js', 'words.js',
   'manifest.webmanifest', 'fonts/baloo-bn.woff2', 'fonts/baloo-latin.woff2', 'fonts/barlow.woff2', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
