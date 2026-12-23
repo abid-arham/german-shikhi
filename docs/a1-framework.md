@@ -60,7 +60,7 @@ Numbers (0 to a billion, ordinals), dates, clock times (official and everyday), 
 
 ## 6. The game: levels
 
-Twelve levels, each built on one theme from section 3, with one grammar step from section 5 and one exam part from section 2. Word targets add up to the handbook's ~650.
+Twelve levels, each a German town on the way from Frankfurt to Berlin (`town` and `fact` in `words.js`). Each is built on one theme from section 3, with one grammar step from section 5 and one exam part from section 2. Word targets add up to the handbook's ~650.
 
 | # | Level | Theme | Grammar step | Exam part it trains | Words now / target |
 |---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Twelve levels, each built on one theme from section 3, with one grammar step fro
 | 10 | কাজ ও পড়াশোনা | Work, school, courses | können/wollen, Perfekt | Speaking 2 | 50 / 50 |
 | 11 | অবসর ও আবহাওয়া | Free time, sport, weather | gern, und/aber/denn | Listening 1 | 50 / 50 |
 | 12 | সেবা ও চিঠি | Post, bank, police, messages | war/hatte, letter openings and closings | Writing 2 | 40 / 40 |
-| 🎓 | Mock exam | All | All | The full exam, timed, 60 to pass | built |
+| 🎓 | Mock exam | All | All | The full exam in Berlin, timed, 60 to pass; two papers | built |
 
 ## 7. Tasks inside a level
 
@@ -88,9 +88,9 @@ Tasks open one after another, so each finished task unlocks the next.
 | 2 | 🎧 Listen and choose | built | Hear a word, pick its meaning from three |
 | 3 | ✍️ Type it | built | Type the German from the picture and meaning. Case, punctuation and ae/oe/ue/ss for ä/ö/ü/ß are forgiven; a wrong or missing der/die/das is not. Buttons for ä ö ü ß, since many phone keyboards lack them. |
 | 4 | 🧩 Build the sentence | built | See a Bangla sentence and tap the German word tiles into order; 8 sentences per level, each using the level's grammar step. The sentences are chosen so the tiles fit only one correct order. |
-| 5 | 📝 Exam task | built | A small version of the exam part the level trains (an announcement, a sign, a form, a message). Listening texts play by voice, typed gaps forgive spelling. Lives in `exam.js` |
-| 6 | 🗣️ Say it | planned | Record an answer to a speaking card; a mentor reviews it (paid plan) |
-| 7 | 🏆 Level test | built | Half listening, half reading; **80%** opens the next level and gives 20 bonus stars. It can be retaken. |
+| 5 | 📝 Exam task | built | A small version of the exam part the level trains (an announcement, a sign, a form, a message). Listening texts play from recordings, typed gaps forgive spelling. Lives in `exam.js` |
+| any time | 🗣️ Say it (optional) | built | Hear one of the level's sentences, record yourself saying it, and compare. The recording stays on the phone. A mentor's review for paying learners is still to come. |
+| 6 | 🏆 Level test | built | Half listening, half reading; **80%** opens the next level and gives 20 bonus stars. It can be retaken. |
 
 Reviews run across all levels: a word missed anywhere becomes due again and shows up in the "ঝালাই" (review) button on the map.
 
@@ -101,15 +101,16 @@ Reviews run across all levels: a word missed anywhere becomes due again and show
 - Each game and test asks 15 words picked at random from the level (or all of them in a smaller level), like each part of the exam.
 - Stars: +1 per remembered word or correct answer, +10 per finished lesson, +20 the first time a level test is passed.
 - Progress is stored per word, so new words can be added to a level without losing anyone's progress.
-
+- With an exam date set, the home screen counts the days and how many lessons a day finish the course two weeks early (`pace`). Above 10 a day it suggests reviews and a mock exam instead.
 - The mock exam opens after the last level's test. It has the four parts and times from section 2. Each part is 15 raw points, which count as 25 of the 100, and 60 passes. A part is handed in automatically when its time is up. An unfinished exam is saved, but the clock keeps running.
 - The learner marks their own message and speaking cards against a sample answer (full, half or none), because the app can't. How the points are split between the speaking cards is our choice.
+- A retake uses the other paper (`PAPERS` in `mock.js`).
 - Adding `#mock` to the site address opens the mock exam early, for people checking the texts.
 
-These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `examRight`, `passed`, `mockScore`) and are checked by `course.test.mjs`.
+These rules live in `course.js` (`levelState`, `quiz`, `checkTyped`, `tiles`, `builtRight`, `examRight`, `passed`, `mockScore`, `pace`) and are checked by `course.test.mjs`.
 
 ## 9. What's still to write
 
 - All 650 words (130 lessons) and 96 sentences are written. Every one still needs checking by a German speaker (German) and a Bangla speaker (meanings).
-- The mock exam has one paper (`mock.js`), so a retake asks the same questions. It needs more papers, and a German speaker's check like the rest.
-- The "Say it" task in section 7.
+- The two mock papers and the exam tasks need a German speaker's check too, and so do the recordings: the voices are computer-made, and the woman's voice is based on an English speaker.
+- A mentor's review of the "Say it" recordings (section 7).

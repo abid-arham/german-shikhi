@@ -1,0 +1,862 @@
+import { LEVELS, WORDS } from './words.js';
+import { isDue, review } from './srs.js';
+import { MOCK_PASS, PASS, STARS, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, pace, passed, quiz, sample, shuffle, streakAfter, tiles } from './course.js';
+import { EXAM } from './exam.js';
+import { PAPERS } from './mock.js';
+import { SPOKEN, audioName } from './audio.js';
+
+// The payment page goes here once bKash or bdapps is connected. While it's empty, the plan page says payment isn't open yet.
+const PAY_URL = '';
+const SITE = 'https://abid-arham.github.io/german-shikhi/';
+
+const KEY = 'german-shikhi:v2';
+const state = JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? { cards: {}, stars: 0, streak: 0 };
+state.done ??= {}; // finished tasks and passed tests, as '0:listen' and '0:test'
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const n = (x) => x.toLocaleString('bn-BD');
+const app = document.getElementById('app');
+const nav = document.getElementById('nav');
+
+// ---------- Building blocks ----------
+
+const isGerman = (text) => /[a-zäöü]/i.test(text) && !/[\u0980-\u09ff]/.test(text);
+
+/** Builds an element. Text always goes in as text, never as HTML. German-only text is marked as German for screen readers. */
+function h(tag, props = {}, ...children) {
+  const el = Object.assign(document.createElement(tag), props);
+  if (props?.textContent && isGerman(props.textContent) && !props.lang) el.lang = 'de';
+  el.append(...children.filter((c) => c !== null && c !== undefined));
+  return el;
+}
+
+const ICONS = {
+  sound: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+  back: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.5 4.5L19 7.5', play: 'M8 5.5v13l10.5-6.5z',
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z', mic: 'M12 3.5a2.8 2.8 0 0 0-2.8 2.8v5a2.8 2.8 0 0 0 5.6 0v-5A2.8 2.8 0 0 0 12 3.5zM6 11.5a6 6 0 0 0 12 0M12 17.5v3',
+  stop: 'M7 7h10v10H7z', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 12.5v7h14v-7',
+  route: 'M7 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9.5 17.5H14a4 4 0 0 0 4-4V9',
+  book: 'M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h11',
+  ticket: 'M4 7h16v3.5a1.8 1.8 0 0 0 0 3.5V17H4v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10',
+  train: 'M7 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 11h14M9 14h.01M15 14h.01M8.5 17l-2 3M15.5 17l2 3',
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+const button = (label, onclick, { className = '', pic, ...props } = {}) =>
+  h('button', { type: 'button', className, onclick, ...props }, pic ? icon(pic) : null, h('span', { textContent: label }));
+
+/** Puts a new screen up. `busy` screens (lessons, tests) hide the menu. */
+function show(...children) {
+  document.body.classList.remove('wide');
+  app.replaceChildren(...children.filter((c) => c !== null && c !== undefined));
+  scrollTo({ top: 0, behavior: 'instant' });
+  app.focus({ preventScroll: true });
+}
+
+// ---------- Sound ----------
+
+const player = new Audio();
+let soundOver = null; // tells the current sound's caller that it ended or was cut off
+
+const germanVoice = () => ('speechSynthesis' in window ? speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('de')) : undefined);
+
+function hush() {
+  player.onerror = player.onended = null;
+  player.pause();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  soundOver?.();
+}
+
+/** Plays the text's recording. If it can't load, the phone's German voice reads it; if there's none, `onfail` runs. */
+function say(text, { slow = false, onend, onfail } = {}) {
+  hush();
+  const over = () => { if (soundOver === over) { soundOver = null; onend?.(); } };
+  soundOver = over;
+  player.onended = over;
+  player.onerror = () => {
+    const voice = germanVoice();
+    if (!voice) { onfail?.(); return over(); }
+    const u = Object.assign(new SpeechSynthesisUtterance(text), { lang: 'de-DE', voice, rate: slow ? 0.55 : 0.9 });
+    u.onend = u.onerror = over;
+    setTimeout(over, 30000); // some phones never report the end
+    speechSynthesis.speak(u);
+  };
+  player.defaultPlaybackRate = slow ? 0.7 : 1;
+  player.src = `audio/${audioName(text)}`;
+  player.play().catch((e) => { if (e.name === 'NotAllowedError') over(); }); // no sound before the first tap; the button still works
+}
+
+/** Fetches a level's recordings ahead of time, one by one, so its lessons work without internet. */
+let fetching = null;
+async function keepOffline(i) {
+  if (fetching === i || !navigator.serviceWorker?.controller || navigator.connection?.saveData) return;
+  fetching = i;
+  const texts = [...level(i).words.map((w) => w.de), ...LEVELS[i].sentences.map(([de]) => de), ...EXAM[i].filter((t) => t.listen).map((t) => t.text)];
+  for (const text of texts) {
+    if (fetching !== i) return;
+    try { await fetch(`audio/${audioName(text)}`); } catch { fetching = null; return; } // offline: try again next visit
+  }
+}
+
+// ---------- Pieces used on several screens ----------
+
+const article = (de) => /^(der|die|das) /.exec(de)?.[1] ?? '';
+const german = (de, extra = '') => h('div', { className: `de ${article(de)} ${extra}`, lang: 'de', textContent: de });
+const listen = (text) => h('div', { className: 'row' },
+  button('শুনুন', () => say(text), { className: 'soft', pic: 'sound' }),
+  button('ধীরে শুনুন', () => say(text, { slow: true }), { className: 'soft', pic: 'sound' }));
+const passage = (text) => h('p', { className: 'passage', lang: 'de', textContent: text });
+const verdict = (good, text, ...more) => h('div', { className: `verdict ${good ? 'good' : ''}` }, h('p', { className: 'bn', textContent: text }), ...more);
+const spot = () => { const el = h('div'); el.setAttribute('role', 'status'); return el; }; // feedback here is read out by screen readers
+
+/** A yellow German town sign. */
+const sign = (town, line, className = '') => h('div', { className: `sign ${className}` },
+  h('b', { lang: 'de', textContent: town }), h('span', { textContent: line }));
+/** The sign you pass when leaving a town: the next town above, this one crossed out below. */
+const leavingSign = (next, town) => {
+  const el = h('div', { className: 'sign leaving drop' }, h('div', {}, h('b', { lang: 'de', textContent: `↑ ${next}` })), h('div', {}, h('b', { lang: 'de', textContent: town })));
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', `${town} পার হয়েছেন, সামনে ${next}`);
+  return el;
+};
+const townAfter = (i) => LEVELS[i + 1]?.town ?? 'Berlin';
+
+/** Stars and the streak. A streak counts only if the last study day was today or yesterday. */
+function stats() {
+  const now = Date.now();
+  const alive = [dayOf(now), dayOf(new Date(now).setDate(new Date(now).getDate() - 1))].includes(state.lastDay);
+  return h('div', { className: 'stats' },
+    h('span', { textContent: `⭐ ${n(state.stars)}`, title: 'তারা' }), h('span', { textContent: `🔥 ${n(alive ? state.streak : 0)} দিন`, title: 'টানা কত দিন পড়েছেন' }));
+}
+const level = (i) => levelState(i, WORDS, state.cards, state.done);
+
+/** The line above a task: a way out, how far along it is, and what it is. */
+function progress(label, done, total) {
+  const line = h('progress', { value: done, max: total });
+  line.setAttribute('aria-label', label);
+  const out = h('button', { type: 'button', className: 'soft round', onclick: leave }, icon('close'));
+  out.setAttribute('aria-label', 'বের হোন');
+  return h('div', { className: 'progress' }, out, line, h('span', { textContent: `${n(done)}/${n(total)}` }),
+    h('span', { className: 'small', style: 'grid-column: 1 / -1', textContent: label }));
+}
+
+// ---------- Pages. Each has an address, so the phone's Back button works. ----------
+
+let queue = [];
+let session = null;
+let tidy = () => {}; // stops what the current screen left running (a clock, the microphone)
+
+function route() {
+  tidy();
+  tidy = () => {};
+  hush();
+  session = null;
+  const [page, i] = location.hash.slice(1).split('-');
+  const busy = page === 'mock';
+  document.body.classList.toggle('busy', busy);
+  nav.hidden = busy;
+  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === (page === 'level' ? '' : page));
+  if (page === 'level' && LEVELS[i - 1] && level(i - 1).open) return levelScreen(i - 1);
+  if (page === 'words') return wordBook();
+  if (page === 'plan') return plan();
+  if (page === 'mock') return mock();
+  if (page) history.replaceState(null, '', location.pathname); // #play after a reload, or an unknown address
+  home();
+}
+const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+/** Starts a lesson, game or test over the current page. Going back leaves it. */
+function begin(details) {
+  history.pushState(null, '', '#play');
+  document.body.classList.add('busy');
+  nav.hidden = true;
+  session = details;
+}
+const leave = () => history.back();
+
+/** The next thing to do on the route, or null when everything is done. */
+function nextStep() {
+  const i = LEVELS.findIndex((_, k) => !level(k).passed);
+  if (i === -1) return null;
+  const s = level(i);
+  if (s.lesson) return { i, label: `পাঠ ${n(s.lesson.number)}: ${s.lesson.words[0].topic}`, start: () => start([], s.lesson.words, i) };
+  const task = TASKS.find((t) => t.id !== 'say' && s[t.id] && !state.done[`${i}:${t.id}`]);
+  return { i, label: task.label, start: () => task.start(i) };
+}
+
+/** The first page: what to do today, and the route from Frankfurt to Berlin. */
+function home() {
+  const fresh = !Object.keys(state.cards).length;
+  const step = nextStep();
+  const due = WORDS.filter((w) => state.cards[w.de] && isDue(state.cards[w.de], Date.now()));
+  const mockOpen = !step;
+
+  const today = h('section', { className: 'today' },
+    h('h2', { textContent: step ? `আজকের যাত্রা: ${LEVELS[step.i].town}` : 'আপনি Berlin-এ! এবার মক পরীক্ষা।' }),
+    step ? button(step.label, step.start, { className: 'main', pic: 'play' })
+      : button('মক পরীক্ষা দিন', () => go('#mock'), { className: 'main', pic: 'play' }),
+    due.length ? button(`${n(due.length)}টি পুরোনো শব্দ ঝালাই করুন`, () => start(due, [], null), { className: 'review' }) : null,
+    examDay());
+
+  const intro = h('section', { className: 'hero' },
+    leavingSign('Berlin', 'Dhaka'),
+    h('h1', { textContent: 'শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়' }),
+    h('p', { textContent: 'প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।' }),
+    button('প্রথম ৫টি শব্দ শিখুন', step?.start, { className: 'main', pic: 'play' }),
+    h('p', { className: 'small center', textContent: 'অ্যাকাউন্ট লাগে না। অগ্রগতি এই ফোনেই থাকে।' }),
+    h('h2', { textContent: 'চাপ দিয়ে শুনুন' }),
+    h('div', { className: 'tries' }, ...['der Apfel', 'die Milch', 'das Brot'].map((de) => {
+      const w = WORDS.find((x) => x.de === de);
+      return h('button', { type: 'button', className: 'soft', onclick: () => say(de) }, h('span', { className: 'pic', textContent: w.pic }),
+        h('b', { className: article(de), lang: 'de', textContent: de }), h('span', { textContent: w.bn }));
+    })),
+    h('p', { className: 'small', textContent: 'জার্মানে প্রতিটি জিনিসের আগে der, die বা das বসে। এখানে der নীল, die লাল আর das সবুজ, যেন চোখে দেখেই মনে থাকে।' }));
+
+  const stops = LEVELS.map((lv, i) => {
+    const s = level(i);
+    const learned = s.words.filter((w) => state.cards[w.de]).length;
+    const kind = s.passed ? 'passed' : s.open ? 'now' : '';
+    const status = s.passed ? 'পাস' : s.open ? `${n(learned)}/${n(s.words.length)} শব্দ` : '';
+    return h('li', { className: `stop ${kind}` },
+      h('span', { className: 'dot' }, icon(s.passed ? 'check' : s.open ? 'train' : 'lock')),
+      h('button', { type: 'button', className: 'town', disabled: !s.open, onclick: () => go(`#level-${i + 1}`) },
+        h('span', {}, h('b', { lang: 'de', textContent: lv.town }), h('small', { textContent: `লেভেল ${n(i + 1)} · ${lv.title}` })),
+        h('span', { textContent: status })));
+  });
+  stops.push(h('li', { className: `stop ${mockOpen ? 'now' : ''}` },
+    h('span', { className: 'dot' }, icon(mockOpen ? 'train' : 'lock')),
+    h('button', { type: 'button', className: 'town', disabled: !mockOpen, onclick: () => go('#mock') },
+      h('span', {}, h('b', { lang: 'de', textContent: 'Berlin' }), h('small', { textContent: 'শেষ স্টেশন · Goethe A1 মক পরীক্ষা' })),
+      h('span', { textContent: state.mock ? 'চলছে' : state.mockBest !== undefined ? `সেরা ${n(state.mockBest)}` : '' }))));
+
+  show(
+    h('div', { className: 'side' },
+      h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }), fresh ? null : stats()),
+      fresh ? intro : today),
+    h('section', { className: 'list' }, h('h2', { textContent: 'যাত্রাপথ' }), h('ol', { className: 'route' }, ...stops)));
+  document.body.classList.add('wide');
+}
+
+/** The exam countdown: how many lessons a day finish the course in time. */
+function examDay() {
+  const input = h('input', { type: 'date', name: 'exam-day', value: state.examDay ?? '', min: dayOf(Date.now()), onchange: () => {
+    if (input.value) state.examDay = input.value; else delete state.examDay;
+    save();
+    route();
+  } });
+  const edit = h('label', { hidden: true }, h('span', { textContent: 'পরীক্ষার তারিখ' }), input);
+  const reveal = (label) => button(label, (e) => { edit.hidden = false; e.currentTarget.hidden = true; input.focus(); }, { className: 'plain' });
+  if (!state.examDay) return h('div', {}, reveal('পরীক্ষার তারিখ ঠিক করুন'), edit);
+  const left = LEVELS.reduce((sum, _, i) => { const s = level(i); return sum + (s.lesson ? s.lesson.total - s.lesson.number + 1 : 0); }, 0);
+  const { days, perDay } = pace(state.examDay, left, Date.now());
+  const text = days < 0 ? 'পরীক্ষার তারিখ পেরিয়ে গেছে।' : days === 0 ? 'আজ আপনার পরীক্ষা। Viel Erfolg!'
+    : `পরীক্ষার ${n(days)} দিন বাকি।${!left ? ' সব পাঠ শেষ, এবার মক পরীক্ষা দিন।' : perDay > 10 ? ' সব পাঠ শেষ করার সময় নেই। শেখা শব্দ ঝালাই করুন আর মক পরীক্ষা দিন।' : ` দিনে ${n(perDay)}টি পাঠ করলে সময়মতো শেষ হবে।`}`;
+  return h('div', {}, h('p', { textContent: text }), reveal('তারিখ বদলান'), edit);
+}
+
+/** What a level asks after its lessons, in order. `opens` is what finishing it unlocks. */
+const TASKS = [
+  { id: 'say', icon: '🗣️', label: 'বলে দেখুন', start: (i) => startSay(i) },
+  { id: 'listen', icon: '🎧', label: 'শুনে বাছুন', start: (i) => startQuiz(i, 'listen'), opens: 'এবার লিখে দেখার পালা।' },
+  { id: 'type', icon: '✍️', label: 'লিখে দেখুন', start: (i) => startTyping(i), opens: 'এবার বাক্য সাজানোর পালা।' },
+  { id: 'build', icon: '🧩', label: 'বাক্য সাজান', start: (i) => startBuild(i), opens: 'এবার পরীক্ষার মতো অনুশীলনের পালা।' },
+  { id: 'exam', icon: '📝', label: 'পরীক্ষার মতো অনুশীলন', start: (i) => startExam(i), opens: 'এবার লেভেল পরীক্ষা দিতে পারেন।' },
+  { id: 'test', icon: '🏆', label: 'লেভেল পরীক্ষা', start: (i) => startQuiz(i, 'test') },
+];
+/** A row in a task list: a tick when done, a lock when not open yet. */
+const taskRow = (label, { done, open, onclick, again = false }) =>
+  h('button', { type: 'button', className: `task ${done ? 'done' : open ? '' : 'soft'}`, disabled: !open || (done && !again), onclick },
+    h('span', { textContent: label }), icon(done ? 'check' : open ? 'play' : 'lock'));
+
+/** One town: what it teaches, and its tasks in order. */
+function levelScreen(i) {
+  const lv = LEVELS[i];
+  const s = level(i);
+  const current = s.lesson?.number;
+  keepOffline(i);
+  const lessons = lv.lessons.map(([topic], j) => taskRow(`${n(j + 1)}. ${topic}`, {
+    done: !current || j + 1 < current, open: j + 1 === current, onclick: () => start([], s.lesson.words, i) }));
+  show(
+    h('div', { className: 'side' },
+      h('header', { className: 'top' }, button('যাত্রাপথ', () => go(''), { className: 'plain', pic: 'back' }), stats()),
+      sign(lv.town, `লেভেল ${n(i + 1)} · ${lv.title}`),
+      h('p', { className: 'center', textContent: lv.fact }),
+      h('div', { className: 'card' }, h('h2', { textContent: 'ব্যাকরণ' }), h('p', { textContent: lv.grammar })),
+      h('div', { className: 'card' }, h('h2', { textContent: 'পরীক্ষার কোন অংশের প্রস্তুতি' }), h('p', { textContent: lv.exam }))),
+    h('section', { className: 'list' },
+      ...(current ? [h('h2', { textContent: 'পাঠ' }), ...lessons]
+        : [h('details', {}, h('summary', { textContent: `${n(lessons.length)}টি পাঠ শেষ` }), h('div', { className: 'list inside' }, ...lessons))]),
+      h('h2', { textContent: 'অনুশীলন' }),
+      // Speaking and the test can be repeated.
+      ...TASKS.map((t) => taskRow(`${t.icon} ${t.label}${t.id === 'say' ? ' (ঐচ্ছিক)' : t.id === 'test' ? ` (${n(PASS * 100)}% লাগবে)` : ''}`, {
+        done: Boolean(state.done[`${i}:${t.id}`]), open: s[t.id], again: ['say', 'test'].includes(t.id), onclick: () => t.start(i) }))));
+  document.body.classList.add('wide');
+}
+
+/** Every word of the course, to look up and hear. */
+function wordBook() {
+  const row = (w) => h('button', { type: 'button', className: 'word', onclick: () => say(w.de) },
+    h('span', { textContent: w.pic }), h('span', {}, h('b', { className: article(w.de), lang: 'de', textContent: w.de }), h('small', { textContent: w.bn })), icon('sound'));
+  const results = h('div', { className: 'list' });
+  const draw = () => {
+    const find = search.value.trim().toLowerCase();
+    const found = find ? WORDS.filter((w) => w.de.toLowerCase().includes(find) || w.bn.includes(find)) : [];
+    if (find) results.replaceChildren(found.length ? h('div', { className: 'card', style: 'padding: 0' }, ...found.map(row))
+      : h('p', { className: 'hint', textContent: 'এই শব্দটি A1 তালিকায় নেই।' }));
+    else results.replaceChildren(...LEVELS.map((lv, i) => {
+      const box = h('details', {}, h('summary', { textContent: `${lv.icon} ${lv.title} (${n(level(i).words.length)}টি)` }));
+      box.addEventListener('toggle', () => { if (box.open && box.children.length === 1) box.append(...level(i).words.map(row)); });
+      return box;
+    }));
+  };
+  const search = h('input', { type: 'search', name: 'search', placeholder: 'জার্মান বা বাংলায় খুঁজুন', oninput: draw });
+  search.setAttribute('aria-label', 'শব্দ খুঁজুন');
+  draw();
+  const learned = Object.keys(state.cards).length;
+  show(h('h1', { textContent: 'শব্দের খাতা' }), h('p', { textContent: `৬৫০টি A1 শব্দ। আপনি শিখেছেন ${n(learned)}টি। চাপ দিলে উচ্চারণ শুনবেন।` }), search, results);
+}
+
+let installPrompt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+
+/** The plan: what it costs, what's in it, and what isn't. */
+function plan() {
+  const has = (text) => h('li', {}, icon('check'), h('span', { textContent: text }));
+  const ask = (q, a) => h('details', {}, h('summary', { textContent: q }), h('p', { textContent: a }));
+  const install = installPrompt && button('ফোনের হোম স্ক্রিনে রাখুন', async () => { await installPrompt.prompt(); installPrompt = null; install.remove(); }, { className: 'soft' });
+  show(h('h1', { textContent: 'এক টিকিটে Frankfurt থেকে Berlin' }),
+    h('section', { className: 'ticket' },
+      h('header', { lang: 'de' }, h('span', { textContent: 'MONATSKARTE' }), h('span', { textContent: 'Deutsch A1' })),
+      h('div', { className: 'fare' }, h('div', {}, h('b', { textContent: '৳৫' }), h('p', { textContent: 'প্রতিদিন' })), h('p', { textContent: 'মাসে ৳১৫০' })),
+      h('div', { className: 'tear' }),
+      h('ul', {},
+        has('১২টি লেভেল, ৬৫০টি শব্দ, ১৩০টি ছোট পাঠ'),
+        has('প্রতিটি শব্দ আর বাক্যের উচ্চারণ, ধীরে শোনার সুবিধাসহ'),
+        has('নিজের কণ্ঠ রেকর্ড করে মিলিয়ে দেখা'),
+        has('ভুলে যাওয়ার আগেই পুরোনো শব্দ ফিরিয়ে আনা'),
+        has('২টি পুরো মক পরীক্ষা, Goethe A1-এর মতো সময় আর নম্বরে'),
+        has('একবার খোলা লেভেল ইন্টারনেট ছাড়াও চলে'))),
+    PAY_URL ? h('a', { className: 'button main', href: PAY_URL, textContent: 'টিকিট নিন: মাসে ৳১৫০' })
+      : h('p', { className: 'note', textContent: 'পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।' }),
+    button('পড়া চালিয়ে যান', () => go(''), PAY_URL ? { className: 'soft' } : { className: 'main' }),
+    install || null,
+    h('section', { className: 'card list' }, h('h2', { textContent: 'ক্লাসরুম কোর্সের সঙ্গে তুলনা' }),
+      h('p', { textContent: 'বাংলাদেশে ক্লাসরুম A1 কোর্সের দাম দেখা গেছে ৳৮,০০০ থেকে ৳৩৯,০০০ (ডিসেম্বর ২০২৬)। এখানে ছয় মাস পড়লেও খরচ ৳৯০০।' }),
+      h('p', { textContent: 'তবে ক্লাসে শিক্ষক আপনার বলা আর লেখা শুধরে দেন, এই অ্যাপ তা পারে না। দুটো একসঙ্গেও চালাতে পারেন।' })),
+    h('section', { className: 'list' }, h('h2', { textContent: 'প্রশ্ন' }),
+      ask('এটা শেষ করলে কি পাস নিশ্চিত?', 'না, কেউ সেটা নিশ্চিত করতে পারে না। কোর্সের শব্দ আর অনুশীলন Goethe A1-এর কাঠামো ধরে সাজানো, আর মক পরীক্ষায় বুঝবেন আপনি কতটা তৈরি।'),
+      ask('উচ্চারণগুলো কার?', 'কম্পিউটারে তৈরি কণ্ঠ, কোনো শিক্ষকের রেকর্ডিং নয়।'),
+      ask('আমার তথ্য কোথায় থাকে?', 'আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।'),
+      ask('Goethe-Institut কি এর সঙ্গে যুক্ত?', 'না। এটি আলাদা একটি উদ্যোগ। পরীক্ষার কাঠামো অনুসরণ করা হয়েছে, কিন্তু সব প্রশ্ন আমাদের নিজেদের লেখা।')),
+    h('p', { className: 'small' }, CREDITS));
+}
+const CREDITS = 'Voices: Thorsten-Voice (CC0) with Piper; VCTK speaker p229 (CC BY 4.0) with Kyutai Pocket TTS (CC BY 4.0). Fonts: Baloo Da 2, Barlow (OFL).';
+
+// ---------- Lessons and reviews ----------
+
+function start(due, fresh, levelIndex) {
+  queue = [...fresh.map((w) => ({ w, learn: true })), ...shuffle([...due, ...fresh]).map((w) => ({ w }))];
+  begin({ fresh: fresh.length, stars: 0, level: levelIndex, total: queue.length });
+  next();
+}
+
+function next() {
+  const item = queue.shift();
+  if (!item) return finish();
+  if (item.learn) return learnCard(item.w);
+  recallCard(item.w);
+}
+const lessonProgress = (label) => progress(label, session.total - queue.length, session.total);
+
+/** Saves the stars and streak, then shows a result screen with `lines` and `buttons`. */
+function reward(stars, title, pic, lines, ...buttons) {
+  hush();
+  state.stars += stars;
+  Object.assign(state, streakAfter(state, Date.now()));
+  save();
+  show(h('header', { className: 'top' }, h('span', { className: 'title', textContent: `+${n(stars)} ⭐` }), stats()),
+    typeof pic === 'string' ? h('div', { className: 'pic', textContent: pic }) : pic,
+    h('h1', { className: 'center', textContent: title }),
+    ...lines.map((t) => h('p', { className: 'bn', textContent: t })),
+    h('div', { className: 'end' }, ...buttons));
+}
+
+function finish() {
+  if (session.fresh) session.stars += STARS.lessonDone;
+  const step = session.fresh ? nextStep() : null; // straight on to the next lesson, or back
+  reward(session.stars, session.fresh ? 'পাঠ শেষ!' : 'ঝালাই শেষ!', '⭐', [session.fresh ? `আরও ${n(session.fresh)}টি শব্দ আপনার।` : 'শব্দগুলো আবার মনে পড়ল।'],
+    step ? button(`পরেরটি: ${step.label}`, () => { history.back(); addEventListener('popstate', () => setTimeout(step.start), { once: true }); }, { className: 'main', pic: 'play' }) : null,
+    button('আজ এটুকুই', leave, { className: step ? 'soft' : 'main' }));
+}
+
+function learnCard(w) {
+  show(lessonProgress(`নতুন শব্দ · ${w.topic}`),
+    h('div', { className: 'pic', textContent: w.pic }), german(w.de), h('p', { className: 'bn', textContent: w.bn }), listen(w.de),
+    h('div', { className: 'end' }, button('পরের শব্দ', next)));
+  say(w.de);
+}
+
+function recallCard(w) {
+  const answer = spot();
+  answer.className = 'list';
+  const end = h('div', { className: 'end' }, button('উত্তর দেখুন', () => {
+    answer.replaceChildren(german(w.de), listen(w.de));
+    end.replaceChildren(h('div', { className: 'row' },
+      button('মনে ছিল না', () => grade(w, false), { className: 'no', pic: 'close' }),
+      button('মনে ছিল', () => grade(w, true), { className: 'yes', pic: 'check' })));
+    say(w.de);
+  }));
+  show(lessonProgress('মনে করুন'), h('div', { className: 'pic', textContent: w.pic }), h('p', { className: 'bn', textContent: w.bn }),
+    h('p', { className: 'hint', textContent: 'জার্মানে কী বলে? মুখে বলুন, তারপর মিলিয়ে নিন।' }), answer, end);
+}
+
+function grade(w, remembered) {
+  state.cards[w.de] = review(state.cards[w.de], remembered);
+  if (remembered) session.stars += STARS.remembered;
+  else { queue.push({ w }); session.total += 1; } // try again before the session ends
+  save();
+  next();
+}
+const missed = (w) => { state.cards[w.de] = review(state.cards[w.de], false); save(); }; // a missed word comes back in reviews
+
+// ---------- Games and tests ----------
+
+function round(i, mode, questions) {
+  begin({ level: i, mode, right: 0, questions, total: questions.length });
+  ask();
+}
+const CARDS = { listen: choiceCard, test: choiceCard, type: typeCard, build: buildCard, exam: examCard, say: sayCard };
+function ask() {
+  const q = session.questions.shift();
+  if (!q) return endRound();
+  CARDS[session.mode](q);
+}
+const roundProgress = (label) => progress(label, session.total - session.questions.length, session.total);
+
+/** The listening game (hear the word, pick its meaning) or the level test (half listening, half reading). */
+const startQuiz = (i, mode) => round(i, mode, quiz(level(i).words, mode === 'listen' ? ['listen'] : ['read', 'listen']));
+
+function choiceCard({ word: w, kind, choices }) {
+  const hear = kind === 'listen';
+  const end = h('div', { className: 'end' });
+  const buttons = choices.map((c) => h('button', { type: 'button', className: 'soft', textContent: hear ? `${c.pic}  ${c.bn}` : c.de, onclick: () => {
+    const right = c === w;
+    if (right) session.right += 1; else missed(w);
+    buttons.forEach((b, k) => { b.disabled = true; if (choices[k] === w) b.className = 'right'; });
+    if (!right) buttons[choices.indexOf(c)].className = 'wrong';
+    if (hear) prompt.replaceChildren(german(w.de), listen(w.de));
+    say(w.de);
+    end.replaceChildren(button('পরের প্রশ্ন', ask));
+    end.firstChild.focus({ preventScroll: true });
+  } }));
+  const prompt = h('div', { className: 'list' }, ...(hear ? [h('div', { className: 'pic', textContent: '🎧' }), listen(w.de)]
+    : [h('div', { className: 'pic', textContent: w.pic }), h('p', { className: 'bn', textContent: w.bn })]));
+  show(roundProgress(session.mode === 'test' ? 'লেভেল পরীক্ষা' : 'শুনে বাছুন'), prompt,
+    h('p', { className: 'hint', textContent: hear ? 'কী শুনলেন? মানেটি বাছুন।' : 'জার্মানে কোনটি?' }),
+    h('div', { className: 'list' }, ...buttons), end);
+  if (hear) say(w.de, { onfail: () => prompt.replaceChildren(german(w.de), h('p', { className: 'note', textContent: 'শব্দ শোনানো যাচ্ছে না, তাই লেখাটি দেখানো হচ্ছে।' })) });
+}
+
+/** Many phone keyboards here have no German letters, so offer them as buttons. */
+const umlautKeys = (input) => h('div', { className: 'row keys' }, ...['ä', 'ö', 'ü', 'ß'].map((k) => button(k, () => {
+  input.setRangeText(k, input.selectionStart, input.selectionEnd, 'end');
+  input.focus();
+}, { className: 'soft' })));
+function germanInput(label) {
+  const input = h('input', { name: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, lang: 'de', enterKeyHint: 'done' });
+  input.setAttribute('autocorrect', 'off');
+  input.setAttribute('aria-label', label);
+  return input;
+}
+/** An answer to type, with its German letters and a check button. `onanswer` gets the text once. */
+function typedAnswer(label, onanswer) {
+  const input = germanInput(label);
+  const keys = umlautKeys(input);
+  const check = button('মিলিয়ে দেখুন', () => {
+    if (!input.value.trim()) return input.focus();
+    input.disabled = true;
+    keys.remove();
+    check.remove();
+    onanswer(input.value);
+  });
+  input.onkeydown = (e) => { if (e.key === 'Enter' && !input.disabled) check.click(); };
+  return { input, keys, check };
+}
+
+/** Typing practice: see the picture and meaning, type the German. */
+const startTyping = (i) => round(i, 'type', sample(level(i).words));
+
+function typeCard(w) {
+  const feedback = spot();
+  const { input, keys, check } = typedAnswer('জার্মানে লিখুন', (typed) => {
+    const result = checkTyped(typed, w.de);
+    if (result === 'right') session.right += 1; else missed(w);
+    feedback.replaceChildren(verdict(result === 'right', { right: 'ঠিক!', article: 'শব্দ ঠিক, কিন্তু der / die / das ভুল।', wrong: 'হয়নি। সঠিক উত্তর:' }[result], german(w.de)));
+    say(w.de);
+    end.replaceChildren(button('পরের শব্দ', ask));
+    end.firstChild.focus();
+  });
+  const end = h('div', { className: 'end' }, check);
+  show(roundProgress('লিখে দেখুন'), h('div', { className: 'pic', textContent: w.pic }), h('p', { className: 'bn', textContent: w.bn }),
+    h('p', { className: 'hint', textContent: article(w.de) ? 'জার্মানে লিখুন, der / die / das সহ।' : 'জার্মানে লিখুন।' }), input, keys, feedback, end);
+  input.focus();
+}
+
+/** Sentence building: tap the German word tiles into the right order. */
+const startBuild = (i) => round(i, 'build', shuffle(LEVELS[i].sentences));
+
+function buildCard([de, bn]) {
+  const pool = tiles(de);
+  const chosen = []; // positions in pool, in the order tapped
+  const line = h('div', { className: 'tiles answer' });
+  const bank = h('div', { className: 'tiles' });
+  const feedback = spot();
+  let checked = false;
+  const draw = () => {
+    // Tap a tile below to add it; tap a placed tile to send it back.
+    line.replaceChildren(...chosen.map((k, j) => h('button', { type: 'button', lang: 'de', textContent: pool[k], disabled: checked, onclick: () => { chosen.splice(j, 1); draw(); } })));
+    bank.replaceChildren(...pool.map((t, k) => h('button', { type: 'button', className: `soft ${chosen.includes(k) ? 'used' : ''}`, lang: 'de', textContent: t, disabled: checked, onclick: () => { chosen.push(k); draw(); } })));
+    check.disabled = chosen.length !== pool.length;
+  };
+  const check = button('মিলিয়ে দেখুন', () => {
+    checked = true;
+    const right = builtRight(chosen.map((k) => pool[k]), de);
+    if (right) session.right += 1;
+    draw();
+    bank.remove();
+    feedback.replaceChildren(verdict(right, right ? 'ঠিক!' : 'হয়নি। সঠিক বাক্য:', german(de, 'sentence')), h('p', {}), listen(de));
+    say(de);
+    end.replaceChildren(button('পরের বাক্য', ask));
+    end.firstChild.focus({ preventScroll: true });
+  });
+  const end = h('div', { className: 'end' }, check);
+  show(roundProgress('বাক্য সাজান'), h('p', { className: 'bn', textContent: bn }),
+    h('p', { className: 'hint', textContent: 'জার্মান শব্দগুলো ঠিক ক্রমে সাজান। ভুল হলে সাজানো শব্দে চাপ দিয়ে ফেরত আনুন।' }), line, bank, feedback, end);
+  draw();
+}
+
+/** Speaking practice: hear a sentence, record yourself, compare. The recording never leaves the phone. */
+const startSay = (i) => round(i, 'say', shuffle(LEVELS[i].sentences).slice(0, 5));
+
+function sayCard([de, bn]) {
+  const own = spot();
+  own.className = 'list';
+  let recorder = null;
+  let address = null;
+  const release = () => { recorder?.stream.getTracks().forEach((t) => t.stop()); recorder = null; };
+  tidy(); // the card before this one
+  tidy = () => { release(); if (address) URL.revokeObjectURL(address); };
+  const idle = (label) => { mic.className = 'main'; mic.replaceChildren(icon('mic'), h('span', { textContent: label })); };
+  const mic = h('button', { type: 'button', onclick: async () => {
+    if (recorder) return recorder.state === 'recording' && recorder.stop();
+    hush();
+    try {
+      recorder = new MediaRecorder(await navigator.mediaDevices.getUserMedia({ audio: true }));
+    } catch {
+      return own.replaceChildren(h('p', { className: 'note', textContent: 'মাইক্রোফোন পাওয়া যায়নি। রেকর্ড ছাড়াই জোরে জোরে বলুন।' }));
+    }
+    if (!mic.isConnected) return release(); // left the card while the phone was asking for permission
+    const chunks = [];
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = () => {
+      const type = recorder?.mimeType;
+      release();
+      if (!mic.isConnected) return;
+      if (address) URL.revokeObjectURL(address);
+      address = URL.createObjectURL(new Blob(chunks, { type }));
+      const mine = h('audio', { controls: true, src: address, style: 'width: 100%' });
+      own.replaceChildren(h('p', { className: 'hint', textContent: 'আপনার কণ্ঠ শুনুন, তারপর জার্মান কণ্ঠের সঙ্গে মেলান।' }), mine);
+      idle('আবার রেকর্ড করুন');
+    };
+    recorder.start();
+    setTimeout(((r) => () => { if (r.state === 'recording') r.stop(); })(recorder), 15000);
+    mic.className = 'no recording';
+    mic.replaceChildren(icon('stop'), h('span', { textContent: 'থামান' }));
+  } });
+  idle('রেকর্ড করুন');
+  show(roundProgress('বলে দেখুন'), h('p', { className: 'bn', textContent: bn }), german(de, 'sentence'), listen(de), mic, own,
+    h('p', { className: 'hint', textContent: 'রেকর্ডিং আপনার ফোনেই থাকে, কোথাও পাঠানো হয় না।' }),
+    h('div', { className: 'end' }, button('পরের বাক্য', () => { session.right += 1; ask(); }, { className: 'soft' })));
+  say(de);
+}
+
+/** Exam practice: short tasks in the format of the Goethe A1 parts this level trains. */
+const startExam = (i) => round(i, 'exam', EXAM[i].flatMap((t) => t.questions.map((q, j) => ({ t, q, first: j === 0 }))));
+
+function examCard({ t, q, first }) {
+  const [prompt, choices] = q;
+  const end = h('div', { className: 'end' });
+  const feedback = spot();
+  const after = (right, answerText) => {
+    if (right) session.right += 1;
+    feedback.replaceChildren(verdict(right, right ? 'ঠিক!' : `সঠিক উত্তর: ${answerText}`), ...(t.listen ? [h('p', {}), passage(t.text)] : [])); // after answering, show what was said
+    end.replaceChildren(button('পরের প্রশ্ন', ask));
+    end.firstChild.focus({ preventScroll: true });
+  };
+  let answerArea;
+  if (typeof choices === 'string') { // a gap to fill in, as on the exam form
+    const { input, keys, check } = typedAnswer(prompt, (typed) => after(examRight(q, typed), choices));
+    answerArea = [input, keys];
+    end.append(check);
+  } else {
+    const order = choices.length >= 3 ? shuffle(choices.map((_, k) => k)) : choices.map((_, k) => k);
+    const buttons = order.map((k) => h('button', { type: 'button', className: 'soft', lang: 'de', textContent: choices[k], onclick: () => {
+      buttons.forEach((b, m) => { b.disabled = true; if (examRight(q, order[m])) b.className = 'right'; });
+      const right = examRight(q, k);
+      if (!right) buttons[order.indexOf(k)].className = 'wrong';
+      after(right, choices[q[2]]);
+    } }));
+    answerArea = [h('div', { className: 'list' }, ...buttons)];
+  }
+  const text = !t.text ? null : t.listen ? h('div', { className: 'list' }, listen(t.text)) : passage(t.text);
+  show(roundProgress(t.part), h('p', { className: 'hint', textContent: t.intro }), text, h('p', { className: 'prompt', textContent: prompt }), ...answerArea, feedback, end);
+  if (t.listen && first) say(t.text, { onfail: () => text.replaceChildren(passage(t.text)) });
+}
+
+function endRound() {
+  tidy();
+  tidy = () => {};
+  const { level: i, mode, right, total } = session;
+  const key = `${i}:${mode}`;
+  const score = `${n(right)}/${n(total)} ঠিক`;
+  const back = button('ঠিক আছে', leave, { className: 'main' });
+  if (mode === 'say') {
+    state.done[key] = true;
+    return reward(right, 'দারুণ বলেছেন!', '🗣️', ['প্রতিদিন একটু করে জোরে বলুন।'], back);
+  }
+  if (mode !== 'test') {
+    state.done[key] = true;
+    const task = TASKS.find((t) => t.id === mode);
+    return reward(right * STARS.correct, `${task.label}: শেষ!`, task.icon, [score, task.opens], back);
+  }
+  if (!passed(right, total)) {
+    return reward(right * STARS.correct, 'আরেকবার চেষ্টা করুন', '💪', [score, `পাস করতে ${n(Math.ceil(total * PASS))}টি ঠিক লাগবে। ভুল শব্দগুলো ঝালাইয়ে আসবে।`],
+      button('আবার পরীক্ষা দিন', () => { history.back(); addEventListener('popstate', () => setTimeout(() => startQuiz(i, 'test')), { once: true }); }, { className: 'main' }),
+      button('পরে দেব', leave, { className: 'soft' }));
+  }
+  const firstTime = !state.done[key];
+  state.done[key] = true;
+  reward(right * STARS.correct + (firstTime ? STARS.levelPassed : 0), `${LEVELS[i].town} পার!`, leavingSign(townAfter(i), LEVELS[i].town),
+    [score, i + 1 < LEVELS.length ? `পরের শহর ${townAfter(i)}: ${LEVELS[i + 1].title}` : 'সব লেভেল শেষ! Berlin-এ মক পরীক্ষা খুলে গেছে।'],
+    button('বন্ধুদের জানান', () => share(LEVELS[i].town, `${n(i + 1)}টি লেভেল পাস, ${n(state.stars)} তারা`), { className: 'soft', pic: 'share' }),
+    button('যাত্রাপথে ফিরুন', () => location.replace('#'), { className: 'main' }));
+}
+
+/** A town sign as a picture to share, made on the phone. Where sharing files isn't possible, it's downloaded. */
+async function share(town, line) {
+  await document.fonts.ready;
+  const canvas = h('canvas', { width: 1080, height: 1080 });
+  const g = canvas.getContext('2d');
+  const box = (color, inset, r) => { g.fillStyle = color; g.beginPath(); g.roundRect(90 + inset, 250 + inset, 900 - 2 * inset, 480 - 2 * inset, r); g.fill(); };
+  g.fillStyle = '#0a4d86';
+  g.fillRect(0, 0, 1080, 1080);
+  box('#ffcc00', 0, 48); box('#000', 14, 38); box('#ffcc00', 24, 30);
+  g.textAlign = 'center';
+  g.fillStyle = '#000';
+  g.font = '600 170px Barlow';
+  g.fillText(town, 540, 500, 800);
+  g.font = "600 58px 'Baloo Da 2'";
+  g.fillText(line, 540, 640, 800);
+  g.fillStyle = '#fff';
+  g.font = "700 72px 'Baloo Da 2'";
+  g.fillText('আমি জার্মান শিখছি!', 540, 170);
+  g.font = "600 46px 'Baloo Da 2'";
+  g.fillText('জার্মান শিখি: বাংলায় জার্মান A1', 540, 880);
+  g.font = '600 40px Barlow';
+  g.fillText(SITE.replace('https://', ''), 540, 960);
+  const file = new File([await new Promise((ok) => { canvas.toBlob(ok, 'image/png'); })], 'german-shikhi.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: `${town} পার! জার্মান শিখছি বাংলায়: ${SITE}` }); } catch { /* closed the share sheet */ }
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  h('a', { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ---------- The mock exam: four timed parts. An unfinished sitting is saved in state.mock, so it survives a reload. ----------
+
+const MARKS = [[1, 'পুরো'], [0.5, 'আংশিক'], [0, 'হয়নি']];
+const clockText = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${n(Math.floor(s / 60))}:${n(s % 60).padStart(2, '০')}`; };
+
+function mock() {
+  tidy();
+  tidy = () => {};
+  const taken = state.mockTaken ?? (state.mockBest === undefined ? 0 : 1); // each sitting gets the next paper
+  const m = state.mock ?? { paper: taken % PAPERS.length, part: 0, endsAt: null, marking: false, late: false, given: {}, plays: {}, marks: {} };
+  const paper = PAPERS[m.paper ?? 0];
+  if (m.part === paper.length) return mockResult(m, paper);
+  if (m.marking) return mockMark(m, paper);
+  if (m.endsAt) return mockPaper(m, paper);
+  const part = paper[m.part];
+  show(h('header', { className: 'top' }, button('যাত্রাপথ', () => go(''), { className: 'plain', pic: 'back' })),
+    sign('Berlin', `মক পরীক্ষা ${n((m.paper ?? 0) + 1)} · অংশ ${n(m.part + 1)}/${n(paper.length)}`),
+    m.late ? h('p', { className: 'note', textContent: 'আগের অংশের সময় শেষ, তাই উত্তরগুলো জমা হয়ে গেছে।' }) : null,
+    h('div', { className: 'pic', textContent: part.icon }),
+    h('h1', { className: 'center', textContent: `${part.bn} (${part.name})` }),
+    h('p', { className: 'bn', textContent: `${n(part.minutes)} মিনিট, ২৫ পয়েন্ট` }),
+    h('p', { className: 'hint', textContent: part.about }),
+    h('p', { className: 'hint', textContent: m.part ? 'এখানে বিরতি নিতে পারেন। শুরু করলে ঘড়ি আর থামবে না।'
+      : `মোট ৪টি অংশ, ১০০ পয়েন্ট। পাস করতে ${n(MOCK_PASS)} লাগবে। শুরু করলে ঘড়ি আর থামবে না।` }),
+    h('div', { className: 'end' }, button('শুরু করুন', () => {
+      state.mock = Object.assign(m, { late: false, endsAt: Date.now() + part.minutes * 60000 });
+      save();
+      mock();
+    }, { className: 'main' })));
+}
+
+/** One part as a single paper: answers can be changed until it is handed in or the time is up. */
+function mockPaper(m, paper) {
+  const part = paper[m.part];
+  const questions = mockQuestions(part, m.part);
+  const submit = (late) => {
+    hush();
+    Object.assign(m, { endsAt: null, late });
+    if (questions.some(({ q }) => q.max)) m.marking = true; else m.part += 1;
+    save();
+    mock();
+  };
+  if (Date.now() >= m.endsAt) return submit(true);
+  const clock = h('span', { textContent: clockText(m.endsAt - Date.now()) });
+  const timer = setInterval(() => {
+    clock.textContent = clockText(m.endsAt - Date.now());
+    if (Date.now() >= m.endsAt) submit(true);
+  }, 1000);
+  tidy = () => clearInterval(timer);
+
+  const keep = (key, value) => { m.given[key] = value; save(); };
+  const question = ({ q, key }, number) => {
+    if (q.max) return h('p', { className: 'prompt', textContent: q.ask });
+    const [prompt, choices] = q;
+    const label = h('p', { className: 'prompt', textContent: `${n(number)}. ${prompt}` });
+    if (typeof choices === 'string') {
+      const input = germanInput(prompt);
+      input.value = m.given[key] ?? '';
+      input.oninput = () => keep(key, input.value);
+      const keys = umlautKeys(input);
+      keys.addEventListener('click', () => keep(key, input.value));
+      return h('div', { className: 'list' }, label, input, keys);
+    }
+    const buttons = choices.map((c, k) => h('button', { type: 'button', textContent: c, lang: 'de', onclick: () => { keep(key, k); draw(); } }));
+    const draw = () => buttons.forEach((b, k) => { b.className = m.given[key] === k ? 'picked' : 'soft'; b.ariaPressed = String(m.given[key] === k); });
+    draw();
+    return h('div', { className: 'list' }, label, ...buttons);
+  };
+  const playButton = (t, key) => {
+    const left = () => t.plays - (m.plays[key] ?? 0);
+    const name = h('span');
+    const b = h('button', { type: 'button', className: 'soft', onclick: () => {
+      m.plays[key] = (m.plays[key] ?? 0) + 1;
+      save();
+      const ready = () => { name.textContent = left() ? `শুনুন (${n(left())} বার)` : 'আর শোনা যাবে না'; b.disabled = !left(); };
+      say(t.text, { onend: ready, onfail: () => b.after(h('p', { className: 'note', textContent: 'শব্দ শোনানো যাচ্ছে না, তাই লেখাটি দেখানো হচ্ছে।' }), passage(t.text)) });
+      b.disabled = true; // until this playing ends, so a double tap doesn't use up both
+      name.textContent = 'চলছে…';
+    } }, icon('sound'), name);
+    name.textContent = left() ? `শুনুন (${n(left())} বার)` : 'আর শোনা যাবে না';
+    b.disabled = !left();
+    return b;
+  };
+  const message = (key) => {
+    const count = h('p', { className: 'small' });
+    const box = h('textarea', { rows: 7, lang: 'de', spellcheck: false, value: m.given[key] ?? '' });
+    box.setAttribute('aria-label', 'মেসেজ');
+    const draw = () => { count.textContent = `${n(box.value.split(/\s+/).filter(Boolean).length)} শব্দ (প্রায় ৩০টি লিখুন)`; };
+    const changed = () => { keep(key, box.value); draw(); };
+    box.oninput = changed;
+    const keys = umlautKeys(box);
+    keys.addEventListener('click', changed);
+    draw();
+    return [box, keys, count];
+  };
+
+  const blank = () => questions.filter(({ q, key }) => !q.max && (m.given[key] ?? '') === '').length
+    + part.tasks.filter((t, j) => t.write && !m.given[`${m.part}.${j}.write`]?.trim()).length;
+  let asked = false;
+  const hand = button('জমা দিন', () => {
+    if (blank() && !asked) {
+      asked = true;
+      hand.lastChild.textContent = `${n(blank())}টি উত্তর বাকি। তবু জমা দেবেন?`;
+      return;
+    }
+    submit(false);
+  }, { className: 'main' });
+
+  let number = 0;
+  show(h('div', { className: 'sticky' }, h('span', { textContent: `${part.bn} (${part.name})` }), clock),
+    ...part.tasks.map((t, j) => {
+      const key = `${m.part}.${j}`;
+      return h('section', { className: 'question' },
+        h('p', { className: 'small', textContent: t.part }), h('p', { textContent: t.intro }),
+        t.plays ? playButton(t, key) : t.text ? passage(t.text) : null,
+        ...questions.filter((x) => x.t === t).map((x) => question(x, x.q.max ? 0 : ++number)),
+        ...(t.write ? message(`${key}.write`) : []));
+    }), hand);
+}
+
+/** The message and the speaking cards can't be marked by the app, so the learner marks them against a sample answer. */
+function mockMark(m, paper) {
+  const part = paper[m.part];
+  const own = mockQuestions(part, m.part).filter(({ q }) => q.max);
+  const done = button('পরের ধাপ', () => {
+    Object.assign(m, { marking: false, part: m.part + 1 });
+    save();
+    mock();
+  }, { className: 'main' });
+  const check = () => { done.disabled = own.some(({ key }) => m.marks[key] === undefined); };
+  check();
+  show(h('h1', { textContent: `${part.bn}: নিজে নম্বর দিন` }),
+    m.late ? h('p', { className: 'note', textContent: 'সময় শেষ, তাই উত্তরগুলো জমা হয়ে গেছে।' }) : null,
+    h('p', { textContent: 'নমুনা উত্তরের সঙ্গে মিলিয়ে সৎভাবে নম্বর দিন। হুবহু এক হতে হবে না, অর্থ আর ব্যাকরণ ঠিক থাকলেই হলো।' }),
+    ...part.tasks.flatMap((t, j) => (!t.write ? [] : [
+      h('h2', { textContent: 'আপনার মেসেজ' }), passage(m.given[`${m.part}.${j}.write`]?.trim() || '—'),
+      h('h2', { textContent: 'নমুনা' }), passage(t.model)])),
+    ...own.map(({ q, key }) => {
+      const buttons = MARKS.map(([v, label]) => button(label, () => { m.marks[key] = v; save(); draw(); check(); }));
+      const draw = () => buttons.forEach((b, k) => { const on = m.marks[key] === MARKS[k][0]; b.className = on ? 'picked' : 'soft'; b.ariaPressed = String(on); });
+      draw();
+      return h('section', { className: 'question' }, h('p', { className: 'prompt', textContent: q.ask }), passage(q.model),
+        SPOKEN.has(q.model) ? button('নমুনা শুনুন', () => say(q.model), { className: 'soft', pic: 'sound' }) : null, h('div', { className: 'row' }, ...buttons));
+    }), done);
+}
+
+function mockResult(m, paper) {
+  const { parts, points, passed: pass } = mockScore(paper, m.given, m.marks);
+  const all = paper.flatMap((part, p) => mockQuestions(part, p).map((x) => ({ ...x, part }))).filter(({ q }) => !q.max);
+  const wrong = all.filter(({ q, key }) => !examRight(q, m.given[key]));
+  state.mockBest = Math.max(state.mockBest ?? 0, points);
+  state.mockTaken = (m.paper ?? 0) + 1;
+  delete state.mock; // reward() saves
+  reward(all.length - wrong.length + STARS.mockDone, pass ? 'পাস!' : 'আরেকটু প্রস্তুতি দরকার', sign(`${points} / 100`, 'মক পরীক্ষার ফল', 'drop'),
+    [pass ? 'আসল পরীক্ষাতেও ৬০ পেলেই পাস।' : `পাস করতে ${n(MOCK_PASS)} লাগবে।`],
+    ...paper.map((part, p) => h('div', { className: 'card score' }, h('span', { textContent: `${part.icon} ${part.bn}` }), h('b', { textContent: `${n(Math.round(parts[p] / 15 * 250) / 10)}/২৫` }))),
+    h('p', { className: 'note', textContent: 'মেসেজ আর বলার নম্বর আপনার নিজের দেওয়া, তাই আসল পরীক্ষার ফল আলাদা হতে পারে।' }),
+    wrong.length ? button(`ভুলগুলো দেখুন (${n(wrong.length)})`, () => mockReview(wrong, m.given), { className: 'soft' }) : null,
+    pass ? button('বন্ধুদের জানান', () => share('Berlin', `মক পরীক্ষায় ${n(points)}/১০০`), { className: 'soft', pic: 'share' }) : null,
+    button('ঠিক আছে', () => go(''), { className: 'main' }));
+}
+
+function mockReview(wrong, given) {
+  const text = (q, a) => (Array.isArray(q[1]) ? q[1][a] : a) || '—';
+  show(h('h1', { textContent: 'ভুলগুলো' }),
+    ...wrong.map(({ t, q, key, part }) => h('section', { className: 'question' },
+      h('p', { className: 'small', textContent: `${part.bn} · ${t.part}` }), t.text ? passage(t.text) : null,
+      t.plays ? button('আবার শুনুন', () => say(t.text), { className: 'soft', pic: 'sound' }) : null,
+      h('p', { className: 'prompt', textContent: q[0] }),
+      h('p', { textContent: `আপনার উত্তর: ${text(q, given[key])}` }),
+      verdict(true, `সঠিক উত্তর: ${text(q, Array.isArray(q[1]) ? q[2] : q[1])}`))),
+    button('ঠিক আছে', () => go(''), { className: 'main' }));
+}
+
+// ---------- Start ----------
+
+nav.append(...[['', 'route', 'যাত্রা'], ['words', 'book', 'শব্দ'], ['plan', 'ticket', 'প্ল্যান']].map(([hash, pic, label]) =>
+  h('a', { href: `#${hash}` }, icon(pic), h('span', { textContent: label }))));
+addEventListener('popstate', route); // also fires when an address in the menu is followed
+route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // without it the course still works online

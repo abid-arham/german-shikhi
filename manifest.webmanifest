@@ -1,0 +1,16 @@
+{
+  "name": "জার্মান শিখি",
+  "short_name": "জার্মান শিখি",
+  "description": "বাংলায় জার্মান A1, শূন্য থেকে Goethe পরীক্ষা পর্যন্ত",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf2f5",
+  "theme_color": "#0a4d86",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

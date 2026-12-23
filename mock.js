@@ -1,8 +1,9 @@
-// One full mock exam in the format of Goethe A1 (Start Deutsch 1): four timed parts of 15 points each.
+// Full mock exams (papers) in the format of Goethe A1 (Start Deutsch 1): four timed parts of 15 points each.
 // Every text is our own. Check them with a German speaker before sharing.
 //
 // A task has a part label, a Bangla instruction and questions, and may have a German text.
 // `plays` means the text is heard, not read, and says how many times it can be played.
+// `voices` names the speakers in order: M a man, F a woman; " — " in the text changes speaker.
 // `write` adds a box for a free message, and `model` is its sample answer. A question is one of:
 //   [prompt, choices, index of the right choice]   1 point
 //   [prompt, the answer to type]                   1 point
@@ -12,41 +13,41 @@ const TALK = 'কথোপকথনটি শুনুন। ঠিক উত্
 const CALL = 'ঘোষণাটি শুনুন। বাক্যটি Richtig না Falsch?';
 const PHONE = 'ফোনের মেসেজটি শুনুন। ঠিক উত্তরটি বাছুন।';
 const SIGN = 'নোটিশটি পড়ুন। বাক্যটি Richtig না Falsch?';
-const hear = (part, intro, plays, text, ...questions) => ({ part, intro, plays, text, questions });
+const hear = (part, intro, plays, voices, text, ...questions) => ({ part, intro, plays, voices, text, questions });
 const read = (part, intro, text, ...questions) => ({ part, intro, text, questions });
 
-export const MOCK = [
+const PAPER_1 = [
   { name: 'Hören', bn: 'শোনা', icon: '🎧', minutes: 20,
     about: '১৫টি প্রশ্ন। অংশ ১ ও ৩ দুবার শোনা যাবে, অংশ ২ একবার।', tasks: [
-    hear('Teil 1', TALK, 2, 'Entschuldigung, wo ist hier die Toilette? — Im ersten Stock, neben dem Aufzug. — Vielen Dank!',
+    hear('Teil 1', TALK, 2, 'MFM', 'Entschuldigung, wo ist hier die Toilette? — Im ersten Stock, neben dem Aufzug. — Vielen Dank!',
       ['Wo ist die Toilette?', ['im Erdgeschoss', 'im ersten Stock', 'im zweiten Stock'], 1]),
-    hear('Teil 1', TALK, 2, 'Was kostet das T-Shirt, bitte? — Das blaue kostet zwölf Euro, das rote nur neun Euro neunzig. — Gut, dann nehme ich das rote.',
+    hear('Teil 1', TALK, 2, 'MFM', 'Was kostet das T-Shirt, bitte? — Das blaue kostet zwölf Euro, das rote nur neun Euro neunzig. — Gut, dann nehme ich das rote.',
       ['Wie viel bezahlt der Mann?', ['12,00 €', '19,90 €', '9,90 €'], 2]),
-    hear('Teil 1', TALK, 2, 'Kommst du mit dem Auto, Peter? — Nein, das Auto ist kaputt. Ich nehme den Bus.',
+    hear('Teil 1', TALK, 2, 'FM', 'Kommst du mit dem Auto, Peter? — Nein, das Auto ist kaputt. Ich nehme den Bus.',
       ['Wie kommt Peter?', ['🚗 mit dem Auto', '🚌 mit dem Bus', '🚲 mit dem Fahrrad'], 1]),
-    hear('Teil 1', TALK, 2, 'Was essen wir heute Abend? Fisch? — Ach nein, ich möchte lieber Suppe. — Gut, dann koche ich Suppe.',
+    hear('Teil 1', TALK, 2, 'FMF', 'Was essen wir heute Abend? Fisch? — Ach nein, ich möchte lieber Suppe. — Gut, dann koche ich Suppe.',
       ['Was essen sie heute Abend?', ['🍲 Suppe', '🐟 Fisch', '🍕 Pizza'], 0]),
-    hear('Teil 1', TALK, 2, 'Haben Sie am Dienstag Zeit, Frau Kaya? — Am Dienstag arbeite ich. Aber am Donnerstag habe ich Zeit. — Gut, dann bis Donnerstag!',
+    hear('Teil 1', TALK, 2, 'MFM', 'Haben Sie am Dienstag Zeit, Frau Kaya? — Am Dienstag arbeite ich. Aber am Donnerstag habe ich Zeit. — Gut, dann bis Donnerstag!',
       ['Wann treffen sie sich?', ['am Dienstag', 'am Mittwoch', 'am Donnerstag'], 2]),
-    hear('Teil 1', TALK, 2, 'Guten Tag, ich habe ein Zimmer reserviert. Mein Name ist Rahman. — Guten Tag, Herr Rahman. Sie haben Zimmer zweihundertvierzehn.',
+    hear('Teil 1', TALK, 2, 'MF', 'Guten Tag, ich habe ein Zimmer reserviert. Mein Name ist Rahman. — Guten Tag, Herr Rahman. Sie haben Zimmer zweihundertvierzehn.',
       ['Welches Zimmer hat Herr Rahman?', ['Zimmer 214', 'Zimmer 241', 'Zimmer 240'], 0]),
-    hear('Teil 2', CALL, 1, 'Liebe Kundinnen und Kunden, heute im Angebot: ein Kilo Äpfel für nur einen Euro fünfzig!',
+    hear('Teil 2', CALL, 1, 'F', 'Liebe Kundinnen und Kunden, heute im Angebot: ein Kilo Äpfel für nur einen Euro fünfzig!',
       ['Die Äpfel sind heute im Angebot.', RF, 0]),
-    hear('Teil 2', CALL, 1, 'Achtung, bitte! Der Flug nach Wien startet heute nicht um zehn Uhr, sondern um elf Uhr dreißig.',
+    hear('Teil 2', CALL, 1, 'M', 'Achtung, bitte! Der Flug nach Wien startet heute nicht um zehn Uhr, sondern um elf Uhr dreißig.',
       ['Der Flug nach Wien startet um 10 Uhr.', RF, 1]),
-    hear('Teil 2', CALL, 1, 'Frau Lena Müller, bitte kommen Sie zur Information. Ihr Sohn wartet hier.',
+    hear('Teil 2', CALL, 1, 'F', 'Frau Lena Müller, bitte kommen Sie zur Information. Ihr Sohn wartet hier.',
       ['Frau Müller soll zur Information kommen.', RF, 0]),
-    hear('Teil 2', CALL, 1, 'Liebe Fahrgäste, wir sind jetzt in Köln. Bitte steigen Sie alle aus. Dieser Zug fährt nicht weiter.',
+    hear('Teil 2', CALL, 1, 'M', 'Liebe Fahrgäste, wir sind jetzt in Köln. Bitte steigen Sie alle aus. Dieser Zug fährt nicht weiter.',
       ['Die Fahrgäste können im Zug bleiben.', RF, 1]),
-    hear('Teil 3', PHONE, 2, 'Hallo Tim, hier ist Mama. Ich bin noch im Supermarkt und komme erst um sieben Uhr nach Hause. Das Essen steht im Kühlschrank.',
+    hear('Teil 3', PHONE, 2, 'F', 'Hallo Tim, hier ist Mama. Ich bin noch im Supermarkt und komme erst um sieben Uhr nach Hause. Das Essen steht im Kühlschrank.',
       ['Wo ist Tims Mutter?', ['im Büro', 'im Supermarkt', 'zu Hause'], 1]),
-    hear('Teil 3', PHONE, 2, 'Guten Tag, hier ist die Zahnarztpraxis Doktor Lang. Ihr Termin am Montag geht leider nicht. Können Sie am Mittwoch um fünfzehn Uhr kommen?',
+    hear('Teil 3', PHONE, 2, 'F', 'Guten Tag, hier ist die Zahnarztpraxis Doktor Lang. Ihr Termin am Montag geht leider nicht. Können Sie am Mittwoch um fünfzehn Uhr kommen?',
       ['Wann ist der neue Termin?', ['Montag, 15 Uhr', 'Mittwoch, 5 Uhr', 'Mittwoch, 15 Uhr'], 2]),
-    hear('Teil 3', PHONE, 2, 'Hallo Samira, hier ist Julia. Meine neue Telefonnummer ist null eins fünf zwei, drei drei acht, sechs null sieben. Bis bald!',
+    hear('Teil 3', PHONE, 2, 'F', 'Hallo Samira, hier ist Julia. Meine neue Telefonnummer ist null eins fünf zwei, drei drei acht, sechs null sieben. Bis bald!',
       ['Wie ist Julias neue Nummer?', ['0152 338 607', '0152 383 607', '0125 338 607'], 0]),
-    hear('Teil 3', PHONE, 2, 'Guten Tag, hier ist das Autohaus Becker. Ihr Auto ist fertig. Sie können es heute bis achtzehn Uhr abholen.',
+    hear('Teil 3', PHONE, 2, 'M', 'Guten Tag, hier ist das Autohaus Becker. Ihr Auto ist fertig. Sie können es heute bis achtzehn Uhr abholen.',
       ['Bis wann kann man das Auto heute abholen?', ['bis 8 Uhr', 'bis 18 Uhr', 'bis 20 Uhr'], 1]),
-    hear('Teil 3', PHONE, 2, 'Hallo Jonas, hier ist Paul. Wir spielen morgen Fußball, aber nicht im Park, sondern in der Schule. Bring bitte Wasser mit!',
+    hear('Teil 3', PHONE, 2, 'M', 'Hallo Jonas, hier ist Paul. Wir spielen morgen Fußball, aber nicht im Park, sondern in der Schule. Bring bitte Wasser mit!',
       ['Was soll Jonas mitbringen?', ['Wasser', 'einen Ball', 'Schuhe'], 0])] },
 
   { name: 'Lesen', bn: 'পড়া', icon: '📖', minutes: 25,
@@ -112,3 +113,100 @@ export const MOCK = [
       { ask: 'Karte: 💡 Licht (অনুরোধ করুন)', max: 2, model: 'Machen Sie bitte das Licht an.' },
       { ask: '„Können Sie bitte die Musik leiser machen?“ (উত্তর দিন)', max: 1, model: 'Ja, gern. Entschuldigung!' }] }] },
 ];
+
+const PAPER_2 = [
+  { name: 'Hören', bn: 'শোনা', icon: '🎧', minutes: 20, about: PAPER_1[0].about, tasks: [
+    hear('Teil 1', TALK, 2, 'FMF', 'Entschuldigung, wo finde ich die Milch? — Dort hinten, neben dem Brot. — Danke!',
+      ['Wo ist die Milch?', ['neben dem Obst', 'neben dem Brot', 'an der Kasse'], 1]),
+    hear('Teil 1', TALK, 2, 'FMFMF', 'Was kostet die Jacke, bitte? — Neunundfünfzig Euro. — Das ist zu teuer. — Diese hier kostet nur neununddreißig Euro. — Gut, die nehme ich.',
+      ['Wie viel bezahlt die Frau?', ['59 €', '49 €', '39 €'], 2]),
+    hear('Teil 1', TALK, 2, 'MF', 'Wann fährt der nächste Zug nach Bonn? — Um vierzehn Uhr zwanzig, von Gleis drei.',
+      ['Wann fährt der Zug nach Bonn?', ['um 14:20 Uhr', 'um 14:12 Uhr', 'um 4:30 Uhr'], 0]),
+    hear('Teil 1', TALK, 2, 'MF', 'Gehst du heute Abend ins Kino, Sara? — Nein, ich bin müde. Ich bleibe zu Hause und lese.',
+      ['Was macht Sara heute Abend?', ['🎬 Sie geht ins Kino.', '📖 Sie liest.', '🍳 Sie kocht.'], 1]),
+    hear('Teil 1', TALK, 2, 'MFMF', 'Guten Tag, Frau Demir. Was tut Ihnen weh? — Mein Rücken tut weh. — Seit wann? — Seit drei Tagen.',
+      ['Was tut Frau Demir weh?', ['der Kopf', 'der Bauch', 'der Rücken'], 2]),
+    hear('Teil 1', TALK, 2, 'FM', 'Kommen Sie aus der Türkei, Herr Alam? — Nein, ich komme aus Bangladesch. Aber meine Frau kommt aus der Türkei.',
+      ['Woher kommt Herr Alam?', ['aus Bangladesch', 'aus der Türkei', 'aus Deutschland'], 0]),
+    hear('Teil 2', CALL, 1, 'M', 'Achtung, bitte! Der Zug nach Frankfurt fährt heute nicht von Gleis sieben, sondern von Gleis neun.',
+      ['Der Zug nach Frankfurt fährt heute von Gleis 7.', RF, 1]),
+    hear('Teil 2', CALL, 1, 'F', 'Liebe Kundinnen und Kunden, unser Kaufhaus schließt in fünfzehn Minuten. Bitte gehen Sie jetzt zur Kasse.',
+      ['Das Kaufhaus schließt bald.', RF, 0]),
+    hear('Teil 2', CALL, 1, 'F', 'Herr Karim Ali, bitte kommen Sie sofort zur Information. Ihr Pass liegt hier.',
+      ['Herr Ali soll zur Information kommen.', RF, 0]),
+    hear('Teil 2', CALL, 1, 'M', 'Liebe Gäste, das Schwimmbad ist heute bis zwanzig Uhr geöffnet. Morgen bleibt es geschlossen.',
+      ['Morgen kann man hier schwimmen.', RF, 1]),
+    hear('Teil 3', PHONE, 2, 'M', 'Hallo Lisa, hier ist Markus. Mein Bus hat Verspätung, ich komme eine halbe Stunde später. Warte bitte im Café auf mich!',
+      ['Wo soll Lisa warten?', ['am Bahnhof', 'im Café', 'zu Hause'], 1]),
+    hear('Teil 3', PHONE, 2, 'F', 'Guten Tag, Frau Sultana, hier ist die Sprachschule Nord. Ihre Prüfung ist am neunten Mai um zehn Uhr. Bitte bringen Sie Ihren Pass mit.',
+      ['Was soll Frau Sultana mitbringen?', ['ihren Pass', 'ein Foto', 'ein Wörterbuch'], 0]),
+    hear('Teil 3', PHONE, 2, 'F', 'Hallo Nina, hier ist Oma. Vielen Dank für die Blumen, sie sind sehr schön! Am Sonntag backe ich einen Kuchen. Kommst du?',
+      ['Was macht Oma am Sonntag?', ['Sie kauft Blumen.', 'Sie besucht Nina.', 'Sie backt einen Kuchen.'], 2]),
+    hear('Teil 3', PHONE, 2, 'M', 'Guten Tag, hier ist Krause, Ihr Vermieter. Ihre Heizung ist kaputt, richtig? Ich komme morgen früh um acht Uhr und repariere sie.',
+      ['Wann kommt Herr Krause?', ['heute Abend', 'morgen früh', 'morgen Abend'], 1]),
+    hear('Teil 3', PHONE, 2, 'F', 'Hallo Tobias, hier ist Anna. Ich kann heute nicht in den Kurs kommen, mein Kind ist krank. Kannst du mir bitte die Hausaufgaben schicken?',
+      ['Warum kommt Anna nicht in den Kurs?', ['Ihr Kind ist krank.', 'Sie muss arbeiten.', 'Sie ist im Urlaub.'], 0])] },
+
+  { name: 'Lesen', bn: 'পড়া', icon: '📖', minutes: 25, about: PAPER_1[1].about, tasks: [
+    read('Teil 1', 'মেসেজটি পড়ুন। প্রতিটি বাক্য Richtig না Falsch?',
+      'Lieber Thomas, am Sonntag fahren wir mit dem Zug an den See. Kommst du mit? Wir treffen uns um Viertel vor neun am Bahnhof. Bring bitte Getränke mit, Essen habe ich schon. Viele Grüße, Katrin',
+      ['Sie fahren mit dem Auto an den See.', RF, 1], ['Sie treffen sich am Bahnhof.', RF, 0], ['Thomas soll Essen mitbringen.', RF, 1]),
+    read('Teil 1', 'ইমেইলটি পড়ুন। প্রতিটি বাক্য Richtig না Falsch?',
+      'Sehr geehrte Frau Akter, vielen Dank für Ihre Bewerbung. Wir möchten Sie gern kennenlernen. Können Sie am Dienstag um 10 Uhr in unser Büro kommen? Bitte rufen Sie uns an. Mit freundlichen Grüßen, Peter Lang, Hotel Sonne',
+      ['Frau Akter arbeitet schon im Hotel Sonne.', RF, 1], ['Frau Akter soll im Hotel anrufen.', RF, 0]),
+    read('Teil 2', 'পরিস্থিতিটি পড়ুন। কোন বিজ্ঞাপনটি মেলে, a না b?', undefined,
+      ['Ihre Mutter wohnt in einer anderen Stadt. Sie möchten ihr Blumen schicken.',
+        ['a: Blumen Rose – frische Blumen, nur in unserem Geschäft am Marktplatz.', 'b: Blumen-Express – wir bringen Ihre Blumen in jede Stadt in Deutschland.'], 1],
+      ['Sie suchen ein Fahrrad. Es darf nicht mehr als 100 Euro kosten.',
+        ['a: Verkaufe Fahrrad, 3 Jahre alt, sehr gut, 80 €.', 'b: Radhaus Weber – neue Fahrräder ab 350 €.'], 0],
+      ['Heute ist Samstag. Sie haben starke Zahnschmerzen.',
+        ['a: Zahnarzt Dr. Wolf – Montag bis Freitag, 8 bis 17 Uhr.', 'b: Zahnarzt-Notdienst – auch am Wochenende für Sie da.'], 1],
+      ['Sie möchten mit Ihren Kindern essen gehen. Die Kinder mögen Pizza.',
+        ['a: Pizzeria Napoli – am Sonntag essen Kinder für 5 €.', 'b: Café Linde – Kaffee und Kuchen, täglich 14 bis 18 Uhr.'], 0],
+      ['Sie möchten schwimmen lernen.',
+        ['a: Sport Huber – Schwimmhosen und Schwimmbrillen ab 12 €.', 'b: Schwimmbad Nord – Schwimmkurse für Erwachsene, immer montags.'], 1]),
+    read('Teil 3', SIGN, 'An der Post: Am Samstag nur bis 12 Uhr geöffnet.',
+      ['Am Samstag kann man hier um 14 Uhr ein Paket abgeben.', RF, 1]),
+    read('Teil 3', SIGN, 'Im Krankenhaus: Bitte machen Sie Ihr Handy aus!',
+      ['Man soll hier nicht telefonieren.', RF, 0]),
+    read('Teil 3', SIGN, 'Im Bus: Bitte vorn einsteigen und dem Fahrer die Fahrkarte zeigen.',
+      ['Der Fahrer möchte die Fahrkarte sehen.', RF, 0]),
+    read('Teil 3', SIGN, 'Im Kaufhaus: Kinderkleidung finden Sie jetzt im dritten Stock.',
+      ['Kleidung für Kinder ist jetzt im zweiten Stock.', RF, 1]),
+    read('Teil 3', SIGN, 'Am Museum: Am ersten Sonntag im Monat ist der Eintritt frei.',
+      ['Am ersten Sonntag im Monat bezahlt man nichts.', RF, 0])] },
+
+  { name: 'Schreiben', bn: 'লেখা', icon: '✍️', minutes: 20, about: PAPER_1[2].about, tasks: [
+    read('Teil 1', 'লেখাটি পড়ুন, তারপর Nusrat-এর হয়ে লাইব্রেরি কার্ডের ফর্মের ঘরগুলো পূরণ করুন।',
+      'Ihre Freundin Nusrat Jahan möchte Bücher aus der Bibliothek holen. Sie ist 2001 geboren und kommt aus Bangladesch. Jetzt wohnt sie in Bonn, im Lindenweg 8. Sie ist Studentin.',
+      ['Familienname', 'Jahan'], ['Geburtsjahr', '2001'], ['Heimatland', 'Bangladesch'], ['Hausnummer', '8'], ['Beruf', 'Studentin']),
+    { part: 'Teil 2', write: true,
+      intro: 'আপনি অসুস্থ, তাই কাল কাজে যেতে পারবেন না। আপনার বস Herr Keller-কে জার্মানে প্রায় ৩০ শব্দের একটি মেসেজ লিখুন। নিচের সব কটি বিষয় লিখবেন।',
+      model: 'Sehr geehrter Herr Keller, ich bin krank und kann morgen leider nicht zur Arbeit kommen. Der Arzt sagt, ich muss bis Donnerstag zu Hause bleiben. Ich rufe Sie am Donnerstag an. Mit freundlichen Grüßen, Rina Akter',
+      questions: [
+        { ask: 'Warum schreiben Sie? (কেন লিখছেন)', max: 3, model: 'Ich bin krank und kann morgen leider nicht zur Arbeit kommen.' },
+        { ask: 'Wie lange bleiben Sie zu Hause? (কত দিন বাসায় থাকবেন)', max: 3, model: 'Ich muss bis Donnerstag zu Hause bleiben.' },
+        { ask: 'Wann rufen Sie an? (কবে ফোন করবেন)', max: 3, model: 'Ich rufe Sie am Donnerstag an.' },
+        { ask: 'Anrede und Gruß (শুরুতে সম্বোধন, শেষে শুভেচ্ছা)', max: 1, model: 'Sehr geehrter Herr Keller, … Mit freundlichen Grüßen, Rina Akter' }] }] },
+
+  { name: 'Sprechen', bn: 'বলা', icon: '🗣️', minutes: 15, about: PAPER_1[3].about, tasks: [
+    { part: 'Teil 1', intro: 'নিজের পরিচয় দিন।', questions: [
+      { ask: 'Name? · Alter? · Land? · Wohnort? · Sprachen? · Beruf? · Hobby?', max: 2,
+        model: 'Ich heiße Karim Hossain. Ich bin 25 Jahre alt. Ich komme aus Bangladesch und wohne in Sylhet. Ich spreche Bengalisch, Englisch und ein bisschen Deutsch. Ich bin Student. Ich spiele gern Cricket.' },
+      { ask: 'Wie ist Ihre Telefonnummer?', max: 1, model: 'Meine Telefonnummer ist null eins sieben, fünf fünf eins, zwei drei vier.' }] },
+    { part: 'Teil 2', intro: 'বিষয়: Einkaufen। কার্ডের শব্দ দিয়ে একটি প্রশ্ন করুন, তারপর অন্য প্রশ্নটির উত্তর দিন।', questions: [
+      { ask: 'Karte: Brot (প্রশ্ন করুন)', max: 2, model: 'Wo kaufen Sie Brot?' },
+      { ask: '„Gehen Sie gern einkaufen?“ (উত্তর দিন)', max: 1, model: 'Ja, aber ich habe nicht viel Zeit.' }] },
+    { part: 'Teil 2', intro: 'বিষয়: Familie। কার্ডের শব্দ দিয়ে একটি প্রশ্ন করুন, তারপর অন্য প্রশ্নটির উত্তর দিন।', questions: [
+      { ask: 'Karte: Geschwister (প্রশ্ন করুন)', max: 2, model: 'Haben Sie Geschwister?' },
+      { ask: '„Wo wohnt Ihre Familie?“ (উত্তর দিন)', max: 1, model: 'Meine Familie wohnt in Sylhet.' }] },
+    { part: 'Teil 3', intro: PAPER_1[3].tasks[3].intro, questions: [
+      { ask: 'Karte: 💧 Wasser (অনুরোধ করুন)', max: 2, model: 'Können Sie mir bitte ein Glas Wasser geben?' },
+      { ask: '„Können Sie bitte die Tür schließen?“ (উত্তর দিন)', max: 1, model: 'Ja, gern.' }] },
+    { part: 'Teil 3', intro: PAPER_1[3].tasks[4].intro, questions: [
+      { ask: 'Karte: 📖 Buch (অনুরোধ করুন)', max: 2, model: 'Geben Sie mir bitte das Buch.' },
+      { ask: '„Haben Sie einen Kuli für mich?“ (উত্তর দিন)', max: 1, model: 'Ja, natürlich. Hier, bitte.' }] }] },
+];
+
+/** A retake gets the next paper, then starts over with the first. */
+export const PAPERS = [PAPER_1, PAPER_2];

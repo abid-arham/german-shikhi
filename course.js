@@ -37,6 +37,7 @@ export function levelState(i, words, cards, done) {
     open: i === 0 || Boolean(done[`${i - 1}:test`]),
     words: own,
     lesson,
+    say: !lesson, // speaking practice is optional, so nothing waits for it
     listen: !lesson,
     type: !lesson && Boolean(done[`${i}:listen`]),
     build: !lesson && ['listen', 'type'].every((t) => done[`${i}:${t}`]),
@@ -111,4 +112,13 @@ export function mockScore(mock, given, marks) {
     sum + (q.max ? q.max * (marks[key] ?? 0) : Number(examRight(q, given[key]))), 0));
   const points = Math.round(parts.reduce((a, b) => a + b, 0) / 60 * 100);
   return { parts, points, passed: points >= MOCK_PASS };
+}
+
+/**
+ * Whole days until the exam, and how many lessons a day finish the course in time.
+ * The last two weeks are kept free for mock exams.
+ */
+export function pace(examDay, lessonsLeft, now) {
+  const days = Math.round((new Date(`${examDay}T00:00`) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+  return { days, perDay: days > 0 ? Math.ceil(lessonsLeft / Math.max(1, days - 14)) : 0 };
 }

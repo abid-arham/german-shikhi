@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROUND, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, nextLesson, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
+import { ROUND, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, nextLesson, pace, passed, quiz, sentenceWords, streakAfter, tiles } from './course.js';
 import { EXAM } from './exam.js';
-import { MOCK } from './mock.js';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { SPOKEN, audioName } from './audio.js';
+import { PAPERS } from './mock.js';
 import { LEVELS, WORDS } from './words.js';
 
 test('the course is whole lessons of five different words', () => {
@@ -128,7 +130,7 @@ test('exam answers: the right choice, or typed text that matches', () => {
   assert.ok(!examRight(['Alter', '28'], '82'));
 });
 
-test('the mock exam has four parts of 15 points, and every question can be answered', () => {
+PAPERS.forEach((MOCK, k) => test(`mock paper ${k + 1} has four parts of 15 points, and every question can be answered`, () => {
   assert.deepEqual(MOCK.map((p) => [p.name, p.minutes]), [['Hören', 20], ['Lesen', 25], ['Schreiben', 20], ['Sprechen', 15]]);
   MOCK.forEach((part, p) => {
     const all = mockQuestions(part, p);
@@ -142,9 +144,10 @@ test('the mock exam has four parts of 15 points, and every question can be answe
     }
   });
   assert.deepEqual(MOCK[0].tasks.map((t) => t.plays), [2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
-});
+}));
 
 test('the mock exam is scored out of 100 and needs 60', () => {
+  const [MOCK] = PAPERS;
   const given = {};
   const marks = {};
   assert.deepEqual(mockScore(MOCK, given, marks), { parts: [0, 0, 0, 0], points: 0, passed: false }, 'a blank paper');
@@ -178,4 +181,32 @@ test('the streak grows on consecutive days and restarts after a gap', () => {
   assert.equal(streakAfter(s, day(26)).streak, 1);
   assert.equal(dayOf(day(31, 23)), '2026-12-31');
   assert.equal(streakAfter({ streak: 4, lastDay: '2026-12-31' }, new Date(2027, 0, 1, 9).getTime()).streak, 5);
+});
+
+test('every spoken text has its own recording, and the speakers match the lines', () => {
+  const names = new Set([...SPOKEN.keys()].map(audioName));
+  assert.equal(names.size, SPOKEN.size, 'two texts share a file name');
+  for (const [text, voices] of SPOKEN) {
+    assert.match(voices, /^[MF]+$/, text);
+    if (text.includes(' — ')) assert.equal(voices.length, text.split(' — ').length, text);
+    assert.ok(existsSync(`audio/${audioName(text)}`), `no recording: run tools/make-audio.py for "${text}"`);
+  }
+  assert.deepEqual(readdirSync('audio').filter((f) => !names.has(f)), [], 'recordings nothing uses');
+});
+
+test('the exam pace leaves two weeks for mock exams', () => {
+  const now = new Date(2026, 11, 23, 20).getTime();
+  assert.deepEqual(pace('2027-02-05', 60, now), { days: 44, perDay: 2 });
+  assert.deepEqual(pace('2026-12-30', 10, now), { days: 7, perDay: 10 }, 'close to the exam, everything is left for today');
+  assert.deepEqual(pace('2026-12-23', 10, now), { days: 0, perDay: 0 });
+  assert.equal(pace('2026-12-20', 10, now).days, -3);
+  assert.equal(pace('2027-02-05', 0, now).perDay, 0);
+});
+
+test('every town differs, and every file kept for offline use exists', () => {
+  assert.equal(new Set(LEVELS.map((l) => l.town)).size, LEVELS.length);
+  for (const l of LEVELS) assert.ok(l.town && l.fact, l.title);
+  const files = /const FILES = \[([^\]]+)/.exec(readFileSync('sw.js', 'utf8'))[1].match(/'[^']+'/g).map((f) => f.slice(1, -1));
+  for (const f of files) assert.ok(existsSync(f), f);
+  for (const f of readdirSync('.').filter((x) => x.endsWith('.js') && x !== 'sw.js')) assert.ok(files.includes(f), `${f} is missing from sw.js`);
 });

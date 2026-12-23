@@ -1,10 +1,11 @@
 // The course as game levels. Each level follows one theme of the Goethe A1 exam (see docs/a1-framework.md).
 // Every 5 words make one lesson. Each level's sentences are for the sentence-building task;
 // they are chosen so their word tiles fit only one correct order.
-// Pictures are emoji, so no image files are needed.
+// Pictures are emoji, so no image files are needed. Each level is a town on the way from Frankfurt to Berlin,
+// with one fact about it.
 // Check every word with a German speaker and every meaning with a Bangla speaker before sharing.
 export const LEVELS = [
-  { title: 'হ্যালো!', icon: '👋', grammar: 'ich / du / Sie, sein আর heißen: Ich heiße Rina. Ich bin aus Bangladesch.', exam: 'বলা ১: নিজের পরিচয় দেওয়া',
+  { title: 'হ্যালো!', town: 'Frankfurt', fact: 'জার্মানির সবচেয়ে বড় বিমানবন্দর এখানে।', icon: '👋', grammar: 'ich / du / Sie, sein আর heißen: Ich heiße Rina. Ich bin aus Bangladesch.', exam: 'বলা ১: নিজের পরিচয় দেওয়া',
     sentences: [
       ['Ich heiße Rina.', 'আমার নাম রিনা।'],
       ['Wie heißen Sie?', 'আপনার নাম কী?'],
@@ -39,7 +40,7 @@ export const LEVELS = [
       ['আপনি ও আমরা', [
         ['Sie', 'আপনি', '🤵'], ['ihr', 'তোমরা', '👥'], ['Herr', 'জনাব', '🎩'],
         ['Frau', 'মিসেস', '👒'], ['Freut mich!', 'পরিচিত হয়ে খুশি হলাম', '😊']]]] },
-  { title: 'সংখ্যা ও প্রশ্ন', icon: '🔢', grammar: 'প্রশ্ন: wer, was, wo… ক্রিয়া থাকে দ্বিতীয় জায়গায়।', exam: 'বলা ১: ফোন নম্বর বলা · লেখা ১: ফর্ম পূরণ',
+  { title: 'সংখ্যা ও প্রশ্ন', town: 'Mainz', fact: 'ছাপাখানার জনক গুটেনবার্গের জন্মশহর।', icon: '🔢', grammar: 'প্রশ্ন: wer, was, wo… ক্রিয়া থাকে দ্বিতীয় জায়গায়।', exam: 'বলা ১: ফোন নম্বর বলা · লেখা ১: ফর্ম পূরণ',
     sentences: [
       ['Wie alt bist du?', 'তোমার বয়স কত?'],
       ['Ich bin zwanzig Jahre alt.', 'আমার বয়স বিশ বছর।'],
@@ -80,7 +81,7 @@ export const LEVELS = [
       ['অক্ষর ও লেখা', [
         ['das Alphabet', 'বর্ণমালা', '🔤'], ['der Buchstabe', 'অক্ষর', '🅰️'], ['schreiben', 'লেখা', '✏️'],
         ['lesen', 'পড়া', '📖'], ['die Zahl', 'সংখ্যা', '🔢']]]] },
-  { title: 'পরিবার', icon: '👨‍👩‍👧', grammar: 'mein / dein (আমার / তোমার) আর haben: Ich habe einen Bruder.', exam: 'বলা ২: প্রশ্ন করা ও উত্তর দেওয়া',
+  { title: 'পরিবার', town: 'Koblenz', fact: 'রাইন আর মোজেল নদী এখানে মিলেছে।', icon: '👨‍👩‍👧', grammar: 'mein / dein (আমার / তোমার) আর haben: Ich habe einen Bruder.', exam: 'বলা ২: প্রশ্ন করা ও উত্তর দেওয়া',
     sentences: [
       ['Ich habe einen Bruder.', 'আমার একজন ভাই আছে।'],
       ['Das ist meine Mutter.', 'ইনি আমার মা।'],
@@ -121,7 +122,7 @@ export const LEVELS = [
       ['আশেপাশের মানুষ', [
         ['das Haustier', 'পোষা প্রাণী', '🐾'], ['der Nachbar', 'প্রতিবেশী', '🏘️'], ['die Nachbarin', 'প্রতিবেশী (নারী)', '🏡'],
         ['der Kollege', 'সহকর্মী', '👔'], ['der Gast', 'অতিথি', '🛎️']]]] },
-  { title: 'খাবার ও পানীয়', icon: '🍽️', grammar: 'ein / kein আর möchten: Ich möchte einen Kaffee.', exam: 'বলা ৩: কিছু চাওয়া',
+  { title: 'খাবার ও পানীয়', town: 'Bonn', fact: 'সুরকার বেটোফেনের জন্মশহর।', icon: '🍽️', grammar: 'ein / kein আর möchten: Ich möchte einen Kaffee.', exam: 'বলা ৩: কিছু চাওয়া',
     sentences: [
       ['Ich möchte einen Kaffee.', 'আমি একটা কফি চাই।'],
       ['Ich esse kein Fleisch.', 'আমি মাংস খাই না।'],
@@ -174,7 +175,7 @@ export const LEVELS = [
       ['থালা-বাসন', [
         ['der Teller', 'প্লেট', '🍽️'], ['der Löffel', 'চামচ', '🥄'], ['das Messer', 'ছুরি', '🔪'],
         ['die Gabel', 'কাঁটাচামচ', '🍴'], ['das Stück', 'টুকরা', '🍰']]]] },
-  { title: 'কেনাকাটা', icon: '🛍️', grammar: 'বহুবচন আর দাম: Was kostet die Jacke?', exam: 'পড়া ২: বিজ্ঞাপন মেলানো',
+  { title: 'কেনাকাটা', town: 'Köln', fact: 'এখানকার গির্জার চূড়া ১৫৭ মিটার উঁচু।', icon: '🛍️', grammar: 'বহুবচন আর দাম: Was kostet die Jacke?', exam: 'পড়া ২: বিজ্ঞাপন মেলানো',
     sentences: [
       ['Was kostet die Jacke?', 'জ্যাকেটটার দাম কত?'],
       ['Die Schuhe sind teuer.', 'জুতাগুলো দামি।'],
@@ -219,7 +220,7 @@ export const LEVELS = [
       ['দোকানে', [
         ['die Kleidung', 'পোশাক', '👚'], ['die Größe', 'সাইজ', '📐'], ['die Farbe', 'রং', '🎨'],
         ['die Tüte', 'দোকানের ব্যাগ', '🛍️'], ['die Kasse', 'ক্যাশ কাউন্টার', '🧾']]]] },
-  { title: 'সময় ও দিন', icon: '📅', grammar: 'am Montag, um 8 Uhr আর আলাদা হওয়া ক্রিয়া: Der Kurs fängt an.', exam: 'শোনা ৩: ফোনের মেসেজ',
+  { title: 'সময় ও দিন', town: 'Düsseldorf', fact: 'সবচেয়ে বেশি মানুষের রাজ্যটির রাজধানী।', icon: '📅', grammar: 'am Montag, um 8 Uhr আর আলাদা হওয়া ক্রিয়া: Der Kurs fängt an.', exam: 'শোনা ৩: ফোনের মেসেজ',
     sentences: [
       ['Der Kurs fängt um neun Uhr an.', 'কোর্স নয়টায় শুরু হয়।'],
       ['Ich stehe um sieben Uhr auf.', 'আমি সাতটায় ঘুম থেকে উঠি।'],
@@ -266,7 +267,7 @@ export const LEVELS = [
       ['আরও রুটিন', [
         ['duschen', 'গোসল করা', '🚿'], ['frühstücken', 'নাশতা করা', '🥐'], ['anrufen', 'ফোন করা', '📞'],
         ['abholen', 'আনতে যাওয়া', '🚗'], ['mitkommen', 'সাথে আসা', '👫']]]] },
-  { title: 'বাসা', icon: '🏠', grammar: 'কোথায় আছে: in / auf + Dativ: Das Buch ist auf dem Tisch.', exam: 'পড়া ১: ছোট নোট ও ইমেইল',
+  { title: 'বাসা', town: 'Dortmund', fact: 'জার্মানির সবচেয়ে বড় ফুটবল স্টেডিয়াম এখানে।', icon: '🏠', grammar: 'কোথায় আছে: in / auf + Dativ: Das Buch ist auf dem Tisch.', exam: 'পড়া ১: ছোট নোট ও ইমেইল',
     sentences: [
       ['Das Buch ist auf dem Tisch.', 'বইটা টেবিলের ওপরে।'],
       ['Die Katze ist unter dem Bett.', 'বিড়ালটা বিছানার নিচে।'],
@@ -313,7 +314,7 @@ export const LEVELS = [
       ['বাসার জিনিস', [
         ['die Heizung', 'হিটার', '♨️'], ['das Licht', 'আলো', '💡'], ['der Müll', 'ময়লা', '🗑️'],
         ['die Dusche', 'শাওয়ার', '🚿'], ['die Toilette', 'টয়লেট', '🚽']]]] },
-  { title: 'শহরে ও যাতায়াত', icon: '🚆', grammar: 'mit dem Bus, nach Berlin, zum Bahnhof আর আদেশ: Kommen Sie bitte!', exam: 'শোনা ২: ঘোষণা · পড়া ৩: সাইনবোর্ড',
+  { title: 'শহরে ও যাতায়াত', town: 'Bremen', fact: 'রূপকথার চার পশু-বাদকের শহর।', icon: '🚆', grammar: 'mit dem Bus, nach Berlin, zum Bahnhof আর আদেশ: Kommen Sie bitte!', exam: 'শোনা ২: ঘোষণা · পড়া ৩: সাইনবোর্ড',
     sentences: [
       ['Ich fahre mit dem Bus.', 'আমি বাসে যাই।'],
       ['Wir fliegen nach Berlin.', 'আমরা বিমানে বার্লিন যাচ্ছি।'],
@@ -366,7 +367,7 @@ export const LEVELS = [
       ['সাইনবোর্ড', [
         ['der Eintritt', 'প্রবেশ', '🎟️'], ['frei', 'খালি', '🆓'], ['besetzt', 'ভর্তি', '⛔'],
         ['verboten', 'নিষিদ্ধ', '🚫'], ['die Information', 'তথ্যকেন্দ্র', 'ℹ️']]]] },
-  { title: 'শরীর ও স্বাস্থ্য', icon: '🩺', grammar: 'müssen / dürfen: Ich muss zum Arzt.', exam: 'শোনা ৩: ডাক্তারের চেম্বারের মেসেজ',
+  { title: 'শরীর ও স্বাস্থ্য', town: 'Hamburg', fact: 'জার্মানির সবচেয়ে বড় সমুদ্রবন্দর এখানে।', icon: '🩺', grammar: 'müssen / dürfen: Ich muss zum Arzt.', exam: 'শোনা ৩: ডাক্তারের চেম্বারের মেসেজ',
     sentences: [
       ['Ich muss zum Arzt.', 'আমাকে ডাক্তারের কাছে যেতে হবে।'],
       ['Mein Kopf tut weh.', 'আমার মাথা ব্যথা করছে।'],
@@ -401,7 +402,7 @@ export const LEVELS = [
       ['নিয়ম', [
         ['müssen', 'করতেই হবে', '❗'], ['dürfen', 'অনুমতি থাকা', '✅'], ['sollen', 'উচিত', '👆'],
         ['liegen', 'শুয়ে থাকা', '🛌'], ['bleiben', 'থেকে যাওয়া', '🏠']]]] },
-  { title: 'কাজ ও পড়াশোনা', icon: '💼', grammar: 'können / wollen আর অতীত (Perfekt): Ich habe gelernt.', exam: 'বলা ২: কাজ নিয়ে প্রশ্ন',
+  { title: 'কাজ ও পড়াশোনা', town: 'Hannover', fact: 'বিশাল শিল্পমেলা Hannover Messe এখানে বসে।', icon: '💼', grammar: 'können / wollen আর অতীত (Perfekt): Ich habe gelernt.', exam: 'বলা ২: কাজ নিয়ে প্রশ্ন',
     sentences: [
       ['Ich kann gut kochen.', 'আমি ভালো রান্না করতে পারি।'],
       ['Ich will Deutsch lernen.', 'আমি জার্মান শিখতে চাই।'],
@@ -442,7 +443,7 @@ export const LEVELS = [
       ['আগে যা করেছি', [
         ['gearbeitet', 'কাজ করেছে', '🏗️'], ['gelernt', 'শিখেছে', '📗'], ['gegessen', 'খেয়েছে', '🍽️'],
         ['geschlafen', 'ঘুমিয়েছে', '💤'], ['gesehen', 'দেখেছে', '👀']]]] },
-  { title: 'অবসর ও আবহাওয়া', icon: '🌤️', grammar: 'gern আর und / aber / denn: Ich lese gern, aber…', exam: 'শোনা ১: ছোট কথোপকথন',
+  { title: 'অবসর ও আবহাওয়া', town: 'Leipzig', fact: 'সুরকার বাখ এখানে ২৭ বছর কাজ করেছেন।', icon: '🌤️', grammar: 'gern আর und / aber / denn: Ich lese gern, aber…', exam: 'শোনা ১: ছোট কথোপকথন',
     sentences: [
       ['Ich spiele gern Fußball.', 'আমার ফুটবল খেলতে ভালো লাগে।'],
       ['Das Wetter ist heute schön.', 'আজ আবহাওয়া সুন্দর।'],
@@ -483,7 +484,7 @@ export const LEVELS = [
       ['জোড়ার শব্দ', [
         ['und', 'এবং', '➕'], ['oder', 'অথবা', '🔀'], ['aber', 'কিন্তু', '↩️'],
         ['denn', 'কারণ', '💡'], ['auch', '-ও', '🔁']]]] },
-  { title: 'সেবা ও চিঠি', icon: '✉️', grammar: 'war / hatte আর চিঠির শুরু-শেষ: Liebe Anna, … Viele Grüße', exam: 'লেখা ২: ছোট মেসেজ লেখা (৩০ শব্দ)',
+  { title: 'সেবা ও চিঠি', town: 'Potsdam', fact: 'রাজপ্রাসাদ Sanssouci এখানে।', icon: '✉️', grammar: 'war / hatte আর চিঠির শুরু-শেষ: Liebe Anna, … Viele Grüße', exam: 'লেখা ২: ছোট মেসেজ লেখা (৩০ শব্দ)',
     sentences: [
       ['Ich war gestern krank.', 'আমি গতকাল অসুস্থ ছিলাম।'],
       ['Ich hatte keine Zeit.', 'আমার সময় ছিল না।'],
