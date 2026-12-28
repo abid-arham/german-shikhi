@@ -3,10 +3,12 @@ import { progressLine, showReward } from "../../components/progress";
 import { say } from "../../lib/player";
 import { beginSession, leave, leaveAndStart } from "../../lib/router";
 import { show } from "../../lib/screen";
+import { withKey } from "../../lib/shortcuts";
 import { button, h, statusBox } from "../../utils/dom";
 import { toBangla } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import type { IWord } from "../level/level.interface";
+import { PlatformPage } from "../platform/platform.page";
 import { TicketService } from "../ticket/ticket.service";
 import { STARS } from "./lesson.constant";
 import type { ILessonOptions } from "./lesson.interface";
@@ -32,6 +34,11 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 	];
 	let total = queue.length;
 	let stars = 0;
+	let isAsking = false;
+	const board = PlatformPage.wordBoard(
+		fresh.length ? "এই পাঠের শব্দ" : "এই ঝালাইয়ের শব্দ",
+		[...fresh, ...due],
+	);
 
 	const progress = (label: string) =>
 		progressLine(label, total - queue.length, total).line;
@@ -60,6 +67,7 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 	};
 
 	const showNewWord = (word: IWord) => {
+		board.meet(word);
 		show(
 			progress(`নতুন শব্দ · ${word.topic}`),
 			h("div", { className: "pic", textContent: word.pic }),
@@ -73,6 +81,7 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 
 	const answer = (word: IWord, remembered: boolean) => {
 		ReviewService.saveAnswer(word, remembered);
+		board.mark(word, remembered);
 		if (remembered) {
 			stars += STARS.remembered;
 		} else {
@@ -83,6 +92,10 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 	};
 
 	const askWord = (word: IWord) => {
+		if (!isAsking) {
+			isAsking = true;
+			board.cover();
+		}
 		const solution = statusBox("list");
 		const end = h(
 			"div",
@@ -93,14 +106,20 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 					h(
 						"div",
 						{ className: "row" },
-						button("মনে ছিল না", () => answer(word, false), {
-							className: "no",
-							pic: "close",
-						}),
-						button("মনে ছিল", () => answer(word, true), {
-							className: "yes",
-							pic: "check",
-						}),
+						withKey(
+							button("মনে ছিল না", () => answer(word, false), {
+								className: "no",
+								pic: "close",
+							}),
+							"1",
+						),
+						withKey(
+							button("মনে ছিল", () => answer(word, true), {
+								className: "yes",
+								pic: "check",
+							}),
+							"2",
+						),
 					),
 				);
 				say(word.de);
@@ -131,6 +150,7 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 	};
 
 	beginSession();
+	PlatformPage.showPlatform(fresh[0]?.level, board.element);
 	next();
 };
 

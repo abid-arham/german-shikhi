@@ -163,6 +163,7 @@ const showStoryDone = (
 /** An episode: its lines, then a few questions about it. */
 const startStory = (level: number, startLearning?: () => void) =>
 	RoundService.startRound({
+		level,
 		free: level === 0,
 		questions: shuffle(STORIES[level].questions),
 		showIntro: () => showStoryIntro(level),

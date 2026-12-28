@@ -1,3 +1,4 @@
+import { withKey } from "../lib/shortcuts";
 import { h } from "../utils/dom";
 
 interface IChoicesOptions<T> {
@@ -30,13 +31,16 @@ export const choiceButtons = <T>({
 		onPick(picked, isRight(picked));
 	};
 	const buttons = options.map((option, at) =>
-		h("button", {
-			type: "button",
-			className: "soft",
-			textContent: labelOf(option),
-			onclick: () => pick(option, at),
-			...(isGerman ? { lang: "de" } : {}),
-		}),
+		withKey(
+			h("button", {
+				type: "button",
+				className: "soft",
+				textContent: labelOf(option),
+				onclick: () => pick(option, at),
+				...(isGerman ? { lang: "de" } : {}),
+			}),
+			String(at + 1),
+		),
 	);
 	return buttons;
 };

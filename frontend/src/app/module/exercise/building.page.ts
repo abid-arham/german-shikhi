@@ -91,6 +91,7 @@ const showSentence = ([text, meaning]: TSentence) => {
 /** Sentence building: tap the German word tiles into the right order. */
 const startBuilding = (level: number) =>
 	RoundService.startRound({
+		level,
 		questions: shuffle(LEVELS[level].sentences),
 		showQuestion: showSentence,
 		showResult: (result) => LevelResult.showTaskDone(level, "build", result),

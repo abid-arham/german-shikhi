@@ -1,3 +1,5 @@
+import { train } from "../../components/scenery";
+import { skyline } from "../../components/sign";
 import { go } from "../../lib/router";
 import { state } from "../../lib/store";
 import type { TIconName } from "../../utils/dom";
@@ -91,4 +93,25 @@ const routeMap = () =>
 		),
 	);
 
-export const JourneyMap = { routeMap };
+/** The whole route from one side of a wide screen to the other, with the train where the learner is. The map says the same in words. */
+const routeBand = () => {
+	const stops = [...LEVELS.map(levelStop), mockStop()];
+	const now = stops.findIndex(({ kind }) => kind === "now");
+	const band = h(
+		"ol",
+		{ className: "route-band" },
+		...stops.map(({ town, kind }, index) =>
+			h(
+				"li",
+				{ className: index === now ? "now" : kind },
+				skyline(town),
+				index === now ? train() : null,
+				h("span", { lang: "de", textContent: town }),
+			),
+		),
+	);
+	band.setAttribute("aria-hidden", "true");
+	return band;
+};
+
+export const JourneyMap = { routeMap, routeBand };

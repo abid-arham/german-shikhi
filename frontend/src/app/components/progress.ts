@@ -1,6 +1,6 @@
 import { hush } from "../lib/player";
 import { leave } from "../lib/router";
-import { show } from "../lib/screen";
+import { setProgress, show } from "../lib/screen";
 import { save, state } from "../lib/store";
 import { dayOf, yesterdayOf } from "../utils/date";
 import type { TChild } from "../utils/dom";
@@ -37,6 +37,7 @@ export const stats = () => {
 export const progressLine = (label: string, done: number, total: number) => {
 	const bar = h("progress", { value: done, max: total });
 	bar.setAttribute("aria-label", label);
+	setProgress(done / total);
 	const exit = h(
 		"button",
 		{ type: "button", className: "soft round", onclick: leave },

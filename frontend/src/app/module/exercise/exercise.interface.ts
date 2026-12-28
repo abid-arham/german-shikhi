@@ -32,6 +32,8 @@ export interface IRoundOptions<Q> {
 	showResult: (result: IRoundResult) => void;
 	/** Shown before the first question. */
 	showIntro?: () => void;
+	/** The town it belongs to. Games go with the one that the learner has reached. */
+	level?: number;
 	/** Open without a ticket. */
 	free?: boolean;
 }

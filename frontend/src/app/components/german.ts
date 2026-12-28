@@ -1,4 +1,5 @@
 import { say } from "../lib/player";
+import { withKey } from "../lib/shortcuts";
 import { articleOf } from "../utils/article";
 import type { TChild } from "../utils/dom";
 import { button, h, icon } from "../utils/dom";
@@ -15,11 +16,17 @@ export const listenButtons = (text: string) =>
 	h(
 		"div",
 		{ className: "row" },
-		button("শুনুন", () => say(text), { className: "soft", pic: "sound" }),
-		button("ধীরে শুনুন", () => say(text, { slow: true }), {
-			className: "soft",
-			pic: "sound",
-		}),
+		withKey(
+			button("শুনুন", () => say(text), { className: "soft", pic: "sound" }),
+			"L",
+		),
+		withKey(
+			button("ধীরে শুনুন", () => say(text, { slow: true }), {
+				className: "soft",
+				pic: "sound",
+			}),
+			"S",
+		),
 	);
 
 /** A German text to read. */

@@ -71,6 +71,7 @@ const showQuizDone = (level: number, result: IRoundResult) => {
 
 const startQuiz = (level: number) =>
 	RoundService.startRound({
+		level,
 		questions: shuffle(GRAMMAR[level].quiz),
 		showQuestion: QuestionPage.showChoiceQuestion(
 			`ব্যাকরণ: ${GRAMMAR[level].title}`,

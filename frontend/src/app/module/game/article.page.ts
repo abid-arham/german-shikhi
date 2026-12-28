@@ -1,9 +1,10 @@
 import { german, sayRow } from "../../components/german";
 import { progressLine } from "../../components/progress";
 import { beginSession, leave } from "../../lib/router";
-import { show } from "../../lib/screen";
+import { setProgress, show } from "../../lib/screen";
 import type { TSession } from "../../lib/session";
 import { cleanUp, isSessionOpen, onLeave } from "../../lib/session";
+import { withKey } from "../../lib/shortcuts";
 import { state } from "../../lib/store";
 import type { TArticle } from "../../utils/article";
 import { articleOf } from "../../utils/article";
@@ -13,6 +14,7 @@ import { shuffle } from "../../utils/shuffle";
 import { ExerciseService } from "../exercise/exercise.service";
 import { WORDS } from "../level/level.data";
 import type { IWord } from "../level/level.interface";
+import { PlatformPage } from "../platform/platform.page";
 import { TicketService } from "../ticket/ticket.service";
 import { GAMES } from "./game.data";
 import { GameResult } from "./game.result";
@@ -90,6 +92,7 @@ const runArticles = (session: TSession, isTimed: boolean) => {
 	const updateProgress = () => {
 		const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
 		bar.value = isTimed ? left : asked;
+		setProgress(isTimed ? 1 - left / goal : asked / goal);
 		count.textContent = isTimed
 			? `⏱️ ${toBangla(left)}`
 			: `${toBangla(asked)}/${toBangla(goal)}`;
@@ -149,14 +152,17 @@ const runArticles = (session: TSession, isTimed: boolean) => {
 			h("p", { className: "hint", textContent: "কোনটি বসবে?" }),
 		);
 		choices.replaceChildren(
-			...ARTICLES.map((article) =>
-				h("button", {
-					type: "button",
-					className: `art-${article}`,
-					lang: "de",
-					textContent: article,
-					onclick: () => answer(word, article, noun),
-				}),
+			...ARTICLES.map((article, index) =>
+				withKey(
+					h("button", {
+						type: "button",
+						className: `art-${article}`,
+						lang: "de",
+						textContent: article,
+						onclick: () => answer(word, article, noun),
+					}),
+					String(index + 1),
+				),
 			),
 		);
 	};
@@ -180,12 +186,26 @@ const endingTip = (ending: string, article: TArticle, example: string) =>
 		h("span", { lang: "de", textContent: example }),
 	);
 
+const bestScore = () =>
+	PlatformPage.card(
+		"৬০ সেকেন্ডে আপনার সেরা",
+		h("p", {
+			className: "pic",
+			textContent: toBangla(state.best?.articles ?? 0),
+		}),
+		h("p", {
+			className: "small",
+			textContent: "কিবোর্ডে 1, 2, 3 চেপে আরও দ্রুত খেলা যায়।",
+		}),
+	);
+
 /** der, die or das? As many as you can in a minute, or fifteen without a clock. */
 const showArticles = () => {
 	if (TicketService.needsTicket()) {
 		return;
 	}
 	const session = beginSession();
+	PlatformPage.showPlatform(undefined, bestScore());
 	const { icon, label } = GAMES.articles;
 	show(
 		h(

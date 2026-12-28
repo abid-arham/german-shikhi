@@ -2,13 +2,14 @@ import { germanInput, umlautKeys } from "../../components/answerInput";
 import { passage } from "../../components/german";
 import { hush, say } from "../../lib/player";
 import { go } from "../../lib/router";
-import { show } from "../../lib/screen";
+import { refreshSurroundings, show } from "../../lib/screen";
 import { onLeave } from "../../lib/session";
 import { save } from "../../lib/store";
 import { button, h, icon, setLabel } from "../../utils/dom";
 import { toBangla, toClock } from "../../utils/format";
 import type { TExamAnswer, TExamQuestion } from "../exam/exam.interface";
 import { ExamService } from "../exam/exam.service";
+import { PlatformPage } from "../platform/platform.page";
 import type {
 	IKeyedQuestion,
 	IMockSitting,
@@ -26,6 +27,7 @@ const keepAnswer = (
 ) => {
 	sitting.given[key] = answer;
 	save();
+	refreshSurroundings();
 };
 
 const gapInput = (sitting: IMockSitting, key: string, prompt: string) => {
@@ -185,16 +187,26 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 	}, 1000);
 	onLeave(() => clearInterval(timer));
 
-	const countBlank = () => {
-		const isBlank = (key: string) =>
-			String(sitting.given[key] ?? "").trim() === "";
-		const answers = questions.filter(({ key }) => isBlank(key));
-		const messages = part.tasks.filter(
-			(task, index) =>
-				task.write && isBlank(MockService.messageKey(partIndex, index)),
-		);
-		return answers.length + messages.length;
-	};
+	const isBlank = (key: string) =>
+		String(sitting.given[key] ?? "").trim() === "";
+	/** Everything to answer in this part, and where it is on the page. */
+	const places = new Map<string, HTMLElement>();
+	const keys = [
+		...questions.map(({ key }) => key),
+		...part.tasks.flatMap((task, index) =>
+			task.write ? [MockService.messageKey(partIndex, index)] : [],
+		),
+	];
+	const countBlank = () => keys.filter(isBlank).length;
+	const drawSheet = () => [
+		PlatformPage.answerSheet(
+			keys.map((key, index) => ({
+				label: toBangla(index + 1),
+				isAnswered: !isBlank(key),
+				goTo: () => places.get(key)?.scrollIntoView({ block: "center" }),
+			})),
+		),
+	];
 	let hasWarned = false;
 	const handInButton = button(
 		"জমা দিন",
@@ -210,6 +222,11 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 		{ className: "main" },
 	);
 
+	const placed = (key: string, element: HTMLElement) => {
+		places.set(key, element);
+		return element;
+	};
+
 	const taskSection = (task: IMockTask, index: number) =>
 		h(
 			"section",
@@ -220,7 +237,10 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 			...questions
 				.filter((item) => item.task === task)
 				.map((item) =>
-					examQuestion(sitting, item, questions.indexOf(item) + 1),
+					placed(
+						item.key,
+						examQuestion(sitting, item, questions.indexOf(item) + 1),
+					),
 				),
 			...selfMarked
 				.filter((item) => item.task === task)
@@ -228,10 +248,27 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 					h("p", { className: "prompt", textContent: question.ask }),
 				),
 			...(task.write
-				? messageInput(sitting, MockService.messageKey(partIndex, index))
+				? [
+						placed(
+							MockService.messageKey(partIndex, index),
+							h(
+								"div",
+								{ className: "list" },
+								...messageInput(
+									sitting,
+									MockService.messageKey(partIndex, index),
+								),
+							),
+						),
+					]
 				: []),
 		);
 
+	PlatformPage.showExamPlatform(
+		paper,
+		partIndex,
+		keys.length ? drawSheet : undefined,
+	);
 	show(
 		h(
 			"div",

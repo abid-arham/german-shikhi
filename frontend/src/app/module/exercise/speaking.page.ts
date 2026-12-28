@@ -121,6 +121,7 @@ const showSpeakingDone = (level: number, { right }: IRoundResult) => {
 /** Speaking practice: hear a sentence, record yourself, compare. */
 const startSpeaking = (level: number) =>
 	RoundService.startRound({
+		level,
 		questions: shuffle(LEVELS[level].sentences).slice(0, SENTENCES),
 		showQuestion: showSentence,
 		showResult: (result) => showSpeakingDone(level, result),

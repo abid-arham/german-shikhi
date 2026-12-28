@@ -71,6 +71,7 @@ const showWordQuestion =
 /** The listening game: hear the word, pick its meaning. */
 const startListening = (level: number) =>
 	RoundService.startRound({
+		level,
 		questions: ExerciseService.createWordQuestions(
 			LevelService.getLevel(level).words,
 			["listen"],
@@ -82,6 +83,7 @@ const startListening = (level: number) =>
 /** The level test: half reading, half listening. */
 const startLevelTest = (level: number): void =>
 	RoundService.startRound({
+		level,
 		questions: ExerciseService.createWordQuestions(
 			LevelService.getLevel(level).words,
 			["read", "listen"],

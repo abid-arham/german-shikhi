@@ -4,6 +4,7 @@ import { show } from "../../lib/screen";
 import { save, state } from "../../lib/store";
 import { button, h } from "../../utils/dom";
 import { toBangla } from "../../utils/format";
+import { PlatformPage } from "../platform/platform.page";
 import { PAPERS } from "./mock.data";
 import type { IMockSitting, TMockPaper } from "./mock.interface";
 import { MockMarkingPage } from "./mock.marking.page";
@@ -68,6 +69,7 @@ const showPartIntro = (sitting: IMockSitting, paper: TMockPaper) => {
 const renderMock = () => {
 	const sitting = MockService.getSitting();
 	const paper = PAPERS[sitting.paper];
+	PlatformPage.showExamPlatform(paper, sitting.part);
 	if (sitting.part === paper.length) {
 		MockResultPage.showResult(sitting, paper);
 	} else if (sitting.marking) {

@@ -306,6 +306,7 @@ const renderLanding = () => {
 			["প্রশ্ন", questions],
 		]),
 		heroSection(),
+		JourneyMap.routeBand(),
 		signUp,
 		trySection(),
 		section("একা জার্মান শেখা যেখানে আটকে যায়", "why", definitions(PROBLEMS)),

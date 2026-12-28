@@ -55,6 +55,7 @@ const showWord = (word: IWord) => {
 /** Typing practice: see the picture and meaning, type the German. */
 const startTyping = (level: number) =>
 	RoundService.startRound({
+		level,
 		questions: ExerciseService.sample(LevelService.getLevel(level).words),
 		showQuestion: showWord,
 		showResult: (result) => LevelResult.showTaskDone(level, "type", result),

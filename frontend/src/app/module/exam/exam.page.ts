@@ -88,6 +88,7 @@ const showExamQuestion = ({ task, question, isFirst }: IExamCard) => {
 /** Exam practice: short tasks in the format of the Goethe A1 parts this level trains. */
 const startExamPractice = (level: number) =>
 	RoundService.startRound({
+		level,
 		questions: EXAM[level].flatMap((task) =>
 			task.questions.map((question, index) => ({
 				task,

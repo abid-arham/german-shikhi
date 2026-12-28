@@ -1,6 +1,7 @@
 import { progressLine } from "../../components/progress";
 import { beginSession } from "../../lib/router";
 import { cleanUp } from "../../lib/session";
+import { PlatformPage } from "../platform/platform.page";
 import { TicketService } from "../ticket/ticket.service";
 import type { IRoundOptions } from "./exercise.interface";
 
@@ -19,17 +20,26 @@ const startRound = <Q>({
 	showQuestion,
 	showResult,
 	showIntro,
+	level,
 	free = false,
 }: IRoundOptions<Q>) => {
 	if (!free && TicketService.needsTicket()) {
 		return;
 	}
 	const queue = [...questions];
+	const board = PlatformPage.scoreBoard(queue.length);
+	let isAnswering = false;
+	let rightBefore = 0;
 	const current: IRound = {
 		total: queue.length,
 		right: 0,
 		countLeft: () => queue.length,
 		next: () => {
+			if (isAnswering) {
+				board.mark(current.right > rightBefore);
+			}
+			isAnswering = true;
+			rightBefore = current.right;
 			const question = queue.shift();
 			if (question !== undefined) {
 				showQuestion(question);
@@ -41,6 +51,7 @@ const startRound = <Q>({
 	};
 	round = current;
 	beginSession();
+	PlatformPage.showPlatform(level, board.element);
 	if (showIntro) {
 		showIntro();
 	} else {
