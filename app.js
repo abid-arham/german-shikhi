@@ -1,5 +1,5 @@
 import { LEVELS, WORDS } from './words.js';
-import { isDue, review } from './srs.js';
+import { GAPS, isDue, review } from './srs.js';
 import { LESSON_SIZE, MOCK_PASS, PASS, ROUND, STARS, articleTip, builtRight, checkTyped, dayOf, examRight, levelState, mockQuestions, mockScore, numberDe, pace, passed, quiz, sample, shuffle, streakAfter, tiles, typedNumber } from './course.js';
 import { EXAM } from './exam.js';
 import { PAPERS } from './mock.js';
@@ -42,6 +42,8 @@ const ICONS = {
   book: 'M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.5a3 3 0 0 1 3-3h11',
   ticket: 'M4 7h16v3.5a1.8 1.8 0 0 0 0 3.5V17H4v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10',
   hall: 'M4 9.5v5M7 7v10M17 7v10M20 9.5v5M7 12h10',
+  table: 'M4 6h16v12H4zM4 10.5h16M10 6v12', calendar: 'M5 6h14v13H5zM5 10.5h14M9 3.5V8M15 3.5V8',
+  phone: 'M8 3.5h8a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM11 17.5h2',
   train: 'M7 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 11h14M9 14h.01M15 14h.01M8.5 17l-2 3M15.5 17l2 3',
 };
 function icon(name) {
@@ -58,7 +60,7 @@ const button = (label, onclick, { className = '', pic, ...props } = {}) =>
 
 /** Puts a new screen up. `busy` screens (lessons, tests) hide the menu. */
 function show(...children) {
-  document.body.classList.remove('wide');
+  document.body.classList.remove('wide', 'landing');
   app.replaceChildren(...children.filter((c) => c !== null && c !== undefined));
   scrollTo({ top: 0, behavior: 'instant' });
   app.focus({ preventScroll: true });
@@ -312,8 +314,9 @@ function route() {
   const busy = page === 'mock';
   document.body.classList.toggle('busy', busy);
   nav.hidden = busy;
-  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: '', grammar: 'practice', sounds: 'practice', pay: 'plan' }[page] ?? page));
+  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: '', grammar: 'practice', sounds: 'practice', pay: 'plan', welcome: '' }[page] ?? page));
   if (page === 'level' && LEVELS[i - 1] && level(i - 1).open) return levelScreen(i - 1);
+  if (page === 'welcome') return landing();
   if (page === 'practice') return practice();
   if (page === 'grammar' && GRAMMAR[i - 1]) return grammarPage(i - 1);
   if (page === 'sounds') return soundsPage();
@@ -346,35 +349,9 @@ function nextStep() {
   return { i, label: task.id === 'story' ? `গল্প: ${STORIES[i].title}` : task.label, start: () => task.start(i) };
 }
 
-/** The first page: what to do today, and the route from Frankfurt to Berlin. */
-function home() {
-  const fresh = !Object.keys(state.cards).length;
-  const step = nextStep();
-  const due = WORDS.filter((w) => state.cards[w.de] && isDue(state.cards[w.de], Date.now()));
-  const mockOpen = !step;
-
-  const today = h('section', { className: 'today' },
-    h('h2', { textContent: step ? `আজকের যাত্রা: ${LEVELS[step.i].town}` : 'আপনি Berlin-এ! এবার মক পরীক্ষা।' }),
-    step ? button(step.label, step.start, { className: 'main', pic: paid() || step.free ? 'play' : 'lock' })
-      : button('মক পরীক্ষা দিন', () => go('#mock'), { className: 'main', pic: 'play' }),
-    due.length ? button(`${n(due.length)}টি পুরোনো শব্দ ঝালাই করুন`, () => start(due, [], null), { className: 'review' }) : null,
-    ticketNote(), examDay());
-
-  const intro = h('section', { className: 'hero' },
-    onSign('Berlin', leavingSign('Berlin', 'Dhaka')),
-    h('h1', { textContent: 'শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়' }),
-    h('p', { textContent: 'প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।' }),
-    button('প্রথম ৫টি শব্দ শিখুন', step?.start, { className: 'main', pic: 'play' }),
-    h('p', { className: 'small center', textContent: `${paid() ? '' : `প্রথম পাঠ আর গল্পের প্রথম পর্ব বিনা মূল্যে, এরপর ${n(DAYS)} দিনে ৳${n(PRICE)}। `}অ্যাকাউন্ট লাগে না। অগ্রগতি এই ফোনেই থাকে।` }),
-    h('h2', { textContent: 'চাপ দিয়ে শুনুন' }),
-    h('div', { className: 'tries' }, ...['der Apfel', 'die Milch', 'das Brot'].map((de) => {
-      const w = WORDS.find((x) => x.de === de);
-      return h('button', { type: 'button', className: 'soft', onclick: () => say(de) }, h('span', { className: 'pic', textContent: w.pic }),
-        h('b', { className: article(de), lang: 'de', textContent: de }), h('span', { textContent: w.bn }));
-    })),
-    h('p', { className: 'small', textContent: 'জার্মানে প্রতিটি জিনিসের আগে der, die বা das বসে। এখানে der নীল, die লাল আর das সবুজ, যেন চোখে দেখেই মনে থাকে।' }),
-    storyTeaser());
-
+/** The route from Frankfurt to Berlin, with the towns that are open. */
+function routeMap() {
+  const mockOpen = !nextStep();
   const stops = LEVELS.map((lv, i) => {
     const s = level(i);
     const learned = s.words.filter((w) => state.cards[w.de]).length;
@@ -392,12 +369,118 @@ function home() {
       h('span', {}, h('b', { lang: 'de', textContent: 'Berlin' }), h('small', { textContent: 'শেষ স্টেশন · Goethe A1 মক পরীক্ষা' })),
       h('span', { textContent: state.mock ? 'চলছে' : state.mockBest !== undefined ? `সেরা ${n(state.mockBest)}` : '' }))));
 
+  return h('section', { className: 'list' }, h('h2', { textContent: 'যাত্রাপথ' }), h('ol', { className: 'route' }, ...stops));
+}
+
+/** The first page: what to do today, and the route. A new visitor gets the landing page instead. */
+function home() {
+  if (!Object.keys(state.cards).length) return landing();
+  const step = nextStep();
+  const due = WORDS.filter((w) => state.cards[w.de] && isDue(state.cards[w.de], Date.now()));
+  const today = h('section', { className: 'today' },
+    h('h2', { textContent: step ? `আজকের যাত্রা: ${LEVELS[step.i].town}` : 'আপনি Berlin-এ! এবার মক পরীক্ষা।' }),
+    step ? button(step.label, step.start, { className: 'main', pic: paid() || step.free ? 'play' : 'lock' })
+      : button('মক পরীক্ষা দিন', () => go('#mock'), { className: 'main', pic: 'play' }),
+    due.length ? button(`${n(due.length)}টি পুরোনো শব্দ ঝালাই করুন`, () => start(due, [], null), { className: 'review' }) : null,
+    ticketNote(), examDay());
   show(
-    h('div', { className: 'side' },
-      h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }), fresh ? null : stats()),
-      fresh ? intro : today),
-    h('section', { className: 'list' }, h('h2', { textContent: 'যাত্রাপথ' }), h('ol', { className: 'route' }, ...stops)));
+    h('div', { className: 'side' }, h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }), stats()), today),
+    routeMap());
   document.body.classList.add('wide');
+}
+
+/** One question from the first town, answered on the spot. It isn't saved. */
+function tryQuestion() {
+  const [prompt, choices, answer] = EXAM[0][0].questions[1];
+  const feedback = spot();
+  const buttons = choices.map((text, k) => button(text, () => {
+    buttons.forEach((b, m) => { b.disabled = true; if (m === answer) b.className = 'right'; });
+    if (k !== answer) buttons[k].className = 'wrong';
+    feedback.replaceChildren(verdict(k === answer, k === answer ? 'ঠিক!' : 'হয়নি। সবুজটি ঠিক।', h('p', { textContent: 'প্রশ্ন ছিল: আপনি কোথা থেকে এসেছেন? উত্তর: আমি বাংলাদেশ থেকে এসেছি।' })));
+  }, { className: 'soft' }));
+  return h('div', { className: 'card list' }, h('h3', { textContent: 'কোর্সের একটি প্রশ্ন' }),
+    h('p', { className: 'prompt', textContent: prompt }), h('div', { className: 'list' }, ...buttons), feedback);
+}
+
+/** What the course is, for whom and at what price. Shown on the first visit, and at #welcome. Counts come from the course itself. */
+function landing() {
+  const fresh = !Object.keys(state.cards).length;
+  const step = nextStep();
+  const free = !PAY.ways.length;
+  const lessons = LEVELS.reduce((sum, lv) => sum + lv.lessons.length, 0);
+  const startButton = () => (fresh ? button('প্রথম ৫টি শব্দ শিখুন', step.start, { className: 'main', pic: 'play' }) : button('পড়া চালিয়ে যান', () => go(''), { className: 'main', pic: 'play' }));
+  const part = (title, className, ...children) => h('section', { className: `part ${className}` }, h('h2', { textContent: title }), ...children);
+
+  const words = h('div', { className: 'card list' }, h('h3', { textContent: 'চাপ দিয়ে শুনুন' }),
+    h('div', { className: 'tries' }, ...['der Apfel', 'die Milch', 'das Brot'].map((de) => {
+      const w = WORDS.find((x) => x.de === de);
+      return h('button', { type: 'button', className: 'soft', onclick: () => say(de) }, h('span', { className: 'pic', textContent: w.pic }),
+        h('b', { className: article(de), lang: 'de', textContent: de }), h('span', { textContent: w.bn }));
+    })),
+    h('p', { textContent: 'জার্মানে প্রতিটি জিনিসের আগে der, die বা das বসে। এখানে der নীল, die লাল আর das সবুজ, যেন চোখে দেখেই মনে থাকে।' }));
+
+  const tasks = part('এখনই চেষ্টা করুন', 'try', words, tryQuestion(), storyTeaser());
+  const problems = part('একা জার্মান শেখা যেখানে আটকে যায়', 'why', h('dl', {}, ...[
+    ['“আজ কী পড়ব?”', 'অ্যাপ খুললেই একটি বোতামে আজকের পাঠ। শেষ হলে পরেরটি খোলে, খুঁজতে হয় না।'],
+    ['“কাল শিখেছি, আজ ভুলে গেছি।”', `শেখা শব্দ ${GAPS.map(n).join(', ')} দিন পর আবার সামনে আসে। ভুল হলে আগেই ফিরে আসে।`],
+    ['“পরীক্ষায় আসলে কী আসে?”', 'প্রতিটি শহরে পরীক্ষার ধাঁচের প্রশ্ন থাকে: ছোট বিজ্ঞাপন, সাইনবোর্ড, ফোনের মেসেজ, ফর্ম।'],
+    ['“ব্যাখ্যা তো সব ইংরেজিতে।”', 'এখানে সব ব্যাখ্যা সহজ বাংলায়। ইংরেজি না জানলেও চলবে।'],
+  ].map(([q, a]) => h('div', {}, h('dt', { textContent: q }), h('dd', { textContent: a })))));
+  const features = part('কোর্সে যা আছে', 'has', h('ul', {}, ...[
+    ['book', `${n(WORDS.length)}টি শব্দ, ${n(lessons)}টি ছোট পাঠ`, 'ছবি, অর্থ আর উচ্চারণসহ। এক পাঠে মাত্র ৫টি শব্দ।'],
+    ['sound', `${n(STORIES.length)} পর্বের গল্প`, 'রিনার সঙ্গে শহরে শহরে ঘুরে শুনুন মানুষ কীভাবে কথা বলে।'],
+    ['table', `${n(GRAMMAR.length)}টি ব্যাকরণ পাঠ`, 'A1-এর ব্যাকরণ, ছক আর উদাহরণ দিয়ে বোঝানো।'],
+    ['mic', 'বলে দেখুন', 'নিজের কণ্ঠ রেকর্ড করে মিলিয়ে নিন। রেকর্ডিং ফোনের বাইরে যায় না।'],
+    ['hall', `উচ্চারণের গাইড আর ${n(Object.keys(GAMES).length)}টি গেম`, 'বর্ণ, সংখ্যা আর der, die, das-এর অনুশীলন।'],
+    ['train', `${n(PAPERS.length)}টি পুরো মক পরীক্ষা`, `শোনা, পড়া, লেখা, বলা। আসল পরীক্ষার মতো সময় ধরে, পাস ${n(MOCK_PASS)} নম্বরে।`],
+    ['calendar', 'পরীক্ষার দিন গোনা', 'তারিখ দিন, দিনে কয়টি পাঠ করতে হবে অ্যাপ বলে দেবে।'],
+    ['phone', 'ইন্টারনেট ছাড়াও', 'একবার খোলা শহর পরে ইন্টারনেট ছাড়াও পড়া যায়।'],
+  ].map(([pic, title, text]) => h('li', {}, icon(pic), h('div', {}, h('h3', { textContent: title }), h('p', { textContent: text }))))));
+  const how = h('section', { className: 'part how' },
+    h('div', {}, h('h2', { textContent: 'যেভাবে এগোবেন' }), h('ol', { className: 'steps' }, ...[
+      ['শব্দ শিখুন', 'Frankfurt থেকে শুরু। শুনুন, মনে করুন, মিলিয়ে নিন।'],
+      ['অনুশীলন করুন', 'শুনে বাছুন, লিখে দেখুন, ব্যাকরণ শিখুন, বাক্য সাজান।'],
+      ['শহরের পরীক্ষা দিন', `${n(PASS * 100)}% ঠিক হলে পরের শহর খুলবে। না হলে আবার দেওয়া যায়।`],
+      ['Berlin-এ পৌঁছান', `${n(LEVELS.length)}টি শহর পেরিয়ে পুরো মক পরীক্ষা।`],
+    ].map(([title, text]) => h('li', {}, h('h3', { textContent: title }), h('p', { textContent: text }))))),
+    routeMap());
+  const price = part('খরচ', 'cost', h('div', { className: 'ticket' },
+    h('header', { lang: 'de' }, h('span', { textContent: 'MONATSKARTE' }), h('span', { textContent: 'Deutsch A1' })),
+    h('div', { className: 'fare' }, h('b', { textContent: free ? 'বিনা মূল্যে' : `৳${n(PRICE)}` }), h('p', { textContent: free ? 'এখন পুরো কোর্স খোলা' : `${n(DAYS)} দিনের জন্য` })),
+    h('div', { className: 'tear' }),
+    h('div', { className: 'list inside' }, h('p', { textContent: free ? 'পেমেন্ট এখনো চালু হয়নি। কার্ড, ফোন নম্বর বা অ্যাকাউন্ট কিছুই লাগে না।' : 'প্রথম পাঠ আর গল্পের প্রথম পর্ব বিনা মূল্যে, অ্যাকাউন্ট ছাড়াই। ভালো লাগলে তারপর টিকিট নিন।' }),
+      startButton(), h('a', { href: '#plan', textContent: 'প্ল্যানের বিস্তারিত' }))));
+  const sources = part('কোন তথ্য কোথা থেকে', 'from', h('dl', {}, ...[
+    ['পরীক্ষার কাঠামো', h('span', {}, 'Goethe-Institut-এর প্রকাশিত ', h('a', { href: 'https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf', target: '_blank', rel: 'noopener', textContent: 'A1 পরীক্ষার হ্যান্ডবুক' }), ' ধরে সাজানো।')],
+    ['শব্দ আর প্রশ্ন', 'হ্যান্ডবুকের বিষয়গুলো ধরে আমাদের নিজেদের লেখা। আসল পরীক্ষার প্রশ্ন নয়।'],
+    ['কণ্ঠ', 'কম্পিউটারে তৈরি, কোনো শিক্ষকের রেকর্ডিং নয়।'],
+    ['আপনার অগ্রগতি', 'এই ফোনেই থাকে, কোথাও পাঠানো হয় না।'],
+  ].map(([what, where]) => h('div', {}, h('dt', { textContent: what }), h('dd', {}, where)))));
+  const limits = part('যা আমরা করি না', 'not', h('ul', {}, ...[
+    'পাসের নিশ্চয়তা দিই না। মক পরীক্ষায় বুঝবেন কতটা তৈরি।',
+    'শিক্ষকের মতো আপনার বলা আর লেখা শুধরে দিই না।',
+    'সার্টিফিকেট দিই না। সেটি পরীক্ষা দিয়ে নিতে হয়।',
+    'আমরা Goethe-Institut-এর অংশ নই।',
+  ].map((text) => h('li', {}, icon('close'), h('span', { textContent: text })))));
+  const questions = part('সাধারণ প্রশ্ন', 'faq', h('div', { className: 'list' },
+    question('কোর্সটি কার জন্য?', 'যাঁরা বাংলা জানেন, জার্মান একেবারে শূন্য থেকে শিখতে চান বা Goethe A1 পরীক্ষা দেবেন।'),
+    question('কিছু ইনস্টল করতে হবে?', 'না, ব্রাউজারেই চলে। চাইলে ফোনের হোম স্ক্রিনে রাখতে পারেন।'),
+    ...commonQuestions()));
+
+  const links = [['কোর্সে কী আছে', features], ['কীভাবে চলে', how], ['খরচ', price], ['প্রশ্ন', questions]];
+  show(
+    h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }),
+      h('div', { className: 'jump' }, ...links.map(([label, to]) => button(label, () => to.scrollIntoView(), { className: 'plain' })))),
+    h('section', { className: 'hero' },
+      onSign('Berlin', leavingSign('Berlin', 'Dhaka')),
+      h('div', {}, h('h1', { textContent: 'শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়' }),
+        h('p', { textContent: 'প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।' }),
+        startButton(),
+        h('p', { className: 'small', textContent: `${free ? 'এখন বিনা মূল্যে। ' : `প্রথম পাঠ বিনা মূল্যে, এরপর ${n(DAYS)} দিনে ৳${n(PRICE)}। `}ইনস্টল বা অ্যাকাউন্ট লাগে না।` }))),
+    tasks, problems, features, how, price, sources, limits, questions,
+    h('section', { className: 'today last' }, h('h2', { textContent: 'Frankfurt থেকে Berlin। শুরু হোক ৫টি শব্দ দিয়ে।' }), startButton()),
+    h('footer', { className: 'small' }, CREDITS));
+  document.body.classList.add('landing');
 }
 
 /** The first episode is open to everyone, before any lesson. */
@@ -492,10 +575,18 @@ function wordBook() {
 let installPrompt = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
 
+const question = (q, a) => h('details', {}, h('summary', { textContent: q }), h('p', { textContent: a }));
+/** Asked on the landing page and on the plan page. */
+const commonQuestions = () => [
+  question('এটা শেষ করলে কি পাস নিশ্চিত?', 'না, কেউ সেটা নিশ্চিত করতে পারে না। কোর্সের শব্দ আর অনুশীলন Goethe A1-এর কাঠামো ধরে সাজানো, আর মক পরীক্ষায় বুঝবেন আপনি কতটা তৈরি।'),
+  question('উচ্চারণগুলো কার?', 'কম্পিউটারে তৈরি কণ্ঠ, কোনো শিক্ষকের রেকর্ডিং নয়।'),
+  question('আমার তথ্য কোথায় থাকে?', `আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।${PAY.ways.includes('bkash') ? ' bKash-এ টিকিট নিলে আমাদের সার্ভারে শুধু TrxID, মেয়াদ আর নম্বরের শেষ ৪ সংখ্যা থাকে। PIN শুধু bKash-এর পাতায় দেবেন, আমরা তা দেখি না।' : ''}${PAY.ways.includes('bdapps') ? ' ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।' : ''}`),
+  question('Goethe-Institut কি এর সঙ্গে যুক্ত?', 'না। এটি আলাদা একটি উদ্যোগ। পরীক্ষার কাঠামো অনুসরণ করা হয়েছে, কিন্তু সব প্রশ্ন আমাদের নিজেদের লেখা।'),
+];
+
 /** The plan: what it costs, what's in it, and what isn't. `note` says how the learner got here, as in #pay-done. */
 function plan(note, payment) {
   const has = (text) => h('li', {}, icon('check'), h('span', { textContent: text }));
-  const ask = (q, a) => h('details', {}, h('summary', { textContent: q }), h('p', { textContent: a }));
   const install = installPrompt && button('ফোনের হোম স্ক্রিনে রাখুন', async () => { await installPrompt.prompt(); installPrompt = null; install.remove(); }, { className: 'soft' });
   const news = Object.hasOwn(PAY_NOTES, note ?? '') && h('p', { className: `note ${note === 'done' ? 'good' : ''}`, textContent: PAY_NOTES[note] });
   if (news) news.setAttribute('role', 'status');
@@ -522,10 +613,8 @@ function plan(note, payment) {
       h('p', { textContent: 'বাংলাদেশে ক্লাসরুম A1 কোর্সের দাম দেখা গেছে ৳৮,০০০ থেকে ৳৩৯,০০০ (ডিসেম্বর ২০২৬)। এখানে ছয় মাস পড়লেও খরচ ৳৯০০।' }),
       h('p', { textContent: 'তবে ক্লাসে শিক্ষক আপনার বলা আর লেখা শুধরে দেন, এই অ্যাপ তা পারে না। দুটো একসঙ্গেও চালাতে পারেন।' })),
     h('section', { className: 'list' }, h('h2', { textContent: 'প্রশ্ন' }),
-      ask('এটা শেষ করলে কি পাস নিশ্চিত?', 'না, কেউ সেটা নিশ্চিত করতে পারে না। কোর্সের শব্দ আর অনুশীলন Goethe A1-এর কাঠামো ধরে সাজানো, আর মক পরীক্ষায় বুঝবেন আপনি কতটা তৈরি।'),
-      ask('উচ্চারণগুলো কার?', 'কম্পিউটারে তৈরি কণ্ঠ, কোনো শিক্ষকের রেকর্ডিং নয়।'),
-      ask('আমার তথ্য কোথায় থাকে?', `আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।${PAY.ways.includes('bkash') ? ' bKash-এ টিকিট নিলে আমাদের সার্ভারে শুধু TrxID, মেয়াদ আর নম্বরের শেষ ৪ সংখ্যা থাকে। PIN শুধু bKash-এর পাতায় দেবেন, আমরা তা দেখি না।' : ''}${PAY.ways.includes('bdapps') ? ' ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।' : ''}`),
-      ask('Goethe-Institut কি এর সঙ্গে যুক্ত?', 'না। এটি আলাদা একটি উদ্যোগ। পরীক্ষার কাঠামো অনুসরণ করা হয়েছে, কিন্তু সব প্রশ্ন আমাদের নিজেদের লেখা।')),
+      ...commonQuestions()),
+    button('কোর্সের পরিচিতি দেখুন', () => go('#welcome'), { className: 'plain' }),
     h('p', { className: 'small' }, CREDITS));
 }
 const CREDITS = 'Voices: Thorsten-Voice (CC0) with Piper; VCTK speaker p229 (CC BY 4.0) with Kyutai Pocket TTS (CC BY 4.0). Fonts: Baloo Da 2, Barlow (OFL).';
