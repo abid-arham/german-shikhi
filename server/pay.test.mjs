@@ -17,7 +17,7 @@ async function setup(t) {
   const paid = () => ({ transactionStatus: world.status, amount: world.amount, currency: 'BDT', trxId: world.trx ?? 'ABC123DEF4', payerAccount: '01700001234' });
   const answers = {
     '/auth/grant-token': () => (world.signIn ? { id_token: 'token', expires_in: 3600 } : { statusCode: '9999', statusMessage: 'no' }),
-    '/payment/create': (b) => ({ paymentId: `P-${seen.length}`, bKashURL: 'https://bkash.example/pay', ...b }),
+    '/payment/create': (b) => ({ paymentId: `P-${seen.length}`, bkashURL: 'https://bkash.example/pay', ...b }),
     '/payment/execute': () => {
       if (world.execute === 'refused') return { externalCode: '2062', errorMessageEn: 'no' };
       world.status = 'Completed';

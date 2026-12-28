@@ -147,9 +147,10 @@ export async function payServer(env, now = Date.now) {
         const old = await readTicket(ticket, signing.public);
         const invoice = randomUUID();
         const made = await bkash('payment/create', { payerReference: invoice, callbackURL: `${env.URL}/bkash/back`, amount: PRICE.toFixed(2), currency: 'BDT', intent: 'sale', merchantInvoiceNumber: invoice });
-        if (!made.paymentId || !String(made.bKashURL).startsWith('https://')) throw new Error(`bKash create refused: ${made.externalCode} ${made.errorMessageEn}`);
+        const safe = env.BKASH_URL.startsWith('https://') ? 'https://' : 'http'; // without https only in server/try.js and the tests
+        if (!made.paymentId || !String(made.bkashURL).startsWith(safe)) throw new Error(`bKash create refused: ${made.externalCode} ${made.errorMessageEn}`);
         run('INSERT INTO payments (id, made, after) VALUES (?, ?, ?)', made.paymentId, now(), old?.sub ? 0 : old?.until ?? 0); // days left are kept
-        return { url: made.bKashURL };
+        return { url: made.bkashURL }; // their table spells it bKashURL, but their sample and sandbox send this
       },
       '/restore': async ({ trx, wallet }, ip) => {
         const id = String(trx ?? '').trim().toUpperCase();

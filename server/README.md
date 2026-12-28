@@ -8,6 +8,22 @@ The course is free for everyone until `ways` in `pay.js` is filled in. After tha
 | `bdapps` | ৳5 a day from the phone balance | Daily, until they stop it on the plan page or by SMS | The subscribed number |
 | a gift link | nothing | None | Anyone with the link |
 
+## Try it without a merchant account
+
+```bash
+npm run dev:pay   # needs Node 24 or later
+```
+
+Open http://localhost:8001/#plan and buy a ticket. The site and the payment server are the real ones, with the lock on. bKash is replaced by a test page where you choose what happens: paid, cancelled, failed, or paid but the answer got lost. To bring a ticket back, use its TrxID and `1234`.
+
+Nothing is saved, so a restart begins without payments. The live site isn't affected. This doesn't show whether bKash itself accepts our calls; that needs the sandbox (step 5 below).
+
+### See bKash's real payment page
+
+bKash runs a public demo shop, no account needed: https://merchantdemo.sandbox.bka.sh/tokenized-checkout/version/v2
+
+Choose **Checkout Only**, write anything in Payer Reference and press **Pay With bKash**. The payment page opens by itself in a new tab after a few seconds; opening it twice makes bKash refuse it. The test wallet, OTP and PIN are printed on the demo page. Never use a real PIN there. It's the same product and version as ours, but it's bKash's shop, so it can't open a ticket in our app.
+
 ## Give someone the course
 
 For checkers, testers, or someone who paid you in another way:

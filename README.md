@@ -31,7 +31,7 @@ After changing a German text, run `tools/make-audio.py` to record it (the file e
 
 ## Payment
 
-The whole course is free for now. The lock and the payment server (bKash and bdapps) are built but switched off until the accounts exist: see [server/README.md](server/README.md).
+The whole course is free for now. The lock and the payment server (bKash and bdapps) are built but switched off until the accounts exist: see [server/README.md](server/README.md). `npm run dev:pay` tries out buying a ticket on your computer with a stand-in for bKash.
 
 ## Voices and fonts
 
