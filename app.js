@@ -314,9 +314,9 @@ function route() {
   const busy = page === 'mock';
   document.body.classList.toggle('busy', busy);
   nav.hidden = busy;
-  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: '', grammar: 'practice', sounds: 'practice', pay: 'plan', welcome: '' }[page] ?? page));
+  for (const a of nav.children) a.toggleAttribute('aria-current', a.hash.slice(1) === ({ level: 'today', grammar: 'practice', sounds: 'practice', pay: 'plan' }[page] ?? page));
   if (page === 'level' && LEVELS[i - 1] && level(i - 1).open) return levelScreen(i - 1);
-  if (page === 'welcome') return landing();
+  if (!page || page === 'welcome') return landing();
   if (page === 'practice') return practice();
   if (page === 'grammar' && GRAMMAR[i - 1]) return grammarPage(i - 1);
   if (page === 'sounds') return soundsPage();
@@ -324,12 +324,13 @@ function route() {
   if (page === 'plan') return plan(i);
   if (page === 'pay') return plan(i, rest.join('-'));
   if (page === 'mock') return mock();
-  if (page) history.replaceState(null, '', location.pathname); // #play after a reload, or an unknown address
+  if (page !== 'today') history.replaceState(null, '', '#today'); // #play after a reload, or an unknown address
   home();
 }
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
 /** Starts a lesson, game or test over the current page. Going back leaves it. */
 function begin(details) {
+  if (['', '#welcome'].includes(location.hash)) history.pushState(null, '', '#today'); // leaving leads to the daily plan, not back to the landing page
   history.pushState(null, '', '#play');
   document.body.classList.add('busy');
   nav.hidden = true;
@@ -372,7 +373,7 @@ function routeMap() {
   return h('section', { className: 'list' }, h('h2', { textContent: 'যাত্রাপথ' }), h('ol', { className: 'route' }, ...stops));
 }
 
-/** The first page: what to do today, and the route. A new visitor gets the landing page instead. */
+/** The daily plan at #today: what to do next, and the route. Someone who hasn't started yet gets the landing page. */
 function home() {
   if (!Object.keys(state.cards).length) return landing();
   const step = nextStep();
@@ -385,7 +386,7 @@ function home() {
     ticketNote(), examDay());
   show(
     h('div', { className: 'side' }, h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }), stats()), today,
-      button('কোর্সের পরিচিতি দেখুন', () => go('#welcome'), { className: 'plain' })),
+      button('কোর্সের পরিচিতি দেখুন', () => go(''), { className: 'plain' })),
     routeMap());
   document.body.classList.add('wide');
 }
@@ -403,13 +404,13 @@ function tryQuestion() {
     h('p', { className: 'prompt', textContent: prompt }), h('div', { className: 'list' }, ...buttons), feedback);
 }
 
-/** What the course is, for whom and at what price. Shown on the first visit, and at #welcome. Counts come from the course itself. */
+/** What the course is, for whom and at what price. The first page for everyone. Counts come from the course itself. */
 function landing() {
   const fresh = !Object.keys(state.cards).length;
   const step = nextStep();
   const free = !PAY.ways.length;
   const lessons = LEVELS.reduce((sum, lv) => sum + lv.lessons.length, 0);
-  const startButton = () => (fresh ? button('প্রথম ৫টি শব্দ শিখুন', step.start, { className: 'main', pic: 'play' }) : button('পড়া চালিয়ে যান', () => go(''), { className: 'main', pic: 'play' }));
+  const startButton = () => (fresh ? button('প্রথম ৫টি শব্দ শিখুন', step.start, { className: 'main', pic: 'play' }) : button('পড়া চালিয়ে যান', () => go('#today'), { className: 'main', pic: 'play' }));
   const part = (title, className, ...children) => h('section', { className: `part ${className}` }, h('h2', { textContent: title }), ...children);
 
   const words = h('div', { className: 'card list' }, h('h3', { textContent: 'চাপ দিয়ে শুনুন' }),
@@ -533,7 +534,7 @@ function levelScreen(i) {
     done: !current || j + 1 < current, open: j + 1 === current, onclick: () => start([], s.lesson.words, i) }));
   show(
     h('div', { className: 'side' },
-      h('header', { className: 'top' }, button('যাত্রাপথ', () => go(''), { className: 'plain', pic: 'back' }), stats()),
+      h('header', { className: 'top' }, button('যাত্রাপথ', () => go('#today'), { className: 'plain', pic: 'back' }), stats()),
       onSign(lv.town, sign(lv.town, `লেভেল ${n(i + 1)} · ${lv.title}`)),
       h('p', { className: 'center', textContent: lv.fact }),
       h('div', { className: 'card' }, h('h2', { textContent: 'ব্যাকরণ' }), h('p', { textContent: lv.grammar }),
@@ -608,14 +609,14 @@ function plan(note, payment) {
         has('ভুলে যাওয়ার আগেই পুরোনো শব্দ ফিরিয়ে আনা'),
         has('২টি পুরো মক পরীক্ষা, Goethe A1-এর মতো সময় আর নম্বরে'),
         has('একবার খোলা লেভেল ইন্টারনেট ছাড়াও চলে'))),
-    button(paid() ? 'পড়া চালিয়ে যান' : 'যাত্রাপথে ফিরুন', () => go(''), { className: paid() ? 'main' : 'soft' }),
+    button(paid() ? 'পড়া চালিয়ে যান' : 'যাত্রাপথে ফিরুন', () => go('#today'), { className: paid() ? 'main' : 'soft' }),
     install || null,
     h('section', { className: 'card list' }, h('h2', { textContent: 'ক্লাসরুম কোর্সের সঙ্গে তুলনা' }),
       h('p', { textContent: 'বাংলাদেশে ক্লাসরুম A1 কোর্সের দাম দেখা গেছে ৳৮,০০০ থেকে ৳৩৯,০০০ (ডিসেম্বর ২০২৬)। এখানে ছয় মাস পড়লেও খরচ ৳৯০০।' }),
       h('p', { textContent: 'তবে ক্লাসে শিক্ষক আপনার বলা আর লেখা শুধরে দেন, এই অ্যাপ তা পারে না। দুটো একসঙ্গেও চালাতে পারেন।' })),
     h('section', { className: 'list' }, h('h2', { textContent: 'প্রশ্ন' }),
       ...commonQuestions()),
-    button('কোর্সের পরিচিতি দেখুন', () => go('#welcome'), { className: 'plain' }),
+    button('কোর্সের পরিচিতি দেখুন', () => go(''), { className: 'plain' }),
     h('p', { className: 'small' }, CREDITS));
 }
 const CREDITS = 'Voices: Thorsten-Voice (CC0) with Piper; VCTK speaker p229 (CC BY 4.0) with Kyutai Pocket TTS (CC BY 4.0). Fonts: Baloo Da 2, Barlow (OFL).';
@@ -921,7 +922,7 @@ function endRound() {
   reward(right * STARS.correct + (firstTime ? STARS.levelPassed : 0), `${LEVELS[i].town} পার!`, onSign(townAfter(i), leavingSign(townAfter(i), LEVELS[i].town)),
     [score, i + 1 < LEVELS.length ? `পরের শহর ${townAfter(i)}: ${LEVELS[i + 1].title}` : 'সব লেভেল শেষ! Berlin-এ মক পরীক্ষা খুলে গেছে।'],
     button('বন্ধুদের জানান', () => share(LEVELS[i].town, `${n(i + 1)}টি লেভেল পাস, ${n(state.stars)} তারা`), { className: 'soft', pic: 'share' }),
-    button('যাত্রাপথে ফিরুন', () => location.replace('#'), { className: 'main' }));
+    button('যাত্রাপথে ফিরুন', () => location.replace('#today'), { className: 'main' }));
 }
 
 // ---------- Stories, grammar, sounds and games ----------
@@ -1205,7 +1206,7 @@ function mock() {
   if (m.marking) return mockMark(m, paper);
   if (m.endsAt) return mockPaper(m, paper);
   const part = paper[m.part];
-  show(h('header', { className: 'top' }, button('যাত্রাপথ', () => go(''), { className: 'plain', pic: 'back' })),
+  show(h('header', { className: 'top' }, button('যাত্রাপথ', () => go('#today'), { className: 'plain', pic: 'back' })),
     sign('Berlin', `মক পরীক্ষা ${n((m.paper ?? 0) + 1)} · অংশ ${n(m.part + 1)}/${n(paper.length)}`),
     m.late ? h('p', { className: 'note', textContent: 'আগের অংশের সময় শেষ, তাই উত্তরগুলো জমা হয়ে গেছে।' }) : null,
     h('div', { className: 'pic', textContent: part.icon }),
@@ -1349,7 +1350,7 @@ function mockResult(m, paper) {
     h('p', { className: 'note', textContent: 'মেসেজ আর বলার নম্বর আপনার নিজের দেওয়া, তাই আসল পরীক্ষার ফল আলাদা হতে পারে।' }),
     wrong.length ? button(`ভুলগুলো দেখুন (${n(wrong.length)})`, () => mockReview(wrong, m.given), { className: 'soft' }) : null,
     pass ? button('বন্ধুদের জানান', () => share('Berlin', `মক পরীক্ষায় ${n(points)}/১০০`), { className: 'soft', pic: 'share' }) : null,
-    button('ঠিক আছে', () => go(''), { className: 'main' }));
+    button('ঠিক আছে', () => go('#today'), { className: 'main' }));
 }
 
 function mockReview(wrong, given) {
@@ -1361,12 +1362,12 @@ function mockReview(wrong, given) {
       h('p', { className: 'prompt', textContent: q[0] }),
       h('p', { textContent: `আপনার উত্তর: ${text(q, given[key])}` }),
       verdict(true, `সঠিক উত্তর: ${text(q, Array.isArray(q[1]) ? q[2] : q[1])}`))),
-    button('ঠিক আছে', () => go(''), { className: 'main' }));
+    button('ঠিক আছে', () => go('#today'), { className: 'main' }));
 }
 
 // ---------- Start ----------
 
-nav.append(...[['', 'route', 'যাত্রা'], ['practice', 'hall', 'অনুশীলন'], ['words', 'book', 'শব্দ'], ['plan', 'ticket', 'প্ল্যান']].map(([hash, pic, label]) =>
+nav.append(...[['today', 'route', 'যাত্রা'], ['practice', 'hall', 'অনুশীলন'], ['words', 'book', 'শব্দ'], ['plan', 'ticket', 'প্ল্যান']].map(([hash, pic, label]) =>
   h('a', { href: `#${hash}` }, icon(pic), h('span', { textContent: label }))));
 addEventListener('popstate', route); // also fires when an address in the menu is followed
 route();

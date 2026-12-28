@@ -10,7 +10,7 @@ The course is a journey through 12 German towns, from Frankfurt to Berlin. Each 
 
 In a lesson you see a picture, the German and the Bangla meaning, and can hear the word. Then you try to recall the German and say whether you remembered. Words you miss come back before the session ends, and words missed in a game, typing or a test come back in reviews. All 12 levels have their full A1 word lists: 650 words in 130 lessons. Remembered words come back after 1, 3, 7, 14, then 30 days. You earn stars for remembered words, correct answers, finished lessons and passed levels, and a streak counts the days in a row you study. Progress is saved in your browser, so there's no sign-up.
 
-**The first page.** A new visitor gets a landing page: three words to hear, a question to answer, what's in the course, how it works, the price, the sources and what the app doesn't do. After the first lesson it becomes the day's plan. The landing page stays at `#welcome`, linked from the plan page.
+**The first page** is a landing page for everyone: three words to hear, a question to answer, what's in the course, how it works, the price, the sources and what the app doesn't do. Learners go on from it to their daily plan at `#today`, which is also the first button in the menu.
 
 **The story.** Every town has one episode of a story: Rina, a nurse from Bangladesh, lands in Frankfurt with the wrong suitcase and follows its owner to Berlin. The lines are spoken one by one, a tap shows the Bangla, and three questions follow. An episode opens when the town's lessons are done, and the first one can be played from the front page.
 
