@@ -1,0 +1,41 @@
+# The whole app on this computer: docker compose up, then open http://localhost:8080
+# Only this computer can reach it. Payments are on, with stand-ins for bKash and bdapps.
+name: german-shikhi
+
+services:
+  app:
+    build: .
+    pull_policy: build # so that every start has the latest code
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080" # the course
+      - "127.0.0.1:8081:8081" # the backend
+      - "127.0.0.1:8082:8082" # the stand-in for bKash's payment page
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Also used by npm run dev:pay and the tests
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: german
+      POSTGRES_PASSWORD: german
+      POSTGRES_DB: german_shikhi
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U german -d german_shikhi"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

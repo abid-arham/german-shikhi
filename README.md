@@ -44,7 +44,15 @@ Next to `module/`, `config/` has the settings, `lib/` the connections to the out
 
 ## Run it
 
-You need Node 24 or later, and Docker for the payment part.
+**The whole app, with Docker.** This is all you need to try everything, payments included:
+
+```bash
+docker compose up     # then open http://localhost:8080, Ctrl+C stops it
+```
+
+It builds the latest code at every start, so after a change stop it and start it again. bKash and bdapps are stand-ins, no real money moves: [how to pay in the try-out](backend/README.md#try-it-without-accounts). Nothing is published, and only your computer can open it. `docker compose down` removes the containers and keeps the data.
+
+**To work on the code** you need Node 24 or later, and Docker for the payment part. Changes to the course show in the browser at once.
 
 ```bash
 npm run setup     # once: installs both halves

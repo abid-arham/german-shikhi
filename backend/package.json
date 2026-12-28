@@ -9,7 +9,7 @@
 		"start": "tsx src/server.ts",
 		"test": "tsx --test --test-force-exit --test-concurrency=1 \"tests/**/*.test.ts\"",
 		"sandbox": "tsx sandbox/index.ts",
-		"db:up": "docker compose up -d --wait",
+		"db:up": "docker compose -f ../docker-compose.yml up -d --wait postgres",
 		"db:generate": "prisma generate",
 		"db:migrate": "prisma migrate dev",
 		"ticket:keys": "tsx src/scripts/createKeys.ts",

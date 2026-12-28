@@ -10,13 +10,14 @@ The course is free for everyone until `VITE_PAY_WAYS` is set for the frontend. A
 
 ## Try it without accounts
 
-From the project's root, with Docker running:
+From the project's root, with Docker running, start one of these. They can run side by side.
 
 ```bash
-npm run dev:pay
+docker compose up   # everything in Docker, then open http://localhost:8080/#plan
+npm run dev:pay     # needs npm run setup once, then open http://localhost:5173/#plan
 ```
 
-Open http://localhost:5173/#plan. The course and this server are the real ones. Stand-ins replace the rest (see `sandbox/`):
+The course and this server are the real ones. Stand-ins replace the rest (see `sandbox/`):
 
 - **Robi or Cirkle:** any number starting with 018 or 016, and the code `1234`. A number ending in `000` has no balance.
 - **bKash:** a test page where you choose what happens: paid, cancelled, failed, or paid but the answer got lost. To bring a ticket back, use its TrxID and `1234`.

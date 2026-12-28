@@ -1,46 +1,59 @@
-// Tries out buying the course on this computer, before there's a bKash or bdapps account: npm run dev:pay
+// Tries out buying the course on this computer, before there's a bKash or bdapps account: npm run dev:pay or docker compose up
 // The app and the backend are the real ones. Only bKash and bdapps are stand-ins.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import path from "node:path";
 import { createTicketKeys } from "../src/app/utils/ticketKeys";
 import { BDAPPS_LOGIN, createBdappsSandbox, SANDBOX_OTP } from "./bdapps";
 import { BKASH_LOGIN, createBkashSandbox } from "./bkash";
 import { SANDBOX_WALLET } from "./bkash.page";
+import config from "./config";
 import { prepareDatabase } from "./database";
 import { listen } from "./listen";
 
-const FRONTEND_PORT = 5173;
-const BACKEND_PORT = 5000;
-const FRONTEND_URL = `http://localhost:${FRONTEND_PORT}/`;
-const BACKEND_URL = `http://localhost:${BACKEND_PORT}`;
+const FRONTEND_URL = `http://localhost:${config.frontend_port}/`;
+const BACKEND_URL = `http://localhost:${config.backend_port}`;
 
 const startFrontend = (publicKey: string) => {
+	const cwd = path.join(import.meta.dirname, "../../frontend");
+	const env = {
+		...process.env,
+		VITE_API_URL: BACKEND_URL,
+		VITE_PAY_WAYS: "bkash,bdapps",
+		VITE_TICKET_PUBLIC_KEY: publicKey,
+	};
+	// Docker shows the files that would be published. Otherwise changes in the code show at once.
+	if (config.in_docker) {
+		execFileSync("npx", ["vite", "build", "--logLevel", "warn"], {
+			cwd,
+			env,
+			stdio: "inherit",
+		});
+	}
 	const frontend = spawn(
 		"npx",
-		["vite", "--port", String(FRONTEND_PORT), "--strictPort"],
-		{
-			cwd: path.join(import.meta.dirname, "../../frontend"),
-			env: {
-				...process.env,
-				VITE_API_URL: BACKEND_URL,
-				VITE_PAY_WAYS: "bkash,bdapps",
-				VITE_TICKET_PUBLIC_KEY: publicKey,
-			},
-			stdio: ["ignore", "ignore", "inherit"],
-		},
+		[
+			"vite",
+			...(config.in_docker ? ["preview"] : []),
+			"--host",
+			config.host,
+			"--port",
+			String(config.frontend_port),
+			"--strictPort",
+		],
+		{ cwd, env, stdio: ["ignore", "ignore", "inherit"] },
 	);
 	frontend.on("exit", (code) => process.exit(code ?? 0));
 	process.on("exit", () => frontend.kill());
 };
 
 const main = async () => {
-	const databaseUrl = prepareDatabase("german_shikhi_sandbox");
-	const bkash = await listen(createBkashSandbox().app, 5001);
-	const bdapps = await listen(createBdappsSandbox().app, 5002);
+	const databaseUrl = prepareDatabase(config.database_name);
+	const bkash = await listen(createBkashSandbox().app, config.bkash_port);
+	const bdapps = await listen(createBdappsSandbox().app, config.bdapps_port);
 	const { privateKey, publicKey } = await createTicketKeys();
 
 	Object.assign(process.env, {
-		PORT: String(BACKEND_PORT),
+		PORT: String(config.backend_port),
 		DATABASE_URL: databaseUrl,
 		FRONTEND_URL,
 		BACKEND_URL,
