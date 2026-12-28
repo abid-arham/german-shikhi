@@ -16,10 +16,7 @@ const getCurrentLevel = () => {
 
 /** The towns under a task: the level's own and the next, and as many around them as the screen has room for. */
 const getTownsInView = (level: number): ITownInView[] => {
-	const route = [
-		...LEVELS.map(({ town }) => town),
-		LevelService.townAfter(LEVELS.length - 1),
-	];
+	const route = LevelService.getRoute();
 	const pick = (size: number) => {
 		const first = Math.min(level, route.length - size);
 		return route.slice(first, first + size);

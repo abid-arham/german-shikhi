@@ -62,6 +62,9 @@ const markDone = (level: number, task: TTaskId) => {
 
 const townAfter = (level: number) => LEVELS[level + 1]?.town ?? LAST_STATION;
 
+/** Every town from the first level to the exam. */
+const getRoute = () => [...LEVELS.map(({ town }) => town), LAST_STATION];
+
 export const LevelService = {
 	PASS_SHARE,
 	answersToPass,
@@ -71,4 +74,5 @@ export const LevelService = {
 	isTaskDone,
 	markDone,
 	townAfter,
+	getRoute,
 };

@@ -1,6 +1,7 @@
 import "./setup";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { townAt } from "../src/app/components/routeBand";
 import { JourneyService } from "../src/app/module/journey/journey.service";
 import { dayOf } from "../src/app/utils/date";
 import { streakAfter } from "../src/app/utils/streak";
@@ -40,4 +41,10 @@ test("the exam pace leaves two weeks for mock exams", () => {
 	});
 	assert.equal(JourneyService.getPace("2026-12-20", 10, now).days, -3);
 	assert.equal(JourneyService.getPace("2027-02-05", 0, now).lessonsPerDay, 0);
+});
+
+test("the train on the landing page is in the first town at the top and in the last at the end", () => {
+	assert.equal(townAt(0, 13), 0);
+	assert.equal(townAt(0.5, 13), 6);
+	assert.equal(townAt(1, 13), 12);
 });

@@ -1081,7 +1081,7 @@ a {
 }
 .sign-up {
 	border: 3px solid var(--road);
-	scroll-margin-top: 1rem;
+	scroll-margin-top: 8rem; /* below the route */
 }
 .card.sign-up h2 {
 	font-size: 1.4rem;
@@ -1161,7 +1161,7 @@ a {
 	font-weight: 800;
 }
 .part {
-	scroll-margin-top: 1rem;
+	scroll-margin-top: 8rem; /* below the route */
 }
 .part > h2,
 .how h2 {
@@ -1592,7 +1592,7 @@ nav a[aria-current] svg {
 	fill: #9fb8c8;
 }
 .scenery span,
-.route-band span {
+.town-stop span {
 	display: block;
 	font:
 		600 1rem / 1.2 "Barlow",
@@ -1658,48 +1658,47 @@ body.busy main {
 		gap: 0.7rem;
 	}
 }
-/* The whole route. Phones swipe through it. */
+/* The whole route on the landing page. It sticks to the top, and its train goes with the scrolling. */
 .route-band {
-	display: flex;
+	--rail: 2.2rem;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	margin: 0 -1rem;
 	overflow-x: auto;
 	scrollbar-width: none;
-	margin: 0 -1rem;
+	background: var(--ground);
+	border-bottom: 1px solid var(--line);
 }
-.route-band li {
-	flex: 1 0 8rem;
+.route-band .line {
 	position: relative;
+	display: flex;
+	width: max-content;
+	padding-top: 0.4rem;
+}
+.town-stop {
+	width: 7rem;
 	text-align: center;
 	color: var(--muted);
 }
-.route-band .now {
-	/* biome-ignore lint/correctness/noUnknownProperty: new in Chrome, others start at Frankfurt */
-	scroll-initial-target: nearest;
-}
-.route-band .skyline path:first-child {
+.town-stop .skyline path:first-child {
 	fill: #b4c7d4;
+	transition: fill 0.3s;
 }
-.route-band .passed .skyline path:first-child,
-.route-band .now .skyline path:first-child {
+.town-stop.reached .skyline path:first-child {
 	fill: var(--road);
 }
-.route-band span {
-	height: 2.6rem;
-	border-top: 6px solid var(--line);
-	padding-top: 0.45rem;
-}
-.route-band .passed span {
-	border-color: var(--go);
-}
-.route-band .now span {
+.town-stop.now {
 	color: var(--ink);
 }
+.town-stop span {
+	height: var(--rail);
+	padding-top: 0.65rem;
+}
 .route-band .train {
-	position: absolute;
-	left: 50%;
-	bottom: calc(2.6rem - 1px);
-	width: 55%;
-	height: auto;
-	transform: translateX(-50%);
+	transition: none; /* it goes exactly with the scrolling */
+	/* the scrollbar covers a few pixels at the edges */
+	left: calc(0.6rem + var(--way, 0) * (100% - var(--train) - 1.2rem));
 }
 .board {
 	display: flex;
@@ -1777,15 +1776,16 @@ body.busy main {
 		overflow-x: clip;
 	}
 	.route-band {
-		width: 100vw;
 		margin: -2.5rem calc(50% - 50vw) 0;
-		border-bottom: 1px solid var(--line);
 	}
-	.route-band li {
-		flex: 1 0 0;
+	.route-band .line {
+		width: auto;
+	}
+	.town-stop {
+		flex: 1;
 		min-width: 0;
 	}
-	.route-band span {
+	.town-stop span {
 		font-size: clamp(0.8rem, 1vw, 1.1rem);
 	}
 	.landing .why,

@@ -1,5 +1,6 @@
 import { choiceButtons } from "../../components/choices";
 import { verdict } from "../../components/german";
+import { routeBand } from "../../components/routeBand";
 import { leavingSign, skylineOnSign } from "../../components/sign";
 import config from "../../config";
 import { say } from "../../lib/player";
@@ -16,6 +17,7 @@ import { JourneyMap } from "../journey/journey.map";
 import { JourneyService } from "../journey/journey.service";
 import { WORDS } from "../level/level.data";
 import type { IWord } from "../level/level.interface";
+import { LevelService } from "../level/level.service";
 import { getCommonQuestions } from "../plan/plan.data";
 import { StoryPage } from "../story/story.page";
 import { SubscriptionPage } from "../subscription/subscription.page";
@@ -306,7 +308,7 @@ const renderLanding = () => {
 			["প্রশ্ন", questions],
 		]),
 		heroSection(),
-		JourneyMap.routeBand(),
+		routeBand(LevelService.getRoute()),
 		signUp,
 		trySection(),
 		section("একা জার্মান শেখা যেখানে আটকে যায়", "why", definitions(PROBLEMS)),
