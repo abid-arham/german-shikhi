@@ -1,5 +1,5 @@
 > **Changes since this was written (23 Dec 2026):**
-> - **It's a website, not WhatsApp.** WhatsApp needs Meta business verification. Reminders will be browser notifications.
+> - **It's a website.** Learners need no other app, and reminders will be browser notifications. The costs below were recalculated for this on 28 Dec 2026.
 > - **Duolingo:** I found no evidence that it teaches German to Bangla speakers, only English. The closest competitor is PassDeutsch, which has Goethe and telc mock exams with explanations in 8 languages, including Bangla.
 > - Mentions of "Utshab" refer to an earlier project of ours, the Bangla quiz, which is now archived.
 
@@ -19,12 +19,12 @@
 - **Price:** 5 free flashcards, then ৳150 a month (৳5 a day). It's billed like Utshab, as a monthly bKash auto-renewal, since you said the costing concept is the same.
 - **Stars:** earned by studying. They can be donated (10% of revenue goes into a donation pool, as in Utshab) or spent on one-to-one mentor time.
 - **Mentors:** you'll recruit them. This plan designs the service and its budget.
-- **Platform:** WhatsApp plus a daily lesson link. The lesson opens in the phone's browser.
+- **Platform:** a website that works on any phone and can be put on the home screen.
 
 ## 1.1 Verdict
 **A real gap, a small must-have market, and a long road for each learner.**
 - **The gap is real.**
-  - I found no German course taught in Bangla inside a chat app [G22].
+  - The closest competitor found, PassDeutsch, has mock exams with explanations in Bangla.
   - Classroom A1 courses in Bangladesh cost ৳8,000–39,000 [G19–G21].
   - Free options exist: Duolingo, which says Bengali speakers can learn German since Apr 2025 (search text [G17]), and Bangla YouTube A1 courses.
 - **The must-have market is small.**
@@ -41,7 +41,6 @@
   - You need 60 of 100 points and must sit every part [G1][G3].
   - In studies, delayed flashcard recall averages only 25–39% [L5].
   - So every lesson includes an exam-skill task, and mentors cover speaking.
-- **The cost per learner works with your link design.** It's about **৳14 a month** in WhatsApp messages (Calc: 30 × $0.0037). Sending every card as its own message would cost ৳276–553 (Calc).
 - **Biggest unknowns:**
   - willingness to pay beyond spouses;
   - mentor pay in Bangladesh (not found);
@@ -106,20 +105,19 @@ Say plainly in the marketing who actually needs an A1 certificate.
 5. A visible path ("step 12 of 130") and one clear next action.
 6. Test it: first-time users should be able to finish lesson 1 without help.
 
-**Daily loop** (WhatsApp + lesson link, yours):
-1. The learner sends "শুরু" ("start"), or taps a Channel post or ad link that pre-fills it. This opens WhatsApp's 24-hour reply window.
-2. The bot replies with **one message**: "আজকের পাঠ" ("today's lesson") and a link button. The link opens in the phone's default browser [G26]. That is 1 billed message, about ৳0.46 (Calc from [G24]).
+**Daily loop** (on the website):
+1. The learner opens the site, or taps the daily reminder.
+2. The first page shows today's lesson and one button to start it.
 3. The lesson page takes 15–20 minutes (Proposal):
    - **শুনুন ও দেখুন** (listen and look): about 5 new words. At that pace, 650 words take about 130 study days (Calc).
    - **মনে করুন** (recall): spaced reviews of earlier words.
    - **আজকের দক্ষতা** (today's skill): a rotating exam-style task, modelled on the exam's four parts [G1]: listening, reading, filling in a form, writing a short message, or a speaking prompt.
    - **শেষ** (finish): stars earned, streak, words learned so far.
-4. **Speaking practice:** the learner sends a WhatsApp voice note, which costs nothing because messages from users are free [G25]. A mentor reviews it in exchange for stars.
-5. **Reminders** go through a free WhatsApp Channel (a "word of the day" post with the link), not paid marketing messages. Those cost about ৳9.11 each (Calc from $0.0732 [G24]).
-6. Learners who arrive through a click-to-WhatsApp ad get up to 7 days of free messaging [G24].
+4. **Speaking practice:** the learner records themselves on the site. A mentor reviews the recording in exchange for stars.
+5. **Reminders** are browser notifications.
 
 ```
- WhatsApp: one message a day
+ First page: today's lesson
 ┌──────────────────────────────────────┐
 │ আজকের পাঠ তৈরি! ৫টি নতুন শব্দ,        │
 │ ১২টি পুরোনো শব্দ ঝালাই, ১টি শোনার কাজ। │
@@ -138,7 +136,7 @@ Say plainly in the marketing who actually needs an A1 certificate.
 ```
 
 What the sketch says:
-- **WhatsApp message:** "Today's lesson is ready! 5 new words, a review of 12 old words, 1 listening task. Time: 15–20 minutes. [Start lesson]"
+- **First page:** "Today's lesson is ready! 5 new words, a review of 12 old words, 1 listening task. Time: 15–20 minutes. [Start lesson]"
 - **Lesson page:** "Step 12 of 130 · ⭐ 240 · 🔥 6 days". Below that: a picture of an apple, "der Apfel" with a sound button, "meaning: apple", and "pronunciation hint (experimental)". Then the buttons "[I remembered ✓] [I didn't ✗]".
 
 **Trial (yours):** the first 5 flashcards are free, then the paywall.
@@ -157,15 +155,10 @@ What the sketch says:
 
 **Mentor service** (you recruit; this is the operating design):
 1. **Voice-note review** (async; the default):
-   - The learner sends a voice note, and the mentor replies with a voice note from the business number.
-   - Each reply is one billed message, about ৳0.46 (Calc) [G24].
+   - The learner sends a recording from the site, and the mentor answers with one.
    - Mentors use prompts that get the learner to correct themselves [L9].
 2. **Writing review:** the learner fills in a form or writes a short message on the lesson page. The mentor marks it with a rubric based on the exam's parts.
-3. **Live call** (phase 2):
-   - The learner calls the business number, and **calls started by the user are free** [G29].
-   - The call is routed to the mentor through WhatsApp's Calling API. This needs integration work (WebRTC or SIP).
-   - Live use needs a messaging limit of at least 2,000 unique recipients a day.
-   - Meta's page doesn't say whether Bangladesh is included for calls the business places. Those cost $0.0114 a minute, about ৳1.42 (Calc) [G29].
+3. **Live call** (phase 2): a call in the browser. The service for this was not researched.
 - **Quality** (Proposal): you set a minimum certified German level and a trial session. All mentors use one shared rubric, and learners rate their sessions.
 - **Note:** the real exam's speaking test is taken as a group [G1]. Small-group practice would mirror it and cut the cost per learner. It's an add-on to one-to-one sessions if you want it. Platforms for group calls were not researched.
 
@@ -176,11 +169,9 @@ What the sketch says:
 | Price | 150.0 | Yours |
 | VAT (15%, included in the price) | −19.6 | Calc. A VAT exemption for startups has been proposed; confirm it [G41] |
 | bKash fee (about 1.85–2.1%) | −3.0 | Third-party figure [G40] |
-| WhatsApp: 30 lesson messages | −13.8 | Calc: 30 × $0.0037 × 124.46 [G24][G37] |
 | Donation pool (10%) | −15.0 | Yours |
-| **Left for mentors, staff, hosting and profit** | **98.6** | Calc |
+| **Left for mentors, staff, hosting and profit** | **112.4** | Calc |
 
-- **Extra messages** cost about ৳0.46 each, e.g. payment confirmations and mentor voice replies.
 - **Audio is a one-time cost per card**, not per learner:
   - German voices cost $4 per million characters on Google or Amazon Polly, with 4–5 million characters free each month. Azure's neural voices cost $15.
   - Azure also has Bangladeshi Bangla voices (bn-BD) [G30].
@@ -207,7 +198,7 @@ What the sketch says:
 | Hosting, tools, legal | Not researched | Quotes needed |
 | **Known subtotal** | **1.0–1.5 lakh** | Calc |
 
-- **Break-even on the known subtotal** (before mentor costs and the unknowns): about **1,000–1,500 paying learners** (Calc: ৳1.0–1.5 lakh ÷ ৳98.6).
+- **Break-even on the known subtotal** (before mentor costs and the unknowns): about **900–1,350 paying learners** (Calc: ৳1.0–1.5 lakh ÷ ৳112.4).
 - That is more than the 654–760 spouse visas processed a year, so the wider group in section 1.2 must sign up.
 
 **Benchmarks to judge results against** (these are not forecasts)
@@ -226,34 +217,31 @@ What the sketch says:
 | DW "Nicos Weg" | Free [G18] | English, German | No Bangla |
 | Classroom A1 (Daffodil, Shield, GLI) | ৳8,000–39,000 [G19–G21] | Shield's syllabus is in English and Bangla | Fixed schedules; travel or live online classes; high upfront price |
 | Bangla YouTube A1 courses | Free | Bangla | No practice routine, feedback or progress tracking. Subscriber counts not found |
-| German taught in a chat app | — | WhatsGerman (2016) taught in English and Arabic [G22] | None found in Bangla |
 
-- **Stands out on:** Bangla first, inside WhatsApp, practice shaped like the exam, mentor feedback, and ৳150 a month against ৳8,000+ for a course.
+- **Stands out on:** Bangla first, nothing to install, practice shaped like the exam, mentor feedback, and ৳150 a month against ৳8,000+ for a course.
 - **Weak against:** free Duolingo for casual learners, classroom courses for exam confidence, and Goethe's own exam scheduling.
 
 ## 1.8 How it gets built (MVP, proposals)
-- **WhatsApp Cloud API:** receives "শুরু", sends one link message a day, takes voice notes in, and sends mentor replies out. A human reply inside the 24-hour window is billed as a service message.
 - **Lesson web app:**
   - Mobile-first and light, because data packs cost ৳16–143 per GB [G36].
   - Audio playback and a spaced-repetition scheduler.
-  - Login through a signed, expiring link tied to the learner's WhatsApp number.
-- **Mentor console:** a queue of voice notes and writing tasks, a rubric, and replies. Call routing through the Calling API comes later.
+  - No sign-up. Progress is kept on the phone, and a paid ticket is a signed code.
+- **Mentor console:** a queue of recordings and writing tasks, a rubric, and replies. Live calls come later.
 - **Content system:**
   - Words with pictures and audio, skill tasks, and mock tests in the exam's format.
   - Items are original. Don't copy Goethe's materials without permission.
 - **Shared with Utshab:** bKash subscription [G38], the stars ledger and the donation pool.
 - **Week-1 tests:**
-  - (a) link login works on common Android phones;
+  - (a) the site works on common Android phones;
   - (b) audio plays, and data use per lesson is measured;
   - (c) bKash subscription works in the browser;
-  - (d) the Calling API works for a +880 number, and what reaching the 2,000-a-day tier takes;
-  - (e) 10 first-time users finish lesson 1 without help.
+  - (d) 10 first-time users finish lesson 1 without help.
 
 ## 1.9 Roadmap (durations; you choose the start date)
 
 | Phase | Length | Work |
 |---|---|---|
-| 0. Set up | 2 weeks | You recruit mentors and a German content expert. Legal opinion on stars, Meta verification, bKash, week-1 tests |
+| 0. Set up | 2 weeks | You recruit mentors and a German content expert. Legal opinion on stars, bKash, week-1 tests |
 | 1. MVP | 6 weeks | Lesson app with the first ~100 words (Proposal), 4 kinds of skill task, stars, donation, mentor voice-note review, payments, the 5-card trial |
 | 2. Closed beta | 4 weeks | Simplicity test, paywall test, first renewals, mentor workload per learner |
 | 3. Full A1 | about 3 more months | All ~650 words, mock tests, live mentor calls |
@@ -268,7 +256,6 @@ What the sketch says:
 | Over-promising | No "guaranteed pass". Mock-test scores show readiness. |
 | Mentor cost and quality | Async reviews first, stars to ration access, a rubric, learner ratings. |
 | Bangla spellings pulling pronunciation off [L8] | German spelling and audio first. Test the hints. |
-| WhatsApp price changes (Bangladesh's rates changed on 1 Oct 2026 [G24]) | One message a day. The lesson app could serve Messenger later. |
 | Gambling-law ambiguity for stars [G39] | Stars have no cash value. Get a legal opinion. |
 | Privacy of voice recordings | Consent, retention limits, deletion on request. |
 | Free competition from Duolingo [G17] | Exam focus, Bangla simplicity, mentors. |
@@ -279,7 +266,6 @@ What the sketch says:
 - **Beta metrics against benchmarks:**
   - trial to paid, against the 15.2% India and Southeast Asia median;
   - first renewal, against the 46% median;
-  - message cost per active learner, against about ৳14, read from Meta's pricing data.
 - **Learning:** mock-test scores rise over the weeks, and learners report real Goethe results with their certificates.
 - **Mentor economics:** minutes used per learner, against the budget you set.
 
@@ -315,16 +301,9 @@ What the sketch says:
 - G19 Daffodil Institute of Languages: https://dil.daffodilvarsity.edu.bd/courses/german-language-course
 - G20 Shield Language Academy: https://www.dhakalanguage.com/regular-prices
 - G21 GRC/GLI Dhaka: https://www.grcbangladesh.com/gli/?p=11
-- G22 Chat-based examples. WhatsGerman: https://red-dot.org/project/whatsgerman-1-14928 · Go Correct: https://chatfuel.com/success-stories/go-correct-edtech · Parlai: https://www.producthunt.com/products/parlai-2/launches
 - G23 German Language School Dhaka (Facebook): https://www.facebook.com/WAISBD2013/
 
 **Platform, prices and costs**
-- G24 Meta WhatsApp pricing (rate card effective 1 Oct 2026): https://developers.facebook.com/docs/whatsapp/pricing
-- G25 Meta, pricing for non-template messages: https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/non-template-messages.md
-- G26 Meta, link-button messages: https://developers.facebook.com/docs/whatsapp/cloud-api/messages/interactive-cta-url-messages
-- G27 Meta, media: https://developers.facebook.com/docs/whatsapp/cloud-api/reference/media
-- G28 Meta, Flows components: https://developers.facebook.com/docs/whatsapp/flows/reference/components
-- G29 Meta Calling API, pricing: https://developers.facebook.com/documentation/business-messaging/whatsapp/calling/pricing · overview: https://developers.facebook.com/docs/whatsapp/cloud-api/calling
 - G30 Text-to-speech. Google: https://cloud.google.com/text-to-speech/pricing · Azure voices: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts · Amazon Polly: https://aws.amazon.com/polly/pricing/
 - G31 Duolingo Q3 2026 shareholder letter: https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069474/q3fy26duolingo9-30x26share.htm
 - G32 RevenueCat, State of Subscription Apps 2026: https://www.revenuecat.com/state-of-subscription-apps-2026/

@@ -21,8 +21,8 @@ Every German text the app speaks, including the story, the letters and the numbe
 ## Run it
 
 ```bash
-npm start   # serves the page on http://localhost:8000
-npm test    # checks the course rules, that every question can be answered and that every text has its recording
+npm run dev   # serves the page on http://localhost:8000 (npm start does the same)
+npm test      # checks the course rules, that every question can be answered and that every text has its recording
 ```
 
 No install step: it's plain HTML and JavaScript, so it needs no build.
