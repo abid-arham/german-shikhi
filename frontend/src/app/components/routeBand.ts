@@ -14,8 +14,9 @@ const scrolledShare = () => {
 };
 
 /**
- * The route from one side of the screen to the other. It stays at the top once it's scrolled past,
- * and the train shows how much of the page has been read. Phones have room for a few towns, so there the route moves along.
+ * The route from one side of the screen to the other, and its line, which fills up as the page is scrolled.
+ * The line is an element of its own: it stays at the top when the towns and the train have scrolled away.
+ * Phones have room for a few towns, so there the towns move along.
  */
 export const routeBand = (towns: string[]) => {
 	const stops = towns.map((town) =>
@@ -29,14 +30,12 @@ export const routeBand = (towns: string[]) => {
 	const band = h(
 		"div",
 		{ className: "route-band" },
-		h(
-			"div",
-			{ className: "line" },
-			...stops,
-			h("div", { className: "track" }, train()),
-		),
+		h("div", { className: "town-stops" }, ...stops),
 	);
-	band.setAttribute("aria-hidden", "true"); // the map further down says it in words
+	const line = h("div", { className: "track read" }, train());
+	for (const element of [band, line]) {
+		element.setAttribute("aria-hidden", "true"); // the map further down says it in words
+	}
 
 	const update = () => {
 		if (!band.isConnected) {
@@ -46,7 +45,7 @@ export const routeBand = (towns: string[]) => {
 		}
 		const way = scrolledShare();
 		const now = townAt(way, towns.length);
-		band.style.setProperty("--way", String(way));
+		line.style.setProperty("--way", String(way));
 		stops.forEach((stop, index) => {
 			stop.classList.toggle("reached", index <= now);
 			stop.classList.toggle("now", index === now);
@@ -57,5 +56,5 @@ export const routeBand = (towns: string[]) => {
 	const resizes = new ResizeObserver(update);
 	resizes.observe(document.body);
 	addEventListener("scroll", update, { passive: true });
-	return band;
+	return [band, line];
 };

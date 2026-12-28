@@ -1081,7 +1081,7 @@ a {
 }
 .sign-up {
 	border: 3px solid var(--road);
-	scroll-margin-top: 8rem; /* below the route */
+	scroll-margin-top: 1rem;
 }
 .card.sign-up h2 {
 	font-size: 1.4rem;
@@ -1141,7 +1141,8 @@ a {
 
 /* Landing page */
 .landing main {
-	gap: 3.25rem;
+	--gap: 3.25rem;
+	gap: var(--gap);
 }
 .landing .last {
 	gap: 1rem;
@@ -1161,7 +1162,7 @@ a {
 	font-weight: 800;
 }
 .part {
-	scroll-margin-top: 8rem; /* below the route */
+	scroll-margin-top: 1rem;
 }
 .part > h2,
 .how h2 {
@@ -1287,8 +1288,8 @@ a {
 }
 @media (min-width: 900px) {
 	.landing main {
+		--gap: 5rem;
 		max-width: 62rem;
-		gap: 5rem;
 	}
 	.landing .jump {
 		display: flex;
@@ -1658,20 +1659,18 @@ body.busy main {
 		gap: 0.7rem;
 	}
 }
-/* The whole route on the landing page. It sticks to the top, and its train goes with the scrolling. */
-.route-band {
+/* The whole route on the landing page. Its line fills up with the scrolling and stays at the top. */
+.landing {
 	--rail: 2.2rem;
-	position: sticky;
-	top: 0;
-	z-index: 2;
+}
+.route-band {
 	margin: 0 -1rem;
 	overflow-x: auto;
 	scrollbar-width: none;
 	background: var(--ground);
 	border-bottom: 1px solid var(--line);
 }
-.route-band .line {
-	position: relative;
+.town-stops {
 	display: flex;
 	width: max-content;
 	padding-top: 0.4rem;
@@ -1695,7 +1694,17 @@ body.busy main {
 	height: var(--rail);
 	padding-top: 0.65rem;
 }
-.route-band .train {
+/* Lies on the band above it. The train stands on it, so it's out of sight when the line is at the top. */
+.track.read {
+	position: sticky;
+	inset: 0 auto auto;
+	z-index: 2;
+	flex: none;
+	margin: calc(-1 * var(--gap) - var(--rail) - 1px) -1rem
+		calc(var(--rail) - 5px);
+}
+.track.read .train {
+	bottom: 100%;
 	transition: none; /* it goes exactly with the scrolling */
 	/* the scrollbar covers a few pixels at the edges */
 	left: calc(0.6rem + var(--way, 0) * (100% - var(--train) - 1.2rem));
@@ -1778,7 +1787,10 @@ body.busy main {
 	.route-band {
 		margin: -2.5rem calc(50% - 50vw) 0;
 	}
-	.route-band .line {
+	.track.read {
+		margin-inline: calc(50% - 50vw);
+	}
+	.town-stops {
 		width: auto;
 	}
 	.town-stop {
