@@ -11,5 +11,6 @@ export interface IConfig {
 	ticket_days: number;
 	/** What a Robi or Cirkle number pays a day, taxes included. It must match the price approved in bdapps. */
 	daily_price: number;
-	credits: string;
+	/** The line at the bottom of the welcome and plan pages. */
+	footer: string;
 }

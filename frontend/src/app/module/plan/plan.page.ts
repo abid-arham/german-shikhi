@@ -1,10 +1,12 @@
 import config from "../../config";
 import { askToInstall, canInstall } from "../../lib/install";
 import { go, goHome } from "../../lib/router";
-import { show } from "../../lib/screen";
+import { setLayout, show } from "../../lib/screen";
 import { state } from "../../lib/store";
 import { button, foldedAnswer, h, icon, statusBox } from "../../utils/dom";
 import { toBangla, toBanglaDate, toTaka } from "../../utils/format";
+import { MOCK_EXAM_DAYS } from "../journey/journey.constant";
+import { JourneyService } from "../journey/journey.service";
 import { LessonService } from "../lesson/lesson.service";
 import { PaymentPage } from "../payment/payment.page";
 import { DAILY_PRICE, TAX_NOTE } from "../subscription/subscription.data";
@@ -17,6 +19,7 @@ import {
 	COURSE_CONTENTS,
 	getCommonQuestions,
 } from "./plan.data";
+import { PlanService } from "./plan.service";
 
 const isPayNote = (note: string): note is TPayNote =>
 	Object.hasOwn(PAY_NOTES, note);
@@ -76,7 +79,7 @@ const contentsCard = () =>
 	h(
 		"section",
 		{ className: "ticket" },
-		h("div", { className: "tear" }),
+		h("header", {}, h("span", { textContent: "কোর্সে যা আছে" })),
 		h(
 			"ul",
 			{},
@@ -85,6 +88,72 @@ const contentsCard = () =>
 			),
 		),
 	);
+
+const PACES = [1, 2, 3, 5];
+const USUAL_PACE = 2;
+
+const costRow = (way: string, price: number, about: string) =>
+	h(
+		"li",
+		{},
+		h(
+			"span",
+			{},
+			h("b", { textContent: way }),
+			h("small", { textContent: about }),
+		),
+		h("strong", { textContent: toTaka(price) }),
+	);
+
+/** What the rest of the course costs at the learner's own pace. */
+const costCalculator = () => {
+	const lessonsLeft = JourneyService.countLessonsLeft();
+	const result = statusBox("list");
+	const choose = (pace: number) => {
+		for (const [index, choice] of choices.entries()) {
+			const isPicked = PACES[index] === pace;
+			choice.className = isPicked ? "picked" : "soft";
+			choice.ariaPressed = String(isPicked);
+		}
+		const { days, daily, tickets, once } = PlanService.estimateCost(
+			lessonsLeft,
+			pace,
+		);
+		result.replaceChildren(
+			h("p", { textContent: `কোর্স শেষ হবে প্রায় ${toBangla(days)} দিনে।` }),
+			h(
+				"ul",
+				{ className: "costs" },
+				costRow(
+					"Robi · Cirkle",
+					daily,
+					`${toBangla(days)} দিন, দিনে ${DAILY_PRICE}`,
+				),
+				costRow("bKash", once, `${toBangla(tickets)}টি টিকিট`),
+			),
+		);
+	};
+	const choices = PACES.map((pace) =>
+		h("button", {
+			type: "button",
+			textContent: toBangla(pace),
+			onclick: () => choose(pace),
+		}),
+	);
+	choose(USUAL_PACE);
+	return h(
+		"section",
+		{ className: "card list" },
+		h("h2", { textContent: "আপনার কত খরচ হবে?" }),
+		h("p", { textContent: "দিনে কয়টি পাঠ করবেন?" }),
+		h("div", { className: "row" }, ...choices),
+		result,
+		h("p", {
+			className: "small",
+			textContent: `বাকি ${toBangla(lessonsLeft)}টি পাঠ আর শেষে মক পরীক্ষার ${toBangla(MOCK_EXAM_DAYS)} দিন ধরে একটি আনুমানিক হিসাব।`,
+		}),
+	);
+};
 
 const paidDesk = (ticket: ITicket) => {
 	const answer = statusBox();
@@ -163,6 +232,7 @@ const installButton = () => {
 /** The plan: what it costs, what's in it, and what isn't. */
 const showPlan = (note = "", paymentId = "") => {
 	const isPaid = TicketService.isPaid();
+	const isSelling = TicketService.isSelling();
 	const hasJustFinishedFirstLesson =
 		note === "more" &&
 		!TicketService.getTicket() &&
@@ -175,30 +245,45 @@ const showPlan = (note = "", paymentId = "") => {
 		}),
 		newsOf(note),
 		note === "wait" && paymentId ? PaymentPage.checkAgainLink(paymentId) : null,
-		fareCard(),
-		...ticketDesk(),
-		contentsCard(),
-		button(isPaid ? "পড়া চালিয়ে যান" : "যাত্রাপথে ফিরুন", goHome, {
-			className: isPaid ? "main" : "soft",
-		}),
-		installButton(),
 		h(
-			"section",
-			{ className: "card list" },
-			h("h2", { textContent: "ক্লাসরুম কোর্সের সঙ্গে তুলনা" }),
-			...CLASSROOM_COMPARISON.map((text) => h("p", { textContent: text })),
+			"div",
+			{ className: "side" },
+			fareCard(),
+			...ticketDesk(),
+			isSelling ? null : costCalculator(),
 		),
 		h(
-			"section",
-			{ className: "list" },
-			h("h2", { textContent: "প্রশ্ন" }),
-			...getCommonQuestions().map(([question, answer]) =>
-				foldedAnswer(question, answer),
+			"div",
+			{ className: "side" },
+			contentsCard(),
+			button(isPaid ? "পড়া চালিয়ে যান" : "যাত্রাপথে ফিরুন", goHome, {
+				className: isPaid ? "main" : "soft",
+			}),
+			installButton(),
+			h(
+				"section",
+				{ className: "card list" },
+				h("h2", { textContent: "ক্লাসরুম কোর্সের সঙ্গে তুলনা" }),
+				...CLASSROOM_COMPARISON.map((text) => h("p", { textContent: text })),
 			),
 		),
-		button("কোর্সের পরিচিতি দেখুন", () => go(""), { className: "plain" }),
-		h("p", { className: "small" }, config.credits),
+		h(
+			"div",
+			{ className: "side" },
+			isSelling ? costCalculator() : null, // the forms to pay fill the first column
+			h(
+				"section",
+				{ className: "list" },
+				h("h2", { textContent: "প্রশ্ন" }),
+				...getCommonQuestions().map(([question, answer]) =>
+					foldedAnswer(question, answer),
+				),
+			),
+			button("কোর্সের পরিচিতি দেখুন", () => go(""), { className: "plain" }),
+			h("p", { className: "small" }, config.footer),
+		),
 	);
+	setLayout("columns");
 };
 
 const renderPlan = (note: string) => showPlan(note);

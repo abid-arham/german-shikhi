@@ -15,8 +15,7 @@ const config: IConfig = {
 	ticket_price: 150,
 	ticket_days: 30,
 	daily_price: 5.56,
-	credits:
-		"Voices: Thorsten-Voice (CC0) with Piper; VCTK speaker p229 (CC BY 4.0) with Kyutai Pocket TTS (CC BY 4.0). Fonts: Baloo Da 2, Barlow (OFL).",
+	footer: "Development Partner: Antimatter Labs",
 };
 
 export default config;

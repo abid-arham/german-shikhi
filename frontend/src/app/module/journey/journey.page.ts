@@ -5,6 +5,7 @@ import { save, state } from "../../lib/store";
 import { dayOf } from "../../utils/date";
 import { button, h } from "../../utils/dom";
 import { toBangla } from "../../utils/format";
+import { InsightPage } from "../insight/insight.page";
 import { LessonPage } from "../lesson/lesson.page";
 import { ReviewService } from "../lesson/review.service";
 import { LEVELS, WORDS } from "../level/level.data";
@@ -133,11 +134,18 @@ const renderToday = () => {
 				TicketPage.ticketNote(),
 				examCountdown(),
 			),
+			InsightPage.progressCard(),
 			button("কোর্সের পরিচিতি দেখুন", () => go(""), { className: "plain" }),
 		),
 		JourneyMap.routeMap(),
+		h(
+			"div",
+			{ className: "side" },
+			InsightPage.wordOfDayCard(),
+			InsightPage.missedCard(),
+		),
 	);
-	setLayout("wide");
+	setLayout("columns");
 };
 
 export const JourneyPage = { renderToday };

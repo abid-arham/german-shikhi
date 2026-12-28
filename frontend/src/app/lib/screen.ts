@@ -1,7 +1,8 @@
 import type { TChild } from "../utils/dom";
 import { h, isPresent } from "../utils/dom";
 
-type TLayout = "wide" | "landing";
+/** "wide" has two columns on wide screens, "columns" three. */
+type TLayout = "wide" | "columns" | "landing";
 
 const mainElement = () => document.getElementById("app") as HTMLElement;
 const menuElement = () => document.getElementById("nav") as HTMLElement;
@@ -54,7 +55,7 @@ export const setProgress = (share: number) =>
 /** Puts a new screen up. */
 export const show = (...children: TChild[]) => {
 	const main = mainElement();
-	document.body.classList.remove("wide", "landing");
+	document.body.classList.remove("wide", "columns", "landing");
 	main.replaceChildren(...children.filter(isPresent));
 	refreshSurroundings();
 	scrollTo({ top: 0, behavior: "instant" });

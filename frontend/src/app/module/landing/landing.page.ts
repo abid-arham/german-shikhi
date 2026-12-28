@@ -324,7 +324,7 @@ const renderLanding = () => {
 			}),
 			startButton(),
 		),
-		h("footer", { className: "small" }, config.credits),
+		h("footer", { className: "small" }, config.footer),
 		signUp ? SubscriptionPage.stickyOffer(signUp, goToSignUp) : null,
 	);
 	setLayout("landing");

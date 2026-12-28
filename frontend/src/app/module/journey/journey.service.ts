@@ -10,10 +10,8 @@ import { LevelService } from "../level/level.service";
 import { LevelTask } from "../level/level.task";
 import { TASKS } from "../level/level.task.data";
 import { STORIES } from "../story/story.data";
+import { MOCK_EXAM_DAYS } from "./journey.constant";
 import type { IPace } from "./journey.interface";
-
-/** Kept free before the exam, for mock exams. */
-const MOCK_EXAM_DAYS = 14;
 
 /** How many lessons a day finish the course in time. */
 const getPace = (examDay: string, lessonsLeft: number, now: number): IPace => {

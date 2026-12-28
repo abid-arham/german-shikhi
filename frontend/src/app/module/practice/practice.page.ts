@@ -11,6 +11,7 @@ import { GamePage } from "../game/game.page";
 import { GameService } from "../game/game.service";
 import { GRAMMAR } from "../grammar/grammar.data";
 import type { IGrammarLesson } from "../grammar/grammar.interface";
+import { InsightPage } from "../insight/insight.page";
 import { JourneyService } from "../journey/journey.service";
 import { LevelService } from "../level/level.service";
 import { STORIES } from "../story/story.data";
@@ -114,11 +115,18 @@ const renderPractice = () => {
 			h("h2", { textContent: "গেম" }),
 			...gameRows(),
 			gameButton("🗣️", "জার্মান উচ্চারণ", "বর্ণমালা আর কঠিন ধ্বনি", () => go("#sounds")),
+			InsightPage.reviewCard(),
 		),
 		h(
 			"div",
 			{ className: "side" },
 			storyList(),
+			InsightPage.mockCard(),
+			InsightPage.missedCard(),
+		),
+		h(
+			"div",
+			{ className: "side" },
 			h(
 				"section",
 				{ className: "list" },
@@ -131,7 +139,7 @@ const renderPractice = () => {
 			),
 		),
 	);
-	setLayout("wide");
+	setLayout("columns");
 };
 
 export const PracticePage = { renderPractice };
