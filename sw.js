@@ -39,7 +39,7 @@ async function media(request) {
 async function fresh(request) {
   const cache = await caches.open(APP);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-cache' }); // asks the site each time: browsers would reuse an old file for 10 minutes
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch (error) {

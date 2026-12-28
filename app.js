@@ -384,7 +384,8 @@ function home() {
     due.length ? button(`${n(due.length)}টি পুরোনো শব্দ ঝালাই করুন`, () => start(due, [], null), { className: 'review' }) : null,
     ticketNote(), examDay());
   show(
-    h('div', { className: 'side' }, h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }), stats()), today),
+    h('div', { className: 'side' }, h('header', { className: 'top' }, h('span', { className: 'title', textContent: 'জার্মান শিখি' }), stats()), today,
+      button('কোর্সের পরিচিতি দেখুন', () => go('#welcome'), { className: 'plain' })),
     routeMap());
   document.body.classList.add('wide');
 }
