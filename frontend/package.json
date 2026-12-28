@@ -1,0 +1,24 @@
+{
+	"name": "german-shikhi-frontend",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"typecheck": "tsc && tsc -p src/worker",
+		"build": "npm run typecheck && vite build",
+		"preview": "vite preview",
+		"test": "tsx --test \"tests/**/*.test.ts\"",
+		"format:check": "biome format ./src ./tests",
+		"format:fix": "biome format --write ./src ./tests",
+		"lint:check": "biome lint ./src ./tests",
+		"lint:fix": "biome lint --write ./src ./tests"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.5.14",
+		"@types/node": "^26.6.12",
+		"tsx": "^4.23.16",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6"
+	}
+}

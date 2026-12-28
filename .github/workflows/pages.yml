@@ -1,0 +1,46 @@
+# Tests and builds the course, then publishes it on GitHub Pages.
+name: Publish the course
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          # Set in the repository's settings, under Actions variables. All of it is public.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_PAY_WAYS: ${{ vars.VITE_PAY_WAYS }}
+          VITE_TICKET_PUBLIC_KEY: ${{ vars.VITE_TICKET_PUBLIC_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+      - uses: actions/deploy-pages@v4
+        id: publish

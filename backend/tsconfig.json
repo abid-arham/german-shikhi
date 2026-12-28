@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"target": "es2023",
+		"lib": ["es2023", "dom"],
+		"types": ["node"],
+		"rootDir": "./",
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"noEmit": true
+	},
+	"include": ["src", "sandbox", "tests", "prisma.config.ts"],
+	"exclude": ["node_modules"]
+}

@@ -1,0 +1,8 @@
+/// A value kept until it expires, also over a restart: the bKash sign-in.
+model CacheEntry {
+  key       String   @id
+  value     String
+  expiresAt DateTime
+
+  @@map("cache_entries")
+}

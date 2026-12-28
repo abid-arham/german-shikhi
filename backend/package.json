@@ -1,0 +1,42 @@
+{
+	"name": "german-shikhi-backend",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "tsx watch src/server.ts",
+		"build": "prisma generate && tsc",
+		"start": "tsx src/server.ts",
+		"test": "tsx --test --test-force-exit --test-concurrency=1 \"tests/**/*.test.ts\"",
+		"sandbox": "tsx sandbox/index.ts",
+		"db:up": "docker compose up -d --wait",
+		"db:generate": "prisma generate",
+		"db:migrate": "prisma migrate dev",
+		"ticket:keys": "tsx src/scripts/createKeys.ts",
+		"ticket:gift": "tsx src/scripts/createGift.ts",
+		"format:check": "biome format .",
+		"format:fix": "biome format --write .",
+		"lint:check": "biome lint .",
+		"lint:fix": "biome lint --write ."
+	},
+	"dependencies": {
+		"@prisma/adapter-pg": "^7.10.1",
+		"@prisma/client": "^7.10.1",
+		"cors": "^2.8.6",
+		"dotenv": "^18.0.10",
+		"express": "^5.3.0",
+		"http-status": "^2.1.0",
+		"pg": "^8.23.1",
+		"tsx": "^4.23.16",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.5.14",
+		"@types/cors": "^2.8.19",
+		"@types/express": "^5.0.6",
+		"@types/node": "^26.6.12",
+		"@types/pg": "^8.23.1",
+		"prisma": "^7.10.1",
+		"typescript": "^7.1.2"
+	}
+}

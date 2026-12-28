@@ -1,0 +1,137 @@
+import { stats } from "../../components/progress";
+import { taskRow } from "../../components/taskRow";
+import { go } from "../../lib/router";
+import { setLayout, show } from "../../lib/screen";
+import type { TIconName } from "../../utils/dom";
+import { h, icon } from "../../utils/dom";
+import { toBangla } from "../../utils/format";
+import { GAMES } from "../game/game.data";
+import type { IGame, TGameId } from "../game/game.interface";
+import { GamePage } from "../game/game.page";
+import { GameService } from "../game/game.service";
+import { GRAMMAR } from "../grammar/grammar.data";
+import type { IGrammarLesson } from "../grammar/grammar.interface";
+import { JourneyService } from "../journey/journey.service";
+import { LevelService } from "../level/level.service";
+import { STORIES } from "../story/story.data";
+import type { IStory } from "../story/story.interface";
+import { StoryPage } from "../story/story.page";
+
+const gameButton = (
+	picture: string,
+	title: string,
+	about: string,
+	onclick: () => void,
+) =>
+	h(
+		"button",
+		{ type: "button", className: "soft game", onclick },
+		h("span", { className: "pic", textContent: picture }),
+		h(
+			"span",
+			{},
+			h("b", { textContent: title }),
+			h("small", { textContent: about }),
+		),
+		icon("play"),
+	);
+
+const gameRows = () =>
+	(Object.entries(GAMES) as [TGameId, IGame][]).map(([id, game]) => {
+		const best = GameService.getBest(id);
+		return gameButton(
+			game.icon,
+			game.label,
+			best ? `আপনার সেরা: ${toBangla(best)}` : game.about,
+			() => GamePage.startGame(id),
+		);
+	});
+
+const storyRow = ({ pic, title }: IStory, level: number) => {
+	const current = LevelService.getLevel(level);
+	const done = LevelService.isTaskDone(level, "story");
+	return taskRow(`${pic} ${toBangla(level + 1)}. ${title}`, {
+		done,
+		open: level === 0 || done || (current.open && current.story),
+		again: true,
+		onclick: () => StoryPage.startStory(level, JourneyService.startNextStep),
+	});
+};
+
+const storyList = () => {
+	const rows = STORIES.map(storyRow);
+	const shown = rows.filter((row) => !row.disabled).length + 1; // the open episodes and the next one
+	const hidden = rows.slice(shown);
+	return h(
+		"section",
+		{ className: "list" },
+		h("h2", { textContent: "গল্প: রিনার স্যুটকেস" }),
+		h("p", {
+			className: "small",
+			textContent: "প্রতিটি শহরের পাঠ শেষ করলে সেখানকার পর্ব খোলে।",
+		}),
+		...rows.slice(0, shown),
+		hidden.length
+			? h(
+					"details",
+					{},
+					h("summary", {
+						textContent: `আরও ${toBangla(hidden.length)}টি পর্ব`,
+					}),
+					h("div", { className: "list inside" }, ...hidden),
+				)
+			: null,
+	);
+};
+
+const grammarRow = ({ title }: IGrammarLesson, level: number) => {
+	const done = LevelService.isTaskDone(level, "grammar");
+	const pic: TIconName = done ? "check" : "book";
+	return h(
+		"button",
+		{
+			type: "button",
+			className: `task ${done ? "done" : "soft"}`,
+			onclick: () => go(`#grammar-${level + 1}`),
+		},
+		h("span", { textContent: `${toBangla(level + 1)}. ${title}` }),
+		icon(pic),
+	);
+};
+
+/** Everything that can be practised at any time. */
+const renderPractice = () => {
+	show(
+		h(
+			"div",
+			{ className: "side" },
+			h(
+				"header",
+				{ className: "top" },
+				h("h1", { textContent: "অনুশীলন" }),
+				stats(),
+			),
+			h("h2", { textContent: "গেম" }),
+			...gameRows(),
+			gameButton("🗣️", "জার্মান উচ্চারণ", "বর্ণমালা আর কঠিন ধ্বনি", () => go("#sounds")),
+		),
+		h(
+			"div",
+			{ className: "side" },
+			storyList(),
+			h(
+				"section",
+				{ className: "list" },
+				h("h2", { textContent: "ব্যাকরণ" }),
+				h("p", {
+					className: "small",
+					textContent: "পুরো A1 ব্যাকরণ, যখন খুশি পড়ুন।",
+				}),
+				...GRAMMAR.map(grammarRow),
+			),
+		),
+	);
+	setLayout("wide");
+};
+
+export const PracticePage = { renderPractice };

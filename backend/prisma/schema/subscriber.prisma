@@ -1,0 +1,10 @@
+/// A Robi or Cirkle customer, known only by the masked id that bdapps gives us.
+model Subscriber {
+  id String @id @default(uuid())
+
+  bdappsSubscriberId String @unique
+
+  createdAt DateTime @default(now())
+
+  @@map("subscribers")
+}

@@ -1,0 +1,64 @@
+import config from "../../config";
+import type { TPayWay } from "../../config/config.interface";
+import { go } from "../../lib/router";
+import { save, state } from "../../lib/store";
+import { DAY } from "../../utils/date";
+import { readTicket } from "../../utils/ticket";
+import type { ITicket } from "./ticket.interface";
+
+let ticket: ITicket | null = null;
+
+const loadTicket = async () => {
+	ticket = await readTicket(state.ticket, config.ticket_public_key);
+};
+
+const getTicket = () => ticket;
+
+/** Whether anything is for sale yet. Until then the course is open to everyone. */
+const isSelling = () => config.pay_ways.length > 0;
+
+const canPayWith = (way: TPayWay) => config.pay_ways.includes(way);
+
+const isPaid = () =>
+	!isSelling() || (ticket !== null && ticket.until > Date.now());
+
+const daysLeft = () =>
+	ticket ? Math.ceil((ticket.until - Date.now()) / DAY) : 0;
+
+/** Sends a learner without a ticket to the plan page. True if it did. */
+const needsTicket = () => {
+	if (isPaid()) {
+		return false;
+	}
+	go("#plan-more");
+	return true;
+};
+
+/** Checks a new ticket and keeps it, unless the one we have lasts longer. */
+const keepTicket = async (text: string) => {
+	const found = await readTicket(text, config.ticket_public_key);
+	if (found && found.until >= (ticket?.until ?? 0)) {
+		ticket = found;
+		state.ticket = text;
+		save();
+	}
+	return found;
+};
+
+const dropTicket = () => {
+	ticket = null;
+	delete state.ticket;
+	save();
+};
+
+export const TicketService = {
+	loadTicket,
+	getTicket,
+	isSelling,
+	canPayWith,
+	isPaid,
+	daysLeft,
+	needsTicket,
+	keepTicket,
+	dropTicket,
+};

@@ -1,0 +1,7 @@
+enum PaymentStatus {
+  /// Created at bKash. The customer hasn't approved it, as far as we know.
+  PENDING
+  /// We asked bKash to take the money. Never ask a second time: only query it.
+  EXECUTED
+  PAID
+}

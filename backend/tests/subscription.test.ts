@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import test, { mock } from "node:test";
+import { SANDBOX_OTP } from "../sandbox/bdapps";
+import { DAY } from "../src/app/utils/date";
+import { START, setup } from "./setup";
+
+test("a subscription opens the course until it's stopped", async (t) => {
+	const { ask, open, subscriptions } = await setup(t);
+	const { data: sent } = await ask("/subscription/request-otp", {
+		phone: "+880 1812-345678",
+	});
+	const verify = (otp: string) =>
+		ask("/subscription/verify-otp", { referenceNo: sent.referenceNo, otp });
+	assert.equal((await verify("9999")).code, "code");
+
+	const { ticket } = (await verify(SANDBOX_OTP)).data;
+	assert.equal((await open(ticket))?.until, START + 7 * DAY);
+	const [masked] = subscriptions.keys();
+	assert.ok(
+		!JSON.stringify(await open(ticket)).includes(masked),
+		"the ticket doesn't hold the phone number, not even masked",
+	);
+
+	const refresh = async () =>
+		(await ask("/subscription/refresh", { ticket })).data;
+	mock.timers.setTime(START + 8 * DAY);
+	assert.equal(
+		(await open((await refresh()).ticket))?.until,
+		START + 15 * DAY,
+		"an ended ticket can still be renewed",
+	);
+	subscriptions.set(masked, "PENDING CHARGE.");
+	assert.deepEqual(await refresh(), { status: "pending" });
+	subscriptions.set(masked, "REGISTERED.");
+	assert.deepEqual((await ask("/subscription/cancel", { ticket })).data, {
+		status: "ended",
+	});
+	assert.deepEqual(await refresh(), { status: "ended" });
+});
+
+test("a number without balance gets no open course", async (t) => {
+	const { ask, open } = await setup(t);
+	const { data } = await ask("/subscription/request-otp", {
+		phone: "01612345000",
+	});
+	const answer = await ask("/subscription/verify-otp", {
+		referenceNo: data.referenceNo,
+		otp: SANDBOX_OTP,
+	});
+	assert.equal((await open(answer.data.ticket))?.until, START);
+});
+
+test("wrong numbers and tickets are refused", async (t) => {
+	const { ask } = await setup(t);
+	const request = async (phone: string) =>
+		(await ask("/subscription/request-otp", { phone })).code;
+	assert.equal(await request("12345"), "phone");
+	assert.equal(await request("01712345678"), "refused", "Grameenphone");
+	const refresh = await ask("/subscription/refresh", { ticket: "x.y" });
+	assert.equal(refresh.code, "no-ticket");
+});
+
+test("one number doesn't get SMS after SMS", async (t) => {
+	const { ask } = await setup(t);
+	const request = (ip: string) =>
+		ask("/subscription/request-otp", { phone: "01887654321" }, ip);
+	for (let attempt = 0; attempt < 3; attempt += 1) {
+		assert.ok((await request(`7.7.7.${attempt}`)).data.referenceNo);
+	}
+	const answer = await request("7.7.7.9");
+	assert.deepEqual([answer.status, answer.code], [429, "slow-down"]);
+});

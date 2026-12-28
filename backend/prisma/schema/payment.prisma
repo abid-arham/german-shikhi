@@ -1,0 +1,29 @@
+/// One bKash payment and the ticket it bought.
+model Payment {
+  id String @id @default(uuid())
+
+  status PaymentStatus @default(PENDING)
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("BDT")
+
+  merchantInvoiceNumber String  @unique
+  bkashPaymentId        String  @unique
+  bkashTrxId            String? @unique
+
+  /// Last four digits of the number that paid. The full number isn't kept.
+  payerLastDigits String?
+
+  /// End of the ticket the customer already had, so its days left are kept.
+  validAfter DateTime?
+  validUntil DateTime?
+
+  /// How many times the ticket was handed out, so one payment can't open many phones.
+  handedOut Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@map("payments")
+}

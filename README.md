@@ -18,26 +18,54 @@ In a lesson you see a picture, the German and the Bangla meaning, and can hear t
 
 Set your exam date and the home screen shows how many lessons a day you need. There's a searchable word book, and a sign you can share when you pass a town.
 
-Every German text the app speaks, including the story, the letters and the numbers 0 to 99, has a recording in `audio/`. If one can't play, the phone's own German voice reads it, and if there's none the text is shown. The site can be installed on a phone, and a town you've opened keeps working without internet.
+Every German text the app speaks, including the story, the letters and the numbers 0 to 99, has a recording in `frontend/public/audio/`. If one can't play, the phone's own German voice reads it, and if there's none the text is shown. The site can be installed on a phone, and a town you've opened keeps working without internet.
+
+## How it's organised
+
+| Folder | What it does |
+|---|---|
+| [frontend/](frontend/) | The course: TypeScript, built with Vite, published on GitHub Pages |
+| [backend/](backend/) | Takes payments and signs tickets: Express, Prisma, PostgreSQL |
+| [docs/](docs/) | The course framework and the product plan |
+
+Both halves are split into modules in `src/app/module/`, one folder per part of the product. The files in a module are named after their job:
+
+| File | Holds |
+|---|---|
+| `<name>.interface.ts` | Its types |
+| `<name>.data.ts` | Its texts, words and questions (frontend) |
+| `<name>.validation.ts` | What a request must look like (backend) |
+| `<name>.service.ts` | Its rules |
+| `<name>.page.ts` | What it shows (frontend) |
+| `<name>.controller.ts` | How it answers a request (backend) |
+| `<name>.route.ts` | Its addresses |
+
+Next to `module/`, `config/` has the settings, `lib/` the connections to the outside (storage, sound, bKash, database), `utils/` small helpers, and `components/` (frontend) or `middleware/` (backend) what the modules share.
 
 ## Run it
 
+You need Node 24 or later, and Docker for the payment part.
+
 ```bash
-npm run dev   # serves the page on http://localhost:8000 (npm start does the same)
-npm test      # checks the course rules, that every question can be answered and that every text has its recording
+npm run setup     # once: installs both halves
+npm run dev       # the course on http://localhost:5173, free for everyone
+npm run dev:pay   # the same with payments switched on, using stand-ins for bKash and bdapps
+npm test          # both halves; the backend's tests need its database, which this starts
 ```
 
-No install step: it's plain HTML and JavaScript, so it needs no build.
+After changing a German text, record it with `frontend/tools/make-audio.py` (the file explains how).
 
-After changing a German text, run `tools/make-audio.py` to record it (the file explains how).
+## Publish it
+
+A push to `main` builds `frontend/` and publishes it, see [.github/workflows/pages.yml](.github/workflows/pages.yml). In the repository settings, Pages must be set to **GitHub Actions**.
 
 ## Payment
 
-The whole course is free for now. The lock and the payment server (bKash and bdapps) are built but switched off until the accounts exist: see [server/README.md](server/README.md). `npm run dev:pay` tries out buying a ticket on your computer with a stand-in for bKash.
+The whole course is free for now. Payment through Robi or Cirkle phone balance (৳5.56 a day, bdapps) and bKash (৳150 for 30 days) is built but switched off until the accounts exist: see [backend/README.md](backend/README.md).
 
 ## Voices and fonts
 
-The voices are computer-made. Man: [Thorsten-Voice](https://www.thorsten-voice.de/) (CC0) with [Piper](https://github.com/rhasspy/piper). Woman: speaker p229 of the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) (CC BY 4.0) with [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (CC BY 4.0). Fonts: Baloo Da 2 and Barlow, both under the Open Font License (see `fonts/`).
+The voices are computer-made. Man: [Thorsten-Voice](https://www.thorsten-voice.de/) (CC0) with [Piper](https://github.com/rhasspy/piper). Woman: speaker p229 of the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) (CC BY 4.0) with [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (CC BY 4.0). Fonts: Baloo Da 2 and Barlow, both under the Open Font License (see `frontend/public/fonts/`).
 
 ## Plan
 
