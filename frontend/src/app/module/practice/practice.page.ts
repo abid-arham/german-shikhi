@@ -5,6 +5,9 @@ import { setLayout, show } from "../../lib/screen";
 import type { TIconName } from "../../utils/dom";
 import { h, icon } from "../../utils/dom";
 import { toBangla } from "../../utils/format";
+import { CHATS } from "../chat/chat.data";
+import type { IChat } from "../chat/chat.interface";
+import { ChatPage } from "../chat/chat.page";
 import { GAMES } from "../game/game.data";
 import type { IGame, TGameId } from "../game/game.interface";
 import { GamePage } from "../game/game.page";
@@ -13,6 +16,7 @@ import { GRAMMAR } from "../grammar/grammar.data";
 import type { IGrammarLesson } from "../grammar/grammar.interface";
 import { InsightPage } from "../insight/insight.page";
 import { JourneyService } from "../journey/journey.service";
+import { LEVELS } from "../level/level.data";
 import { LevelService } from "../level/level.service";
 import { STORIES } from "../story/story.data";
 import type { IStory } from "../story/story.interface";
@@ -48,12 +52,39 @@ const gameRows = () =>
 		);
 	});
 
-const storyRow = ({ pic, title }: IStory, level: number) => {
+/** Chats and episodes of a level open once its lessons are done. The first ones are always open. */
+const isOpen = (level: number, done: boolean) => {
 	const current = LevelService.getLevel(level);
+	return level === 0 || done || (current.open && current.story);
+};
+
+const chatRow = ({ pic, title }: IChat, level: number) => {
+	const done = LevelService.isTaskDone(level, "chat");
+	return taskRow(`${pic} ${LEVELS[level].town}: ${title}`, {
+		done,
+		open: isOpen(level, done),
+		again: true,
+		onclick: () => ChatPage.startChat(level),
+	});
+};
+
+const chatList = () =>
+	h(
+		"section",
+		{ className: "list" },
+		h("h2", { textContent: "রিনার সঙ্গে আলাপ" }),
+		h("p", {
+			className: "small",
+			textContent: "রিনা জার্মানে কথা বলবেন, আপনি ঠিক উত্তরটা বেছে নেবেন।",
+		}),
+		...CHATS.map(chatRow),
+	);
+
+const storyRow = ({ pic, title }: IStory, level: number) => {
 	const done = LevelService.isTaskDone(level, "story");
 	return taskRow(`${pic} ${toBangla(level + 1)}. ${title}`, {
 		done,
-		open: level === 0 || done || (current.open && current.story),
+		open: isOpen(level, done),
 		again: true,
 		onclick: () => StoryPage.startStory(level, JourneyService.startNextStep),
 	});
@@ -120,6 +151,7 @@ const renderPractice = () => {
 		h(
 			"div",
 			{ className: "side" },
+			chatList(),
 			storyList(),
 			InsightPage.mockCard(),
 			InsightPage.missedCard(),

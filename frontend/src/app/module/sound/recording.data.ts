@@ -1,4 +1,5 @@
 import { numberInGerman } from "../../utils/number";
+import { CHATS } from "../chat/chat.data";
 import { EXAM } from "../exam/exam.data";
 import { GRAMMAR } from "../grammar/grammar.data";
 import { LEVELS, WORDS } from "../level/level.data";
@@ -38,6 +39,12 @@ const recordings: TRecording[] = [
 	),
 	...STORIES.flatMap((story) => story.lines).map(
 		([speaker, text]): TRecording => [text, speaker === RINA ? "F" : "M"],
+	),
+	...CHATS.flatMap((chat) => chat.turns).flatMap(
+		({ rina, reply }): TRecording[] => [
+			[rina[0], "F"],
+			[reply[0], "M"],
+		],
 	),
 	...GRAMMAR.flatMap((lesson) => lesson.points)
 		.flatMap((point) => point.ex ?? [])

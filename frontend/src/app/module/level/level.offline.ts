@@ -1,4 +1,5 @@
 import { audioName } from "../../utils/audioName";
+import { CHATS } from "../chat/chat.data";
 import { EXAM } from "../exam/exam.data";
 import { GRAMMAR } from "../grammar/grammar.data";
 import { STORIES } from "../story/story.data";
@@ -11,6 +12,10 @@ const textsOf = (level: number) => [
 	...LevelService.getLevel(level).words.map((word) => word.de),
 	...LEVELS[level].sentences.map(([german]) => german),
 	...STORIES[level].lines.map(([, german]) => german),
+	...(CHATS[level]?.turns ?? []).flatMap(({ rina, reply }) => [
+		rina[0],
+		reply[0],
+	]),
 	...GRAMMAR[level].points
 		.flatMap((point) => point.ex ?? [])
 		.map(([german]) => german),

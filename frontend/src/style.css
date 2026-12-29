@@ -153,9 +153,10 @@ button:active,
 	outline: 3px solid var(--ink);
 	outline-offset: 2px;
 }
-main:focus-visible {
+main:focus-visible,
+.list:focus-visible {
 	outline: none;
-} /* focus moves here only so screen readers start at the top */
+} /* focus moves to these only for screen readers, not to press them */
 button.main,
 .button.main {
 	background: var(--sign);
@@ -757,7 +758,7 @@ summary {
 	color: var(--road);
 }
 
-/* Stories */
+/* Stories and chats */
 .talk {
 	display: flex;
 	flex-direction: column;
@@ -771,7 +772,7 @@ summary {
 	max-width: 88%;
 	animation: arrive 0.25s ease-out both;
 }
-.turn.rina {
+.turn.own {
 	align-self: flex-end;
 	align-items: flex-end;
 }
@@ -799,7 +800,7 @@ summary {
 		system-ui,
 		sans-serif;
 }
-.rina .bubble {
+.own .bubble {
 	background: var(--road);
 	border-color: var(--road);
 	color: #fff;

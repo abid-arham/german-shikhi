@@ -34,6 +34,9 @@ export type TTaskId =
 	| "exam"
 	| "test";
 
+/** Everything that is ticked off per level. The chat isn't one of the level's own tasks. */
+export type TActivityId = TTaskId | "chat";
+
 /** What a level asks after its lessons. */
 export interface ITask {
 	id: TTaskId;
