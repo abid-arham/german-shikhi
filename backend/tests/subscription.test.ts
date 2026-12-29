@@ -70,3 +70,42 @@ test("one number doesn't get SMS after SMS", async (t) => {
 	const answer = await request("7.7.7.9");
 	assert.deepEqual([answer.status, answer.code], [429, "slow-down"]);
 });
+
+test("a message from bdapps is accepted, but opens and ends nothing", async (t) => {
+	const { url, ask, subscriptions } = await setup(t);
+	const log = mock.method(console, "log", () => {});
+	const { data: sent } = await ask("/subscription/request-otp", {
+		phone: "01812345678",
+	});
+	const { data } = await ask("/subscription/verify-otp", {
+		referenceNo: sent.referenceNo,
+		otp: SANDBOX_OTP,
+	});
+	const [masked] = subscriptions.keys();
+	const notify = async (body: string, type = "application/json") => {
+		const response = await fetch(`${url}/api/v1/bdapps/subscription`, {
+			method: "POST",
+			headers: { "Content-Type": type },
+			body,
+		});
+		assert.equal(response.status, 200);
+		assert.equal((await response.json()).statusCode, "S1000");
+	};
+
+	await notify(
+		JSON.stringify({ subscriberId: masked, status: "UNREGISTERED" }),
+	);
+	const refresh = await ask("/subscription/refresh", { ticket: data.ticket });
+	assert.equal(refresh.data.status, "active");
+
+	await notify(JSON.stringify({ status: "8801812345678\nmade up" }));
+	await notify("status=REGISTERED", "application/x-www-form-urlencoded");
+	assert.deepEqual(
+		log.mock.calls.map((call) => call.arguments[0]),
+		[
+			"bdapps notification: UNREGISTERED",
+			"bdapps notification: no status",
+			"bdapps notification: no status",
+		],
+	);
+});

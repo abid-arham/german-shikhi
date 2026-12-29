@@ -8,6 +8,7 @@ import httpStatus from "http-status";
 import config from "./app/config";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { notFound } from "./app/middleware/notFound";
+import { BdappsRoutes } from "./app/module/bdapps/bdapps.route";
 import { PaymentRoutes } from "./app/module/payment/payment.route";
 import { SubscriptionRoutes } from "./app/module/subscription/subscription.route";
 
@@ -23,6 +24,9 @@ app.use((_req, res, next) => {
 	res.set("Cache-Control", "no-store"); // answers hold tickets
 	next();
 });
+
+// Always there: bdapps wants the address before it gives out the login.
+app.use("/api/v1/bdapps", BdappsRoutes);
 
 // Only the ways to pay that have been set up exist.
 if (config.bkash_base_url) {

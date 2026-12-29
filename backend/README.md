@@ -66,7 +66,7 @@ It prints a link that opens the course for 30 days. Don't post a gift link publi
 
 ## Start selling
 
-1. **Get the accounts.** bKash: a merchant account with Tokenized Checkout, which gives a username, password, app key and app secret. bdapps: a Pro app with the subscription and OTP APIs, which gives an app ID and password. The price approved there must match `daily_price` in `frontend/src/app/config/index.ts`.
+1. **Get the accounts.** bKash: a merchant account with Tokenized Checkout, which gives a username, password, app key and app secret. bdapps: a Pro app with the subscription and OTP APIs, which gives an app ID and password. The price approved there must match `daily_price` in `frontend/src/app/config/index.ts`. In its form, the subscription notification URL is `https://<server address>/api/v1/bdapps/subscription`. It only confirms and logs the message, since anyone could send one. The SMS and USSD addresses aren't used.
 2. **Get a server** with Docker, 1 GB of memory and 2 GB of swap, and point a name such as `api.anyosys.com` at it. On it, clone this repo and run `./deploy/start.sh`. That starts the backend, a PostgreSQL database and Caddy, which gets the HTTPS certificate. To update it later: `git pull && ./deploy/start.sh`. Back the database up: it holds the payments.
 3. **Fill in the settings** in `deploy/.env` on that server, which the first start makes, then run `./deploy/start.sh` again. They must never go into this repo. Leave out bKash or bdapps if you don't use it: its addresses then don't exist.
 4. **Test** with bKash's sandbox (`https://tokenized.sandbox.bka.sh/v2/tokenized-checkout`) and a bdapps test number.
