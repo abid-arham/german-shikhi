@@ -68,6 +68,25 @@ const chatRow = ({ pic, title }: IChat, level: number) => {
 	});
 };
 
+/** The open rows and the next one. The rest are folded away. */
+const foldLocked = (rows: HTMLButtonElement[], unit: string) => {
+	const shown = rows.filter((row) => !row.disabled).length + 1;
+	const hidden = rows.slice(shown);
+	return [
+		...rows.slice(0, shown),
+		hidden.length
+			? h(
+					"details",
+					{},
+					h("summary", {
+						textContent: `আরও ${toBangla(hidden.length)}টি ${unit}`,
+					}),
+					h("div", { className: "list inside" }, ...hidden),
+				)
+			: null,
+	];
+};
+
 const chatList = () =>
 	h(
 		"section",
@@ -75,9 +94,10 @@ const chatList = () =>
 		h("h2", { textContent: "রিনার সঙ্গে আলাপ" }),
 		h("p", {
 			className: "small",
-			textContent: "রিনা জার্মানে কথা বলবেন, আপনি ঠিক উত্তরটা বেছে নেবেন।",
+			textContent:
+				"রিনা জার্মানে কথা বলবেন, আপনি উত্তর বেছে নেবেন। প্রতিটি শহরের পাঠ শেষ করলে সেখানকার আলাপ খোলে।",
 		}),
-		...CHATS.map(chatRow),
+		...foldLocked(CHATS.map(chatRow), "আলাপ"),
 	);
 
 const storyRow = ({ pic, title }: IStory, level: number) => {
@@ -90,11 +110,8 @@ const storyRow = ({ pic, title }: IStory, level: number) => {
 	});
 };
 
-const storyList = () => {
-	const rows = STORIES.map(storyRow);
-	const shown = rows.filter((row) => !row.disabled).length + 1; // the open episodes and the next one
-	const hidden = rows.slice(shown);
-	return h(
+const storyList = () =>
+	h(
 		"section",
 		{ className: "list" },
 		h("h2", { textContent: "গল্প: রিনার স্যুটকেস" }),
@@ -102,19 +119,8 @@ const storyList = () => {
 			className: "small",
 			textContent: "প্রতিটি শহরের পাঠ শেষ করলে সেখানকার পর্ব খোলে।",
 		}),
-		...rows.slice(0, shown),
-		hidden.length
-			? h(
-					"details",
-					{},
-					h("summary", {
-						textContent: `আরও ${toBangla(hidden.length)}টি পর্ব`,
-					}),
-					h("div", { className: "list inside" }, ...hidden),
-				)
-			: null,
+		...foldLocked(STORIES.map(storyRow), "পর্ব"),
 	);
-};
 
 const grammarRow = ({ title }: IGrammarLesson, level: number) => {
 	const done = LevelService.isTaskDone(level, "grammar");

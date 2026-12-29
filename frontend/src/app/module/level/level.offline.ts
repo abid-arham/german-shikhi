@@ -12,10 +12,7 @@ const textsOf = (level: number) => [
 	...LevelService.getLevel(level).words.map((word) => word.de),
 	...LEVELS[level].sentences.map(([german]) => german),
 	...STORIES[level].lines.map(([, german]) => german),
-	...(CHATS[level]?.turns ?? []).flatMap(({ rina, reply }) => [
-		rina[0],
-		reply[0],
-	]),
+	...CHATS[level].turns.flatMap(({ rina, reply }) => [rina[0], reply[0]]),
 	...GRAMMAR[level].points
 		.flatMap((point) => point.ex ?? [])
 		.map(([german]) => german),
