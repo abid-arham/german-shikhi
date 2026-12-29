@@ -2,7 +2,7 @@
 
 German for Bangla speakers, built around the Goethe A1 exam. Everything is explained in simple Bangla.
 
-**Try it:** https://abid-arham.github.io/german-shikhi/
+**Try it:** https://germanshikhi.anyosys.com/
 
 ## What works now
 
