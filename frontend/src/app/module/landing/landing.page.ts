@@ -10,7 +10,6 @@ import { isNewLearner } from "../../lib/store";
 import { articleOf } from "../../utils/article";
 import type { TChild } from "../../utils/dom";
 import { button, foldedAnswer, h, icon, statusBox } from "../../utils/dom";
-import { toBangla, toTaka } from "../../utils/format";
 import { EXAM } from "../exam/exam.data";
 import { ExamService } from "../exam/exam.service";
 import { JourneyMap } from "../journey/journey.map";
@@ -199,24 +198,20 @@ const howSection = () =>
 		JourneyMap.routeMap(),
 	);
 
-const priceNote = () => {
-	if (!TicketService.isSelling()) {
-		return "পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে, কার্ড বা ফোন নম্বর কিছুই লাগে না।";
-	}
-	return TicketService.canPayWith("bkash")
-		? `অন্য নম্বর হলে বা দিনে দিনে দিতে না চাইলে bKash-এ ${toTaka(config.ticket_price)}, ${toBangla(config.ticket_days)} দিনের জন্য।`
-		: null;
-};
-
 const priceSection = (goToSignUp: () => void) => {
 	const action = SubscriptionPage.isOffered()
 		? button("সাবস্ক্রাইব করুন", goToSignUp, { className: "main" })
 		: startButton();
-	const note = priceNote();
 	return section(
 		"একটি সাবস্ক্রিপশন, পুরো কোর্স",
 		"cost",
-		note ? h("p", { className: "note", textContent: note }) : null,
+		TicketService.isSelling()
+			? null
+			: h("p", {
+					className: "note",
+					textContent:
+						"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে, কার্ড বা ফোন নম্বর কিছুই লাগে না।",
+				}),
 		SubscriptionPage.priceCard(action),
 		h("a", { href: "#plan", textContent: "প্ল্যানের বিস্তারিত" }),
 	);

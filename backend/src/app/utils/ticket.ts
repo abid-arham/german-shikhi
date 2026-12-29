@@ -4,8 +4,6 @@ import config from "../config";
 export interface ITicket {
 	/** When it ends, in milliseconds. */
 	until: number;
-	/** bKash transaction id, for a paid ticket. */
-	trx?: string;
 	/** Our subscriber id, for a Robi or Cirkle subscription. */
 	sub?: string;
 	/** Set on a gift. */

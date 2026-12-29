@@ -22,12 +22,9 @@ test("the word of the day stays all day and changes at midnight", () => {
 	assert.notEqual(at(5, 23), at(6, 0));
 });
 
-test("the cost estimate leaves time for mock exams and rounds tickets up", () => {
+test("the cost estimate leaves time for mock exams", () => {
 	assert.deepEqual(PlanService.estimateCost(130, 2), {
 		days: 79,
-		daily: 439,
-		tickets: 3,
-		once: 450,
+		price: 439,
 	});
-	assert.equal(PlanService.estimateCost(0, 1).tickets, 1);
 });

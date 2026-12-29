@@ -1,6 +1,6 @@
 import config from "../../config";
 import type { TIconName } from "../../utils/dom";
-import { toBangla, toTaka } from "../../utils/format";
+import { toTaka } from "../../utils/format";
 
 /** The numbers that can subscribe. Airtel's 016 numbers became Cirkle in August 2026. */
 export const OPERATORS = "Robi বা Cirkle";
@@ -32,7 +32,7 @@ export const SUBSCRIPTION_QUESTIONS: [question: string, answer: string][] = [
 	],
 	[
 		"কোন নম্বর দিয়ে সাবস্ক্রাইব করা যায়?",
-		`শুধু ${OPERATORS} নম্বর দিয়ে। Airtel এখন Cirkle, তাই পুরোনো Airtel নম্বরও চলবে। অন্য নম্বর হলে bKash-এ ${toBangla(config.ticket_days)} দিনের টিকিট ${toTaka(config.ticket_price)}।`,
+		`শুধু ${OPERATORS} নম্বর দিয়ে। Airtel এখন Cirkle, তাই পুরোনো Airtel নম্বরও চলবে। অন্য অপারেটরের নম্বর দিয়ে এখন নেওয়া যায় না।`,
 	],
 	[
 		"সাবস্ক্রিপশন কীভাবে বন্ধ করব?",

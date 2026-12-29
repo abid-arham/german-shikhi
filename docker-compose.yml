@@ -1,5 +1,5 @@
 # The whole app on this computer: docker compose up, then open http://localhost:8080
-# Only this computer can reach it. Payments are on, with stand-ins for bKash and bdapps.
+# Only this computer can reach it. Payments are on, with a stand-in for bdapps.
 name: german-shikhi
 
 services:
@@ -13,7 +13,6 @@ services:
     ports:
       - "127.0.0.1:8080:8080" # the course
       - "127.0.0.1:8081:8081" # the backend
-      - "127.0.0.1:8082:8082" # the stand-in for bKash's payment page
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:8080').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 3s

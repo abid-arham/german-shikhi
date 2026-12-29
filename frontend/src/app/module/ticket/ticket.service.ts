@@ -1,5 +1,4 @@
 import config from "../../config";
-import type { TPayWay } from "../../config/config.interface";
 import { go } from "../../lib/router";
 import { save, state } from "../../lib/store";
 import { DAY } from "../../utils/date";
@@ -15,9 +14,7 @@ const loadTicket = async () => {
 const getTicket = () => ticket;
 
 /** Whether anything is for sale yet. Until then the course is open to everyone. */
-const isSelling = () => config.pay_ways.length > 0;
-
-const canPayWith = (way: TPayWay) => config.pay_ways.includes(way);
+const isSelling = () => config.is_selling;
 
 const isPaid = () =>
 	!isSelling() || (ticket !== null && ticket.until > Date.now());
@@ -55,7 +52,6 @@ export const TicketService = {
 	loadTicket,
 	getTicket,
 	isSelling,
-	canPayWith,
 	isPaid,
 	daysLeft,
 	needsTicket,

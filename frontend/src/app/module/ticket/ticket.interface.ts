@@ -2,8 +2,6 @@
 export interface ITicket {
 	/** When it ends. */
 	until: number;
-	/** bKash transaction id, for a paid ticket. */
-	trx?: string;
 	/** Subscriber id, for a Robi or Cirkle subscription. */
 	sub?: string;
 	/** Set on a gift. */
@@ -16,13 +14,4 @@ export interface ITicketAnswer {
 }
 
 /** How the learner got to the plan page, as in #pay-done. */
-export type TPayNote =
-	| "more"
-	| "done"
-	| "stopped"
-	| "cancel"
-	| "failed"
-	| "wait"
-	| "ended"
-	| "broken"
-	| "phones";
+export type TPayNote = "more" | "done" | "stopped" | "ended" | "broken";

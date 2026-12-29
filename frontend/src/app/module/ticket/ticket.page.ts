@@ -20,18 +20,18 @@ const ticketNote = () => {
 		className: "note",
 		href: "#plan",
 		textContent: isPaid
-			? `টিকিটের আর ${toBangla(TicketService.daysLeft())} দিন বাকি। এখন নবায়ন করলেও বাকি দিনগুলো থাকবে।`
-			: "আপনার টিকিটের মেয়াদ শেষ। শেখা শব্দ ঝালাই করতে পারবেন, নতুন পাঠের জন্য টিকিট নিন।",
+			? `টিকিটের আর ${toBangla(TicketService.daysLeft())} দিন বাকি।`
+			: "আপনার টিকিটের মেয়াদ শেষ। শেখা শব্দ ঝালাই করতে পারবেন, নতুন পাঠের জন্য সাবস্ক্রাইব করুন।",
 	});
 };
 
-/** Keeps a ticket that was just bought or brought back, and says so. */
+/** Keeps the ticket of a subscription that was just started or signed in to, and says so. */
 const openTicket = async (text: string) => {
 	await TicketService.keepTicket(text);
 	go(TicketService.isPaid() ? "#pay-done" : "#plan");
 };
 
-/** A link with a ticket in it: back from paying, or a gift. The ticket shouldn't stay in the address. */
+/** A gift link, with a ticket in it. The ticket shouldn't stay in the address. */
 const renderTicketLink = (text: string) => {
 	const open = async () => {
 		const ticket = await TicketService.keepTicket(text);

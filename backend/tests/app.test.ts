@@ -5,13 +5,13 @@ import { setup } from "./setup";
 test("wrong requests get the right status", async (t) => {
 	const { url, ask } = await setup(t);
 	assert.equal((await ask("/nothing", {})).status, 404);
-	const empty = await ask("/payment/restore", {});
-	assert.deepEqual([empty.status, empty.code], [400, "not-found"]);
-	const long = await ask("/payment/restore", { trxId: "x".repeat(5000) });
+	const empty = await ask("/subscription/refresh", {});
+	assert.deepEqual([empty.status, empty.code], [400, "no-ticket"]);
+	const long = await ask("/subscription/refresh", { ticket: "x".repeat(5000) });
 	assert.equal(long.status, 413);
 
 	const post = (type: string, body: string) =>
-		fetch(`${url}/api/v1/payment/restore`, {
+		fetch(`${url}/api/v1/subscription/refresh`, {
 			method: "POST",
 			headers: { "Content-Type": type },
 			body,

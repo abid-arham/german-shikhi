@@ -1061,10 +1061,7 @@ a {
 	color: var(--road);
 }
 
-/* Prices for Robi and Cirkle numbers, and bKash */
-.fares .fare + .fare {
-	border-top: 1px solid var(--line);
-}
+/* The price for Robi and Cirkle numbers */
 .fares .fare b {
 	font-size: 2.3rem;
 	line-height: 1.15;

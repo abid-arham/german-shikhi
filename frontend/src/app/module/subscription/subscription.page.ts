@@ -14,8 +14,7 @@ import { SubscriptionService } from "./subscription.service";
 
 const PRICE_LINE = `দিনে ${DAILY_PRICE} (${TAX_NOTE})`;
 
-const isOffered = () =>
-	TicketService.canPayWith("bdapps") && !TicketService.isPaid();
+const isOffered = () => TicketService.isSelling() && !TicketService.isPaid();
 
 /** Second step: the code from the SMS. Opens the course. */
 const otpForm = (referenceNo: string, answer: HTMLElement) => {
@@ -113,7 +112,7 @@ const priceStrip = () =>
 		{ className: "price-strip" },
 		icon("phone"),
 		h("span", {
-			textContent: TicketService.canPayWith("bdapps")
+			textContent: TicketService.isSelling()
 				? `Robi ও Cirkle-এ ${PRICE_LINE} · পুরো কোর্স`
 				: `এখন বিনা মূল্যে। পরে Robi ও Cirkle-এ ${PRICE_LINE}`,
 		}),

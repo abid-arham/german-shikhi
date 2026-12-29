@@ -1,11 +1,9 @@
-// Tries out buying the course on this computer, before there's a bKash or bdapps account: npm run dev:pay or docker compose up
-// The app and the backend are the real ones. Only bKash and bdapps are stand-ins.
+// Tries out buying the course on this computer, before there's a bdapps account: npm run dev:pay or docker compose up
+// The app and the backend are the real ones. Only bdapps is a stand-in.
 import { execFileSync, spawn } from "node:child_process";
 import path from "node:path";
 import { createTicketKeys } from "../src/app/utils/ticketKeys";
 import { BDAPPS_LOGIN, createBdappsSandbox, SANDBOX_OTP } from "./bdapps";
-import { BKASH_LOGIN, createBkashSandbox } from "./bkash";
-import { SANDBOX_WALLET } from "./bkash.page";
 import config from "./config";
 import { prepareDatabase } from "./database";
 import { listen } from "./listen";
@@ -18,7 +16,7 @@ const startFrontend = (publicKey: string) => {
 	const env = {
 		...process.env,
 		VITE_API_URL: BACKEND_URL,
-		VITE_PAY_WAYS: "bkash,bdapps",
+		VITE_PAY_WAYS: "bdapps",
 		VITE_TICKET_PUBLIC_KEY: publicKey,
 	};
 	// Docker shows the files that would be published. Otherwise changes in the code show at once.
@@ -48,7 +46,6 @@ const startFrontend = (publicKey: string) => {
 
 const main = async () => {
 	const databaseUrl = prepareDatabase(config.database_name);
-	const bkash = await listen(createBkashSandbox().app, config.bkash_port);
 	const bdapps = await listen(createBdappsSandbox().app, config.bdapps_port);
 	const { privateKey, publicKey } = await createTicketKeys();
 
@@ -56,10 +53,7 @@ const main = async () => {
 		PORT: String(config.backend_port),
 		DATABASE_URL: databaseUrl,
 		FRONTEND_URL,
-		BACKEND_URL,
 		TICKET_PRIVATE_KEY: privateKey,
-		BKASH_BASE_URL: bkash.url,
-		...BKASH_LOGIN,
 		BDAPPS_BASE_URL: bdapps.url,
 		...BDAPPS_LOGIN,
 	});
@@ -67,9 +61,8 @@ const main = async () => {
 	startFrontend(publicKey);
 
 	console.log(`
-Open ${FRONTEND_URL}#plan and buy a ticket. No real money, no real bKash, no SMS.
-  Robi or Cirkle: any 018 or 016 number, and the code ${SANDBOX_OTP}. Ending in 000: no balance.
-  bKash:          choose on the test page what happens. To bring a ticket back, use its TrxID and ${SANDBOX_WALLET.slice(-4)}.
+Open ${FRONTEND_URL}#plan and subscribe. No real money, no SMS.
+  Use any 018 or 016 number, and the code ${SANDBOX_OTP}. Ending in 000: no balance.
 Tickets from an earlier start don't open: every start has a new signing key. Ctrl+C stops everything.
 `);
 };

@@ -5,8 +5,8 @@ import { setup } from "./setup";
 test("a ticket opens only with our signature", async (t) => {
 	const { open } = await setup(t);
 	const { ticketUtils } = await import("../src/app/utils/ticket");
-	const good = await ticketUtils.signTicket({ until: 5, trx: "X" });
-	assert.deepEqual(await open(good), { until: 5, trx: "X" });
+	const good = await ticketUtils.signTicket({ until: 5, sub: "X" });
+	assert.deepEqual(await open(good), { until: 5, sub: "X" });
 
 	const [, signature] = good.split(".");
 	const forged = Buffer.from('{"until":9e15}').toString("base64url");

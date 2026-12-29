@@ -9,7 +9,6 @@ import config from "./app/config";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { notFound } from "./app/middleware/notFound";
 import { BdappsRoutes } from "./app/module/bdapps/bdapps.route";
-import { PaymentRoutes } from "./app/module/payment/payment.route";
 import { SubscriptionRoutes } from "./app/module/subscription/subscription.route";
 
 const app: Application = express();
@@ -28,10 +27,7 @@ app.use((_req, res, next) => {
 // Always there: bdapps wants the address before it gives out the login.
 app.use("/api/v1/bdapps", BdappsRoutes);
 
-// Only the ways to pay that have been set up exist.
-if (config.bkash_base_url) {
-	app.use("/api/v1/payment", PaymentRoutes);
-}
+// Exists only once the login is set.
 if (config.bdapps_app_id) {
 	app.use("/api/v1/subscription", SubscriptionRoutes);
 }

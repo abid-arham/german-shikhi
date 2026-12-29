@@ -1,13 +1,10 @@
 /** Short codes that the frontend explains to the learner in Bangla. */
 export type TErrorCode =
 	| "bad-request"
-	| "busy"
 	| "code"
-	| "ended"
 	| "no-ticket"
 	| "not-found"
 	| "phone"
-	| "phones"
 	| "refused"
 	| "server"
 	| "slow-down";

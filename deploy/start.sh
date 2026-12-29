@@ -22,13 +22,6 @@ if [ ! -f .env ]; then
 		# Signs the tickets. If it's lost, tickets already sold stop working.
 		TICKET_PRIVATE_KEY=$key
 
-		# bKash. Leave BKASH_BASE_URL empty to switch it off.
-		BKASH_BASE_URL=
-		BKASH_USERNAME=
-		BKASH_PASSWORD=
-		BKASH_APP_KEY=
-		BKASH_APP_SECRET=
-
 		# bdapps. Leave BDAPPS_APP_ID empty to switch it off.
 		BDAPPS_APP_ID=
 		BDAPPS_PASSWORD=

@@ -8,7 +8,6 @@ import { toBangla, toBanglaDate, toTaka } from "../../utils/format";
 import { MOCK_EXAM_DAYS } from "../journey/journey.constant";
 import { JourneyService } from "../journey/journey.service";
 import { LessonService } from "../lesson/lesson.service";
-import { PaymentPage } from "../payment/payment.page";
 import { DAILY_PRICE, TAX_NOTE } from "../subscription/subscription.data";
 import { SubscriptionPage } from "../subscription/subscription.page";
 import { PAY_NOTES } from "../ticket/ticket.data";
@@ -36,7 +35,7 @@ const newsOf = (note: string) => {
 	return news;
 };
 
-/** Both ways to pay and their prices. */
+/** The price, and who can pay it. */
 const fareCard = () =>
 	h(
 		"section",
@@ -61,17 +60,6 @@ const fareCard = () =>
 				),
 				h("p", { className: "operators", textContent: "Robi · Cirkle" }),
 			),
-			h(
-				"div",
-				{ className: "fare" },
-				h(
-					"div",
-					{},
-					h("b", { textContent: toTaka(config.ticket_price) }),
-					h("p", { textContent: `${toBangla(config.ticket_days)} দিন, একবারে` }),
-				),
-				h("p", { className: "operators", textContent: "bKash" }),
-			),
 		),
 	);
 
@@ -92,19 +80,6 @@ const contentsCard = () =>
 const PACES = [1, 2, 3, 5];
 const USUAL_PACE = 2;
 
-const costRow = (way: string, price: number, about: string) =>
-	h(
-		"li",
-		{},
-		h(
-			"span",
-			{},
-			h("b", { textContent: way }),
-			h("small", { textContent: about }),
-		),
-		h("strong", { textContent: toTaka(price) }),
-	);
-
 /** What the rest of the course costs at the learner's own pace. */
 const costCalculator = () => {
 	const lessonsLeft = JourneyService.countLessonsLeft();
@@ -115,21 +90,25 @@ const costCalculator = () => {
 			choice.className = isPicked ? "picked" : "soft";
 			choice.ariaPressed = String(isPicked);
 		}
-		const { days, daily, tickets, once } = PlanService.estimateCost(
-			lessonsLeft,
-			pace,
-		);
+		const { days, price } = PlanService.estimateCost(lessonsLeft, pace);
 		result.replaceChildren(
 			h("p", { textContent: `কোর্স শেষ হবে প্রায় ${toBangla(days)} দিনে।` }),
 			h(
 				"ul",
 				{ className: "costs" },
-				costRow(
-					"Robi · Cirkle",
-					daily,
-					`${toBangla(days)} দিন, দিনে ${DAILY_PRICE}`,
+				h(
+					"li",
+					{},
+					h(
+						"span",
+						{},
+						h("b", { textContent: "Robi · Cirkle" }),
+						h("small", {
+							textContent: `${toBangla(days)} দিন, দিনে ${DAILY_PRICE}`,
+						}),
+					),
+					h("strong", { textContent: toTaka(price) }),
 				),
-				costRow("bKash", once, `${toBangla(tickets)}টি টিকিট`),
 			),
 		);
 	};
@@ -155,48 +134,20 @@ const costCalculator = () => {
 	);
 };
 
-const paidDesk = (ticket: ITicket) => {
-	const answer = statusBox();
-	return [
+const giftCard = ({ until }: ITicket) =>
+	h(
+		"section",
+		{ className: "card list" },
+		h("h2", { textContent: "আপনার টিকিট" }),
 		h(
-			"section",
-			{ className: "card list" },
-			h("h2", { textContent: "আপনার টিকিট" }),
-			h(
-				"p",
-				{},
-				h("b", { textContent: `${toBanglaDate(ticket.until)} পর্যন্ত` }),
-				`, আর ${toBangla(TicketService.daysLeft())} দিন।`,
-			),
-			ticket.trx
-				? h("p", {
-						className: "small",
-						textContent: `TrxID: ${ticket.trx}। অন্য ফোনে টিকিট আনতে এটি লাগবে।`,
-					})
-				: null,
+			"p",
+			{},
+			h("b", { textContent: `${toBanglaDate(until)} পর্যন্ত` }),
+			`, আর ${toBangla(TicketService.daysLeft())} দিন।`,
 		),
-		...(TicketService.canPayWith("bkash")
-			? PaymentPage.payForm(answer, true)
-			: []),
-		answer,
-	];
-};
+	);
 
-const offerDesk = () => {
-	const answer = statusBox();
-	return [
-		TicketService.canPayWith("bdapps") ? SubscriptionPage.signUpCard() : null,
-		...(TicketService.canPayWith("bkash")
-			? [
-					...PaymentPage.payForm(answer),
-					answer,
-					PaymentPage.restoreForm(answer),
-				]
-			: []),
-	];
-};
-
-/** Where a ticket is bought, seen, stopped or brought back. */
+/** Where a subscription is started, seen or stopped, or a gift ticket is seen. */
 const ticketDesk = () => {
 	const ticket = TicketService.getTicket();
 	if (!TicketService.isSelling()) {
@@ -211,7 +162,11 @@ const ticketDesk = () => {
 	if (ticket?.sub) {
 		return SubscriptionPage.subscriptionDesk();
 	}
-	return ticket && TicketService.isPaid() ? paidDesk(ticket) : offerDesk();
+	return [
+		ticket && TicketService.isPaid()
+			? giftCard(ticket)
+			: SubscriptionPage.signUpCard(),
+	];
 };
 
 const installButton = () => {
@@ -230,7 +185,7 @@ const installButton = () => {
 };
 
 /** The plan: what it costs, what's in it, and what isn't. */
-const showPlan = (note = "", paymentId = "") => {
+const showPlan = (note: string) => {
 	const isPaid = TicketService.isPaid();
 	const isSelling = TicketService.isSelling();
 	const hasJustFinishedFirstLesson =
@@ -244,7 +199,6 @@ const showPlan = (note = "", paymentId = "") => {
 				: "এক টিকিটে Frankfurt থেকে Berlin",
 		}),
 		newsOf(note),
-		note === "wait" && paymentId ? PaymentPage.checkAgainLink(paymentId) : null,
 		h(
 			"div",
 			{ className: "side" },
@@ -270,7 +224,7 @@ const showPlan = (note = "", paymentId = "") => {
 		h(
 			"div",
 			{ className: "side" },
-			isSelling ? costCalculator() : null, // the forms to pay fill the first column
+			isSelling ? costCalculator() : null, // the sign-up fills the first column
 			h(
 				"section",
 				{ className: "list" },
@@ -286,12 +240,4 @@ const showPlan = (note = "", paymentId = "") => {
 	setLayout("columns");
 };
 
-const renderPlan = (note: string) => showPlan(note);
-
-/** "#pay-wait-12": the note, then maybe the payment it's about. */
-const renderPayment = (rest: string) => {
-	const [note, ...payment] = rest.split("-");
-	showPlan(note, payment.join("-"));
-};
-
-export const PlanPage = { renderPlan, renderPayment };
+export const PlanPage = { showPlan };

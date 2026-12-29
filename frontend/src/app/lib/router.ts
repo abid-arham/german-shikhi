@@ -15,7 +15,7 @@ export const useRoutes = (moduleRoutes: TRoutes) => {
 	}
 };
 
-/** "#pay-wait-12" is the page "pay" with "wait-12"; "#ticket=ab-c" is the page "ticket" with "ab-c". */
+/** "#pay-done" is the page "pay" with "done"; "#ticket=ab-c" is the page "ticket" with "ab-c". */
 const readAddress = () => {
 	const [, page = "", rest = ""] =
 		/^#?([a-z]*)[-=]?(.*)$/.exec(location.hash) ?? [];

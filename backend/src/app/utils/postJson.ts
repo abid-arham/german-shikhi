@@ -1,11 +1,7 @@
 const TIMEOUT = 30000;
 
-/** Sends JSON to bKash or bdapps and gives their answer. */
-export const postJson = async <T>(
-	url: string,
-	payload: object,
-	headers: Record<string, string> = {},
-): Promise<T> => {
+/** Sends JSON to bdapps and gives its answer. */
+export const postJson = async <T>(url: string, payload: object): Promise<T> => {
 	const response = await fetch(url, {
 		method: "POST",
 		redirect: "error",
@@ -13,7 +9,6 @@ export const postJson = async <T>(
 		headers: {
 			"Content-Type": "application/json",
 			Accept: "application/json",
-			...headers,
 		},
 		body: JSON.stringify(payload),
 	});

@@ -40,7 +40,7 @@ Both halves are split into modules in `src/app/module/`, one folder per part of 
 | `<name>.controller.ts` | How it answers a request (backend) |
 | `<name>.route.ts` | Its addresses |
 
-Next to `module/`, `config/` has the settings, `lib/` the connections to the outside (storage, sound, bKash, database), `utils/` small helpers, and `components/` (frontend) or `middleware/` (backend) what the modules share.
+Next to `module/`, `config/` has the settings, `lib/` the connections to the outside (storage, sound, bdapps, database), `utils/` small helpers, and `components/` (frontend) or `middleware/` (backend) what the modules share.
 
 ## Run it
 
@@ -50,14 +50,14 @@ Next to `module/`, `config/` has the settings, `lib/` the connections to the out
 docker compose up     # then open http://localhost:8080, Ctrl+C stops it
 ```
 
-It builds the latest code at every start, so after a change stop it and start it again. bKash and bdapps are stand-ins, no real money moves: [how to pay in the try-out](backend/README.md#try-it-without-accounts). Nothing is published, and only your computer can open it. `docker compose down` removes the containers and keeps the data.
+It builds the latest code at every start, so after a change stop it and start it again. bdapps is a stand-in, no real money moves: [how to pay in the try-out](backend/README.md#try-it-without-accounts). Nothing is published, and only your computer can open it. `docker compose down` removes the containers and keeps the data.
 
 **To work on the code** you need Node 24 or later, and Docker for the payment part. Changes to the course show in the browser at once.
 
 ```bash
 npm run setup     # once: installs both halves
 npm run dev       # the course on http://localhost:5173, free for everyone
-npm run dev:pay   # the same with payments switched on, using stand-ins for bKash and bdapps
+npm run dev:pay   # the same with payments switched on, using a stand-in for bdapps
 npm test          # both halves; the backend's tests need its database, which this starts
 ```
 
@@ -69,7 +69,7 @@ A push to `main` builds `frontend/` and publishes it, see [.github/workflows/pag
 
 ## Payment
 
-The whole course is free for now. Payment through Robi or Cirkle phone balance (৳5.56 a day, bdapps) and bKash (৳150 for 30 days) is built but switched off until the accounts exist: see [backend/README.md](backend/README.md).
+The whole course is free for now. Payment through Robi or Cirkle phone balance (৳5.56 a day, bdapps) is built but switched off until the account exists: see [backend/README.md](backend/README.md).
 
 ## Voices and fonts
 

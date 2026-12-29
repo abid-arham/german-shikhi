@@ -16,7 +16,7 @@ export class ApiError extends Error {
 	}
 }
 
-const TIMEOUT = 65000; // the backend itself waits up to 30 seconds for bKash, twice
+const TIMEOUT = 35000; // the backend itself waits up to 30 seconds for bdapps
 
 /** Sends a request to the backend and gives the `data` of its answer. A refusal is thrown as an ApiError. */
 export const postToApi = async <T>(
