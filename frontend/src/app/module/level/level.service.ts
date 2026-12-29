@@ -2,7 +2,12 @@ import { state } from "../../lib/store";
 import type { ICard } from "../lesson/lesson.interface";
 import { LessonService } from "../lesson/lesson.service";
 import { LEVELS, WORDS } from "./level.data";
-import type { ILevelState, IWord, TTaskId } from "./level.interface";
+import type {
+	ILevelState,
+	IWord,
+	TActivityId,
+	TTaskId,
+} from "./level.interface";
 
 /** Share of right answers that a level test needs. */
 const PASS_SHARE = 0.8;
@@ -50,11 +55,11 @@ const levelState = (
 const getLevel = (level: number) =>
 	levelState(level, WORDS, state.cards, state.done);
 
-const isTaskDone = (level: number, task: TTaskId) =>
+const isTaskDone = (level: number, task: TActivityId) =>
 	Boolean(state.done[`${level}:${task}`]);
 
 /** Marks a task as done. True if it wasn't done before. */
-const markDone = (level: number, task: TTaskId) => {
+const markDone = (level: number, task: TActivityId) => {
 	const isFirstTime = !isTaskDone(level, task);
 	state.done[`${level}:${task}`] = true;
 	return isFirstTime;

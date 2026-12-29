@@ -5,6 +5,9 @@ import { setLayout, show } from "../../lib/screen";
 import type { TIconName } from "../../utils/dom";
 import { h, icon } from "../../utils/dom";
 import { toBangla } from "../../utils/format";
+import { CHATS } from "../chat/chat.data";
+import type { IChat } from "../chat/chat.interface";
+import { ChatPage } from "../chat/chat.page";
 import { GAMES } from "../game/game.data";
 import type { IGame, TGameId } from "../game/game.interface";
 import { GamePage } from "../game/game.page";
@@ -13,6 +16,7 @@ import { GRAMMAR } from "../grammar/grammar.data";
 import type { IGrammarLesson } from "../grammar/grammar.interface";
 import { InsightPage } from "../insight/insight.page";
 import { JourneyService } from "../journey/journey.service";
+import { LEVELS } from "../level/level.data";
 import { LevelService } from "../level/level.service";
 import { STORIES } from "../story/story.data";
 import type { IStory } from "../story/story.interface";
@@ -48,22 +52,66 @@ const gameRows = () =>
 		);
 	});
 
-const storyRow = ({ pic, title }: IStory, level: number) => {
+/** Chats and episodes of a level open once its lessons are done. The first ones are always open. */
+const isOpen = (level: number, done: boolean) => {
 	const current = LevelService.getLevel(level);
+	return level === 0 || done || (current.open && current.story);
+};
+
+const chatRow = ({ pic, title }: IChat, level: number) => {
+	const done = LevelService.isTaskDone(level, "chat");
+	return taskRow(`${pic} ${LEVELS[level].town}: ${title}`, {
+		done,
+		open: isOpen(level, done),
+		again: true,
+		onclick: () => ChatPage.startChat(level),
+	});
+};
+
+/** The open rows and the next one. The rest are folded away. */
+const foldLocked = (rows: HTMLButtonElement[], unit: string) => {
+	const shown = rows.filter((row) => !row.disabled).length + 1;
+	const hidden = rows.slice(shown);
+	return [
+		...rows.slice(0, shown),
+		hidden.length
+			? h(
+					"details",
+					{},
+					h("summary", {
+						textContent: `আরও ${toBangla(hidden.length)}টি ${unit}`,
+					}),
+					h("div", { className: "list inside" }, ...hidden),
+				)
+			: null,
+	];
+};
+
+const chatList = () =>
+	h(
+		"section",
+		{ className: "list" },
+		h("h2", { textContent: "রিনার সঙ্গে আলাপ" }),
+		h("p", {
+			className: "small",
+			textContent:
+				"রিনা জার্মানে কথা বলবেন, আপনি উত্তর বেছে নেবেন। প্রতিটি শহরের পাঠ শেষ করলে সেখানকার আলাপ খোলে।",
+		}),
+		...foldLocked(CHATS.map(chatRow), "আলাপ"),
+	);
+
+const storyRow = ({ pic, title }: IStory, level: number) => {
 	const done = LevelService.isTaskDone(level, "story");
 	return taskRow(`${pic} ${toBangla(level + 1)}. ${title}`, {
 		done,
-		open: level === 0 || done || (current.open && current.story),
+		open: isOpen(level, done),
 		again: true,
 		onclick: () => StoryPage.startStory(level, JourneyService.startNextStep),
 	});
 };
 
-const storyList = () => {
-	const rows = STORIES.map(storyRow);
-	const shown = rows.filter((row) => !row.disabled).length + 1; // the open episodes and the next one
-	const hidden = rows.slice(shown);
-	return h(
+const storyList = () =>
+	h(
 		"section",
 		{ className: "list" },
 		h("h2", { textContent: "গল্প: রিনার স্যুটকেস" }),
@@ -71,19 +119,8 @@ const storyList = () => {
 			className: "small",
 			textContent: "প্রতিটি শহরের পাঠ শেষ করলে সেখানকার পর্ব খোলে।",
 		}),
-		...rows.slice(0, shown),
-		hidden.length
-			? h(
-					"details",
-					{},
-					h("summary", {
-						textContent: `আরও ${toBangla(hidden.length)}টি পর্ব`,
-					}),
-					h("div", { className: "list inside" }, ...hidden),
-				)
-			: null,
+		...foldLocked(STORIES.map(storyRow), "পর্ব"),
 	);
-};
 
 const grammarRow = ({ title }: IGrammarLesson, level: number) => {
 	const done = LevelService.isTaskDone(level, "grammar");
@@ -120,6 +157,7 @@ const renderPractice = () => {
 		h(
 			"div",
 			{ className: "side" },
+			chatList(),
 			storyList(),
 			InsightPage.mockCard(),
 			InsightPage.missedCard(),

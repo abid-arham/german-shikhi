@@ -1,10 +1,11 @@
 import { progressLine, showReward } from "../../components/progress";
 import { sign, skyline, skylineOnSign } from "../../components/sign";
+import { bubble, talkHelp, talkList } from "../../components/talk";
 import { say } from "../../lib/player";
 import { leave, leaveAndStart } from "../../lib/router";
 import { show } from "../../lib/screen";
-import { isNewLearner, save, state } from "../../lib/store";
-import { button, h, icon, setLabel } from "../../utils/dom";
+import { isNewLearner } from "../../lib/store";
+import { button, h, setLabel } from "../../utils/dom";
 import { toBangla } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import type { IRoundResult } from "../exercise/exercise.interface";
@@ -15,7 +16,6 @@ import { LEVELS } from "../level/level.data";
 import { LevelResult } from "../level/level.result";
 import { LevelService } from "../level/level.service";
 import { RINA, STORIES } from "./story.data";
-import type { TStoryLine } from "./story.interface";
 
 /** The first episode is open to everyone, before any lesson. `startLearning` is offered at its end. */
 const storyTeaser = (startLearning: () => void) =>
@@ -34,50 +34,11 @@ const storyTeaser = (startLearning: () => void) =>
 		}),
 	);
 
-const bubble = ([speaker, text, meaning]: TStoryLine) => {
-	const line = h(
-		"li",
-		{ className: `turn ${speaker === RINA ? "rina" : ""}` },
-		h("small", { textContent: speaker }),
-		h(
-			"button",
-			{
-				type: "button",
-				className: "bubble",
-				onclick: () => {
-					line.classList.add("open");
-					say(text);
-				},
-			},
-			h("span", { lang: "de", textContent: text }),
-			icon("sound"),
-			h("span", { className: "meaning", textContent: meaning }),
-		),
-	);
-	return line;
-};
-
-const meaningSwitch = (talk: HTMLElement) => {
-	const label = () => (state.storyBn ? "বাংলা লুকান" : "সব কথার বাংলা দেখান");
-	const toggle = button(
-		label(),
-		() => {
-			state.storyBn = !state.storyBn;
-			save();
-			talk.classList.toggle("both", state.storyBn);
-			setLabel(toggle, label());
-		},
-		{ className: "plain" },
-	);
-	return toggle;
-};
-
 /** The talk: its lines come one by one, spoken. */
 const showTalk = (level: number) => {
 	const { title, lines, questions } = STORIES[level];
 	const label = `গল্প · পর্ব ${toBangla(level + 1)}: ${title}`;
-	const talk = h("ol", { className: `talk ${state.storyBn ? "both" : ""}` });
-	talk.setAttribute("aria-live", "polite");
+	const talk = talkList();
 	const top = h("div");
 	let shown = 0;
 
@@ -86,11 +47,11 @@ const showTalk = (level: number) => {
 			RoundService.nextQuestion();
 			return;
 		}
-		const line = lines[shown];
+		const [speaker, german, bangla] = lines[shown];
 		shown += 1;
-		talk.append(bubble(line));
+		talk.append(bubble({ speaker, german, bangla, own: speaker === RINA }));
 		top.replaceChildren(progressLine(label, shown, lines.length).line);
-		say(line[1]);
+		say(german);
 		if (shown === lines.length) {
 			setLabel(more, `${toBangla(questions.length)}টি প্রশ্নের উত্তর দিন`);
 		}
@@ -100,11 +61,7 @@ const showTalk = (level: number) => {
 
 	show(
 		top,
-		h("p", {
-			className: "hint",
-			textContent: "কথায় চাপ দিলে আবার শুনবেন, আর বাংলাও দেখবেন।",
-		}),
-		meaningSwitch(talk),
+		...talkHelp(talk),
 		talk,
 		h("div", { className: "end float" }, more),
 	);
