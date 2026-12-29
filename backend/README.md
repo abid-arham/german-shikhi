@@ -67,10 +67,10 @@ It prints a link that opens the course for 30 days. Don't post a gift link publi
 ## Start selling
 
 1. **Get the accounts.** bKash: a merchant account with Tokenized Checkout, which gives a username, password, app key and app secret. bdapps: a Pro app with the subscription and OTP APIs, which gives an app ID and password. The price approved there must match `daily_price` in `frontend/src/app/config/index.ts`.
-2. **Get a server** with HTTPS, and a PostgreSQL database that is backed up: it holds the payments. The [Dockerfile](Dockerfile) runs the migrations and starts the server.
-3. **Fill in the settings** listed in [.env.example](.env.example) on that server. They must never go into this repo. Leave out bKash or bdapps if you don't use it: its addresses then don't exist.
+2. **Get a server** with Docker, 1 GB of memory and 2 GB of swap, and point a name such as `api.anyosys.com` at it. On it, clone this repo and run `./deploy/start.sh`. That starts the backend, a PostgreSQL database and Caddy, which gets the HTTPS certificate. To update it later: `git pull && ./deploy/start.sh`. Back the database up: it holds the payments.
+3. **Fill in the settings** in `deploy/.env` on that server, which the first start makes, then run `./deploy/start.sh` again. They must never go into this repo. Leave out bKash or bdapps if you don't use it: its addresses then don't exist.
 4. **Test** with bKash's sandbox (`https://tokenized.sandbox.bka.sh/v2/tokenized-checkout`) and a bdapps test number.
-5. **Turn the lock on.** In the repository's Actions variables, set `VITE_API_URL` to the server's address and `VITE_PAY_WAYS` to `bkash`, `bdapps` or `bkash,bdapps`, then run the publishing workflow. To open the course again, empty `VITE_PAY_WAYS`.
+5. **Turn the lock on.** In the build variables of the course's Cloudflare Worker, and in the repository's Actions variables for GitHub Pages, set `VITE_API_URL` to the server's address and `VITE_PAY_WAYS` to `bkash`, `bdapps` or `bkash,bdapps`, and `VITE_TICKET_PUBLIC_KEY` to the key that `docker compose logs backend` shows in `deploy/`. Then publish again. To open the course again, empty `VITE_PAY_WAYS`.
 
 ## Not confirmed yet, because it needs the real accounts
 

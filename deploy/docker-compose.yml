@@ -1,0 +1,61 @@
+# The backend on a server: Caddy (HTTPS), the backend and its database.
+# First time and after every update: ./deploy/start.sh
+name: german-shikhi-server
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: local # keeps old logs from filling the disk
+
+services:
+  # Gets the HTTPS certificate by itself and renews it
+  caddy:
+    <<: *common
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${API_DOMAIN} --to backend:5000
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy-data:/data
+
+  # Only Caddy can reach it
+  backend:
+    <<: *common
+    image: german-shikhi-backend # built by start.sh
+    pull_policy: never
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      PORT: 5000
+      DATABASE_URL: postgresql://german:${DB_PASSWORD}@postgres:5432/german_shikhi
+      BACKEND_URL: https://${API_DOMAIN}
+      BEHIND_PROXY: "true"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  # Only the backend can reach it
+  postgres:
+    <<: *common
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: german
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: german_shikhi
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U german -d german_shikhi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  caddy-data:
+  postgres-data:
