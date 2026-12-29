@@ -6,7 +6,7 @@ const isPayWay = (way: string): way is TPayWay =>
 	way === "bkash" || way === "bdapps";
 
 const config: IConfig = {
-	site_url: "https://abid-arham.github.io/german-shikhi/",
+	site_url: "https://germanshikhi.anyosys.com/",
 	api_url: env.VITE_API_URL ?? "",
 	pay_ways: (env.VITE_PAY_WAYS ?? "").split(",").filter(isPayWay),
 	ticket_public_key:
