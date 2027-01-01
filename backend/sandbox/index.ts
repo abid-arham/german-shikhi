@@ -18,7 +18,6 @@ const startFrontend = (publicKey: string) => {
 		VITE_API_URL: BACKEND_URL,
 		VITE_PAY_WAYS: "bdapps",
 		VITE_TICKET_PUBLIC_KEY: publicKey,
-		VITE_WHATSAPP_URL: "https://chat.whatsapp.com/", // shows where the group's link goes
 	};
 	// Docker shows the files that would be published. Otherwise changes in the code show at once.
 	if (config.in_docker) {

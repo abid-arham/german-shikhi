@@ -73,6 +73,7 @@ const heroActions = (signUp: ISignUp | null) => {
 		return [
 			startButton(),
 			h("p", { className: "small", textContent: heroPriceNote() }),
+			communityBox(),
 		];
 	}
 	return [
@@ -93,7 +94,7 @@ const heroActions = (signUp: ISignUp | null) => {
 			"আগে থেকেই সদস্য? ",
 			button("লগইন করুন", () => signUp.open(true), { className: "link" }),
 		),
-		communityLink(),
+		communityBox(),
 		isNewLearner()
 			? button("প্রথম ৫টি শব্দ বিনা মূল্যে শিখুন", JourneyService.startNextStep, {
 					className: "soft",
@@ -103,7 +104,18 @@ const heroActions = (signUp: ISignUp | null) => {
 	];
 };
 
-const communityLink = () =>
+const communityText = (title: string, text: string) => [
+	icon("whatsapp"),
+	h(
+		"span",
+		{},
+		h("b", { textContent: title }),
+		h("small", { textContent: text }),
+	),
+];
+
+/** The learners' WhatsApp group, or that it comes later while there's no link yet. */
+const communityBox = () =>
 	config.whatsapp_url
 		? h(
 				"a",
@@ -113,17 +125,16 @@ const communityLink = () =>
 					target: "_blank",
 					rel: "noopener",
 				},
-				icon("whatsapp"),
-				h(
-					"span",
-					{},
-					h("b", { textContent: "আমাদের হোয়াটসঅ্যাপ গ্রুপে যোগ দিন" }),
-					h("small", {
-						textContent: "সবাই মিলে জার্মান শিখি, প্রশ্ন করি, অনুশীলন করি",
-					}),
+				...communityText(
+					"আমাদের হোয়াটসঅ্যাপ গ্রুপে যোগ দিন",
+					"সবাই মিলে জার্মান শিখি, প্রশ্ন করি, অনুশীলন করি",
 				),
 			)
-		: null;
+		: h(
+				"div",
+				{ className: "community" },
+				...communityText("হোয়াটসঅ্যাপ গ্রুপ পরে আসছে", "গ্রুপের লিংক এখানেই দেওয়া হবে"),
+			);
 
 const heroSection = (signUp: ISignUp | null) =>
 	h(

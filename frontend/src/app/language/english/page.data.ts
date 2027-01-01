@@ -568,6 +568,8 @@ export const pageTexts: TTexts = {
 	"আমাদের হোয়াটসঅ্যাপ গ্রুপে যোগ দিন": "Join our WhatsApp group",
 	"সবাই মিলে জার্মান শিখি, প্রশ্ন করি, অনুশীলন করি":
 		"Learn German together, ask questions and practise",
+	"হোয়াটসঅ্যাপ গ্রুপ পরে আসছে": "WhatsApp group coming later",
+	"গ্রুপের লিংক এখানেই দেওয়া হবে": "We'll share the group link here",
 	"প্রথম ৫টি শব্দ বিনা মূল্যে শিখুন": "Learn your first 5 words for free",
 	"পুরো কোর্স আপনার জন্য খোলা।": "The whole course is open to you.",
 };
