@@ -6,6 +6,8 @@ type TLayout = "wide" | "columns" | "landing";
 
 const mainElement = () => document.getElementById("app") as HTMLElement;
 const menuElement = () => document.getElementById("nav") as HTMLElement;
+const settingsElement = () =>
+	document.getElementById("settings") as HTMLElement;
 
 /** Drawn again with every screen and every answer, so the numbers stay right. */
 type TDraw = () => TChild[];
@@ -65,12 +67,16 @@ export const show = (...children: TChild[]) => {
 export const setLayout = (layout: TLayout) =>
 	document.body.classList.add(layout);
 
-/** Lessons, games and exams hide the menu. */
+/** Lessons, games and exams hide the menu and the settings. */
 export const setBusy = (busy: boolean) => {
 	document.body.classList.toggle("busy", busy);
 	menuElement().hidden = busy;
+	settingsElement().hidden = busy;
 	setSurroundings({});
 };
+
+export const nameMenu = (name: string) =>
+	menuElement().setAttribute("aria-label", name);
 
 export const fillMenu = (...links: HTMLAnchorElement[]) =>
 	menuElement().append(...links);

@@ -1,3 +1,4 @@
+import { t } from "../language/language";
 import { hush } from "../lib/player";
 import { leave } from "../lib/router";
 import { setProgress, show } from "../lib/screen";
@@ -5,7 +6,7 @@ import { save, state } from "../lib/store";
 import { dayOf, yesterdayOf } from "../utils/date";
 import type { TChild } from "../utils/dom";
 import { h, icon } from "../utils/dom";
-import { toBangla } from "../utils/format";
+import { formatNumber } from "../utils/format";
 import { streakAfter } from "../utils/streak";
 
 interface IReward {
@@ -25,9 +26,9 @@ export const stats = () => {
 	return h(
 		"div",
 		{ className: "stats" },
-		h("span", { textContent: `⭐ ${toBangla(state.stars)}`, title: "তারা" }),
+		h("span", { textContent: `⭐ ${formatNumber(state.stars)}`, title: "তারা" }),
 		h("span", {
-			textContent: `🔥 ${toBangla(alive ? state.streak : 0)} দিন`,
+			textContent: t`🔥 ${formatNumber(alive ? state.streak : 0)} দিন`,
 			title: "টানা কত দিন পড়েছেন",
 		}),
 	);
@@ -36,16 +37,16 @@ export const stats = () => {
 /** The line above a task: a way out, how far along it is, and what it is. The parts can be changed in place. */
 export const progressLine = (label: string, done: number, total: number) => {
 	const bar = h("progress", { value: done, max: total });
-	bar.setAttribute("aria-label", label);
+	bar.setAttribute("aria-label", t(label));
 	setProgress(done / total);
 	const exit = h(
 		"button",
 		{ type: "button", className: "soft round", onclick: leave },
 		icon("close"),
 	);
-	exit.setAttribute("aria-label", "বের হোন");
+	exit.setAttribute("aria-label", t("বের হোন"));
 	const count = h("span", {
-		textContent: `${toBangla(done)}/${toBangla(total)}`,
+		textContent: `${formatNumber(done)}/${formatNumber(total)}`,
 	});
 	const caption = h("span", {
 		className: "small",
@@ -76,7 +77,10 @@ export const showReward = ({
 		h(
 			"header",
 			{ className: "top" },
-			h("span", { className: "title", textContent: `+${toBangla(stars)} ⭐` }),
+			h("span", {
+				className: "title",
+				textContent: `+${formatNumber(stars)} ⭐`,
+			}),
 			stats(),
 		),
 		typeof picture === "string"

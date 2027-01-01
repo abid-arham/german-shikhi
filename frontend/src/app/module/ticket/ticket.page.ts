@@ -1,6 +1,7 @@
+import { t } from "../../language/language";
 import { go, renderRoute } from "../../lib/router";
 import { h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import type { TPayNote } from "./ticket.interface";
 import { TicketService } from "./ticket.service";
 
@@ -20,7 +21,7 @@ const ticketNote = () => {
 		className: "note",
 		href: "#plan",
 		textContent: isPaid
-			? `টিকিটের আর ${toBangla(TicketService.daysLeft())} দিন বাকি।`
+			? t`টিকিটের আর ${formatNumber(TicketService.daysLeft())} দিন বাকি।`
 			: "আপনার টিকিটের মেয়াদ শেষ। শেখা শব্দ ঝালাই করতে পারবেন, নতুন পাঠের জন্য সাবস্ক্রাইব করুন।",
 	});
 };

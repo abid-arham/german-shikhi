@@ -1,5 +1,6 @@
 import { choiceButtons } from "../../components/choices";
 import { listenButtons, verdict } from "../../components/german";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { show } from "../../lib/screen";
 import { button, h, showNext, statusBox } from "../../utils/dom";
@@ -27,7 +28,7 @@ const showLetter = ([letter, name]: TLetter) => {
 			if (right) {
 				RoundService.countRight();
 			}
-			feedback.replaceChildren(verdict(right, `${letter}: ${name}`));
+			feedback.replaceChildren(verdict(right, t`${letter}: ${name}`));
 			showNext(
 				end,
 				button(
@@ -53,7 +54,7 @@ const showLetter = ([letter, name]: TLetter) => {
 			heard.replaceChildren(
 				h("p", {
 					className: "note",
-					textContent: `শব্দ শোনানো যাচ্ছে না। বর্ণটির নাম: ${name}`,
+					textContent: t`শব্দ শোনানো যাচ্ছে না। বর্ণটির নাম: ${name}`,
 				}),
 			),
 	});

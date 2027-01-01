@@ -1,10 +1,11 @@
 import config from "../../config";
+import { t } from "../../language/language";
 import { askToInstall, canInstall } from "../../lib/install";
 import { go, goHome } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
 import { state } from "../../lib/store";
 import { button, foldedAnswer, h, icon, statusBox } from "../../utils/dom";
-import { toBangla, toBanglaDate, toTaka } from "../../utils/format";
+import { formatDate, formatNumber, toTaka } from "../../utils/format";
 import { MOCK_EXAM_DAYS } from "../journey/journey.constant";
 import { JourneyService } from "../journey/journey.service";
 import { LessonService } from "../lesson/lesson.service";
@@ -56,7 +57,7 @@ const fareCard = () =>
 					"div",
 					{},
 					h("b", { textContent: DAILY_PRICE }),
-					h("p", { textContent: `প্রতিদিন, ${TAX_NOTE}` }),
+					h("p", { textContent: t`প্রতিদিন, ${TAX_NOTE}` }),
 				),
 				h("p", { className: "operators", textContent: "Robi · Cirkle" }),
 			),
@@ -92,7 +93,7 @@ const costCalculator = () => {
 		}
 		const { days, price } = PlanService.estimateCost(lessonsLeft, pace);
 		result.replaceChildren(
-			h("p", { textContent: `কোর্স শেষ হবে প্রায় ${toBangla(days)} দিনে।` }),
+			h("p", { textContent: t`কোর্স শেষ হবে প্রায় ${formatNumber(days)} দিনে।` }),
 			h(
 				"ul",
 				{ className: "costs" },
@@ -104,7 +105,7 @@ const costCalculator = () => {
 						{},
 						h("b", { textContent: "Robi · Cirkle" }),
 						h("small", {
-							textContent: `${toBangla(days)} দিন, দিনে ${DAILY_PRICE}`,
+							textContent: t`${formatNumber(days)} দিন, দিনে ${DAILY_PRICE}`,
 						}),
 					),
 					h("strong", { textContent: toTaka(price) }),
@@ -115,7 +116,7 @@ const costCalculator = () => {
 	const choices = PACES.map((pace) =>
 		h("button", {
 			type: "button",
-			textContent: toBangla(pace),
+			textContent: formatNumber(pace),
 			onclick: () => choose(pace),
 		}),
 	);
@@ -129,7 +130,7 @@ const costCalculator = () => {
 		result,
 		h("p", {
 			className: "small",
-			textContent: `বাকি ${toBangla(lessonsLeft)}টি পাঠ আর শেষে মক পরীক্ষার ${toBangla(MOCK_EXAM_DAYS)} দিন ধরে একটি আনুমানিক হিসাব।`,
+			textContent: t`বাকি ${formatNumber(lessonsLeft)}টি পাঠ আর শেষে মক পরীক্ষার ${formatNumber(MOCK_EXAM_DAYS)} দিন ধরে একটি আনুমানিক হিসাব।`,
 		}),
 	);
 };
@@ -142,8 +143,8 @@ const giftCard = ({ until }: ITicket) =>
 		h(
 			"p",
 			{},
-			h("b", { textContent: `${toBanglaDate(until)} পর্যন্ত` }),
-			`, আর ${toBangla(TicketService.daysLeft())} দিন।`,
+			h("b", { textContent: t`${formatDate(until)} পর্যন্ত` }),
+			t`, আর ${formatNumber(TicketService.daysLeft())} দিন।`,
 		),
 	);
 
@@ -165,7 +166,7 @@ const ticketDesk = () => {
 	return [
 		ticket && TicketService.isPaid()
 			? giftCard(ticket)
-			: SubscriptionPage.signUpCard(),
+			: SubscriptionPage.signUpCard().card,
 	];
 };
 
@@ -228,7 +229,7 @@ const showPlan = (note: string) => {
 			h(
 				"section",
 				{ className: "list" },
-				h("h2", { textContent: "প্রশ্ন" }),
+				h("h2", { textContent: "প্রশ্নোত্তর" }),
 				...getCommonQuestions().map(([question, answer]) =>
 					foldedAnswer(question, answer),
 				),

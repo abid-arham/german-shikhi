@@ -1,4 +1,5 @@
 import { passage } from "../../components/german";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { go } from "../../lib/router";
 import { show } from "../../lib/screen";
@@ -101,7 +102,7 @@ const showMarking = (sitting: IMockSitting, paper: TMockPaper) => {
 	};
 	update();
 	show(
-		h("h1", { textContent: `${part.bn}: নিজে নম্বর দিন` }),
+		h("h1", { textContent: t`${part.bn}: নিজে নম্বর দিন` }),
 		sitting.late
 			? h("p", {
 					className: "note",

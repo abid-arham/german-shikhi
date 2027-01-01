@@ -2,11 +2,12 @@ import { verdict } from "../../components/german";
 import { progressLine, showReward } from "../../components/progress";
 import { sign, skylineOnSign } from "../../components/sign";
 import { bubble, talkHelp, talkList } from "../../components/talk";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { show } from "../../lib/screen";
 import { withKey } from "../../lib/shortcuts";
 import { button, h, showNext, statusBox } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import type { IRoundResult } from "../exercise/exercise.interface";
 import { RoundService } from "../exercise/round.service";
@@ -17,7 +18,7 @@ import { LevelService } from "../level/level.service";
 import { CHATS } from "./chat.data";
 import type { IChatTurn } from "./chat.interface";
 
-const labelOf = (level: number) => `রিনার সঙ্গে আলাপ: ${CHATS[level].title}`;
+const labelOf = (level: number) => t`রিনার সঙ্গে আলাপ: ${CHATS[level].title}`;
 
 const scrollToEnd = () => scrollTo({ top: document.body.scrollHeight });
 
@@ -104,7 +105,7 @@ const openTalk = (level: number) => {
 				own: false,
 			}),
 		);
-		task.textContent = turn.task ?? "কী বলবেন?";
+		task.textContent = t(turn.task ?? "কী বলবেন?");
 		replies.replaceChildren(...choices);
 		end.replaceChildren();
 		say(question);
@@ -139,7 +140,7 @@ const showChatDone = (level: number, result: IRoundResult) => {
 		title: "আলাপ শেষ!",
 		picture: pic,
 		lines: [
-			`${toBangla(result.total)}টির মধ্যে ${toBangla(result.right)}টি প্রথমবারেই ঠিক`,
+			t`${formatNumber(result.total)}টির মধ্যে ${formatNumber(result.right)}টি প্রথমবারেই ঠিক`,
 			end,
 		],
 		buttons: [LevelResult.okButton()],

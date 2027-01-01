@@ -1,7 +1,8 @@
 import { showReward } from "../../components/progress";
+import { t } from "../../language/language";
 import { leave, leaveAndStart } from "../../lib/router";
 import { button } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { STARS } from "../lesson/lesson.constant";
 import { GAMES } from "./game.data";
 import type { IGameResult, TGameId } from "./game.interface";
@@ -18,13 +19,13 @@ const showGameOver = (
 		}
 		return GameService.keepBest(game, right)
 			? "আপনার নতুন সেরা!"
-			: `আপনার সেরা: ${toBangla(best)}`;
+			: t`আপনার সেরা: ${formatNumber(best)}`;
 	};
 	showReward({
 		stars: right * STARS.correct,
 		title: total
-			? `${toBangla(right)}/${toBangla(total)} ঠিক`
-			: `${toBangla(right)}টি ঠিক!`,
+			? t`${formatNumber(right)}/${formatNumber(total)} ঠিক`
+			: t`${formatNumber(right)}টি ঠিক!`,
 		picture: GAMES[game].icon,
 		lines: [bestText(), extra],
 		buttons: [

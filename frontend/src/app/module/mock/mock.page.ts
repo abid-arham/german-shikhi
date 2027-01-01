@@ -1,9 +1,10 @@
 import { sign } from "../../components/sign";
+import { t } from "../../language/language";
 import { go, goHome } from "../../lib/router";
 import { show } from "../../lib/screen";
 import { save, state } from "../../lib/store";
 import { button, h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { PlatformPage } from "../platform/platform.page";
 import { PAPERS } from "./mock.data";
 import type { IMockSitting, TMockPaper } from "./mock.interface";
@@ -34,7 +35,7 @@ const showPartIntro = (sitting: IMockSitting, paper: TMockPaper) => {
 		),
 		sign(
 			"Berlin",
-			`মক পরীক্ষা ${toBangla(sitting.paper + 1)} · অংশ ${toBangla(sitting.part + 1)}/${toBangla(paper.length)}`,
+			t`মক পরীক্ষা ${formatNumber(sitting.paper + 1)} · অংশ ${formatNumber(sitting.part + 1)}/${formatNumber(paper.length)}`,
 		),
 		sitting.late
 			? h("p", {
@@ -43,17 +44,17 @@ const showPartIntro = (sitting: IMockSitting, paper: TMockPaper) => {
 				})
 			: null,
 		h("div", { className: "pic", textContent: icon }),
-		h("h1", { className: "center", textContent: `${bn} (${name})` }),
+		h("h1", { className: "center", textContent: t`${bn} (${name})` }),
 		h("p", {
 			className: "bn",
-			textContent: `${toBangla(minutes)} মিনিট, ২৫ পয়েন্ট`,
+			textContent: t`${formatNumber(minutes)} মিনিট, ২৫ পয়েন্ট`,
 		}),
 		h("p", { className: "hint", textContent: about }),
 		h("p", {
 			className: "hint",
 			textContent: sitting.part
 				? "এখানে বিরতি নিতে পারেন। শুরু করলে ঘড়ি আর থামবে না।"
-				: `মোট ৪টি অংশ, ১০০ পয়েন্ট। পাস করতে ${toBangla(MockService.PASS_POINTS)} লাগবে। শুরু করলে ঘড়ি আর থামবে না।`,
+				: t`মোট ৪টি অংশ, ১০০ পয়েন্ট। পাস করতে ${formatNumber(MockService.PASS_POINTS)} লাগবে। শুরু করলে ঘড়ি আর থামবে না।`,
 		}),
 		h(
 			"div",

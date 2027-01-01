@@ -1,11 +1,12 @@
 import { german, listenButtons } from "../../components/german";
 import { progressLine, showReward } from "../../components/progress";
+import { t, toTitle } from "../../language/language";
 import { say } from "../../lib/player";
 import { beginSession, leave, leaveAndStart } from "../../lib/router";
 import { show } from "../../lib/screen";
 import { withKey } from "../../lib/shortcuts";
 import { button, h, statusBox } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import type { IWord } from "../level/level.interface";
 import { PlatformPage } from "../platform/platform.page";
@@ -51,12 +52,12 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 			picture: "⭐",
 			lines: [
 				fresh.length
-					? `আরও ${toBangla(fresh.length)}টি শব্দ আপনার।`
+					? t`আরও ${formatNumber(fresh.length)}টি শব্দ আপনার।`
 					: "শব্দগুলো আবার মনে পড়ল।",
 			],
 			buttons: [
 				step
-					? button(`পরেরটি: ${step.label}`, () => leaveAndStart(step.start), {
+					? button(t`পরেরটি: ${step.label}`, () => leaveAndStart(step.start), {
 							className: "main",
 							pic: TicketService.isPaid() || step.free ? "play" : "lock",
 						})
@@ -69,7 +70,7 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 	const showNewWord = (word: IWord) => {
 		board.meet(word);
 		show(
-			progress(`নতুন শব্দ · ${word.topic}`),
+			progress(t`নতুন শব্দ · ${toTitle(word.topic)}`),
 			h("div", { className: "pic", textContent: word.pic }),
 			german(word.de),
 			h("p", { className: "bn", textContent: word.bn }),

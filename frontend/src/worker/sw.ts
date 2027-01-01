@@ -9,6 +9,7 @@ const FILES = [
 	"./",
 	"index.html",
 	"app.js",
+	"english.js",
 	"app.css",
 	"manifest.webmanifest",
 	"fonts/baloo-bn.woff2",

@@ -37,7 +37,46 @@
 	--der: #0f58ad;
 	--die: #b9232c;
 	--das: #1b7a43;
+	/* Fillings with white text on them stay the same in the dark. */
+	--der-sign: #0f58ad;
+	--die-sign: #b9232c;
+	--das-sign: #1b7a43;
+	--link: #0a4d86;
+	--on-sign: #10212e;
+	--go-ink: #11512c;
+	--stop-ink: #7d141b;
+	--note: #fff5cf;
+	--town-far: #c3d3de;
+	--town-near: #9fb8c8;
+	--town-ahead: #b4c7d4;
+	--town-here: #0a4d86;
 	--round: 14px;
+	color-scheme: light;
+}
+/* German roads at night */
+[data-theme="dark"] {
+	--road: #145a98;
+	--ink: #e9f0f4;
+	--muted: #a7b9c5;
+	--ground: #0e1820;
+	--card: #182630;
+	--line: #324656;
+	--go: #1f7d48;
+	--go-soft: #163a27;
+	--stop: #c22f38;
+	--stop-soft: #47201f;
+	--der: #8cbcf7;
+	--die: #ff9ea1;
+	--das: #74d29d;
+	--link: #8fc6f5;
+	--go-ink: #b9e9cb;
+	--stop-ink: #ffc9c9;
+	--note: #3c3515;
+	--town-far: #22343f;
+	--town-near: #304958;
+	--town-ahead: #2b4250;
+	--town-here: #3f8ecf;
+	color-scheme: dark;
 }
 * {
 	box-sizing: border-box;
@@ -122,6 +161,61 @@ svg {
 	flex: none;
 }
 
+/* Light or dark, Bangla or English */
+#settings {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	max-width: 30rem;
+	margin: 0 auto;
+	padding: 0.6rem 1rem 0;
+}
+.slider {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0;
+	flex: none;
+	min-height: 2.75rem;
+	padding: 0.25rem;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	background: var(--card);
+	color: var(--muted);
+	font-size: 1rem;
+}
+.slider::before {
+	content: "";
+	position: absolute;
+	inset: 0.25rem 50% 0.25rem 0.25rem;
+	border-radius: 99px;
+	background: var(--road);
+	transition: transform 0.2s ease-out;
+}
+.slider[aria-checked="true"]::before {
+	transform: translateX(100%);
+}
+.slider > * {
+	position: relative;
+	justify-self: center;
+	margin-inline: 0.7rem;
+	transition: color 0.2s ease-out;
+}
+.slider[aria-checked="false"] > :first-child,
+.slider[aria-checked="true"] > :last-child {
+	color: #fff;
+}
+#settings .title {
+	display: none;
+	margin-right: auto;
+	font-size: 1.35rem;
+	font-weight: 800;
+}
+#settings svg {
+	width: 1.2em;
+	height: 1.2em;
+}
+
 /* Buttons */
 button,
 .button {
@@ -160,8 +254,8 @@ main:focus-visible,
 button.main,
 .button.main {
 	background: var(--sign);
-	color: var(--ink);
-	border-color: var(--ink);
+	color: var(--on-sign);
+	border-color: var(--on-sign);
 }
 button.soft {
 	background: var(--card);
@@ -170,9 +264,20 @@ button.soft {
 }
 button.plain {
 	background: none;
-	color: var(--road);
+	color: var(--link);
 	min-height: 2.75rem;
 	padding: 0.25rem 0.5rem;
+}
+button.link {
+	display: inline;
+	min-height: 0;
+	padding: 0.3rem 0.1rem;
+	background: none;
+	color: var(--link);
+	font-size: 1.1rem;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 4px;
 }
 .card > button.plain {
 	padding-left: 0;
@@ -316,7 +421,7 @@ button.round {
 	margin: 0 14px;
 }
 .skyline path {
-	fill: var(--road);
+	fill: var(--town-here);
 	stroke: none;
 }
 .skyline path + path {
@@ -482,7 +587,7 @@ button.round {
 .task.done {
 	opacity: 1;
 	background: var(--go-soft);
-	color: #11512c;
+	color: var(--go-ink);
 	border-color: transparent;
 }
 .card {
@@ -496,7 +601,7 @@ button.round {
 	font-weight: 600;
 }
 .note {
-	background: #fff5cf;
+	background: var(--note);
 	color: var(--ink);
 	border-radius: 10px;
 	padding: 0.6rem 0.8rem;
@@ -596,6 +701,10 @@ progress::-moz-progress-bar {
 .verdict.good {
 	background: var(--go-soft);
 }
+::placeholder {
+	color: var(--muted);
+	opacity: 0.8;
+}
 input,
 textarea {
 	font:
@@ -606,7 +715,7 @@ textarea {
 	background: var(--card);
 	width: 100%;
 	padding: 0.75rem 1rem;
-	border: 2px solid var(--road);
+	border: 2px solid var(--link);
 	border-radius: var(--round);
 }
 input:not([type="search"], [type="date"]) {
@@ -755,7 +864,7 @@ summary {
 	color: var(--muted);
 }
 .word svg {
-	color: var(--road);
+	color: var(--link);
 }
 
 /* Stories and chats */
@@ -910,7 +1019,7 @@ th:lang(de) {
 		"Baloo Da 2",
 		system-ui,
 		sans-serif;
-	color: var(--road);
+	color: var(--link);
 }
 .chips {
 	display: flex;
@@ -944,7 +1053,7 @@ th:lang(de) {
 	color: var(--muted);
 }
 .game svg {
-	color: var(--road);
+	color: var(--link);
 }
 .four {
 	display: grid;
@@ -959,13 +1068,13 @@ th:lang(de) {
 	min-height: 4.5rem;
 }
 .art-der {
-	background: var(--der);
+	background: var(--der-sign);
 }
 .art-die {
-	background: var(--die);
+	background: var(--die-sign);
 }
 .art-das {
-	background: var(--das);
+	background: var(--das-sign);
 }
 [class^="art-"] {
 	font:
@@ -1036,7 +1145,7 @@ main > [role="status"]:empty {
 	gap: 0.6rem;
 }
 .ticket li svg {
-	color: var(--go);
+	color: var(--das);
 	margin-top: 0.1em;
 }
 dl {
@@ -1058,7 +1167,7 @@ details > p {
 	padding: 0 1rem 0.9rem;
 }
 a {
-	color: var(--road);
+	color: var(--link);
 }
 
 /* The price for Robi and Cirkle numbers */
@@ -1078,7 +1187,7 @@ a {
 	white-space: nowrap;
 }
 .sign-up {
-	border: 3px solid var(--road);
+	border: 3px solid var(--link);
 	scroll-margin-top: 1rem;
 }
 .card.sign-up h2 {
@@ -1138,6 +1247,27 @@ a {
 }
 
 /* Landing page */
+@media (max-width: 899px) {
+	.landing #settings .title {
+		display: block;
+		align-self: center;
+		font-size: 1.2rem;
+		line-height: 1.15;
+	}
+	/* Lower, so the first button is in view without scrolling */
+	.hero .sign b {
+		font-size: 1.9rem;
+	}
+	.hero .leaving > div {
+		padding-block: 0.35rem 0.45rem;
+	}
+	.landing .top {
+		display: none;
+	}
+	.landing .price-strip {
+		margin-bottom: -1.75rem;
+	}
+}
 .landing main {
 	--gap: 3.25rem;
 	gap: var(--gap);
@@ -1158,6 +1288,49 @@ a {
 .hero h1 {
 	font-size: 2.1rem;
 	font-weight: 800;
+}
+.offer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem 1rem;
+}
+.offer button {
+	font-size: 1.3rem;
+	padding: 0.9rem 1.5rem;
+}
+.offer p {
+	flex: 1 1 11rem;
+}
+.community {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	background: var(--go-soft);
+	color: var(--go-ink);
+	border-radius: var(--round);
+	padding: 0.7rem 1rem;
+	text-decoration: none;
+	line-height: 1.35;
+}
+.community svg {
+	box-sizing: content-box;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0.5rem;
+	border-radius: 0.75rem;
+	background: #25d366;
+	fill: #fff;
+	stroke: none;
+}
+.community b {
+	display: block;
+	font-family: "Baloo Da 2", system-ui, sans-serif;
+	font-size: 1.1rem;
+	font-weight: 700;
+}
+.community small {
+	font-size: 1rem;
 }
 .part {
 	scroll-margin-top: 1rem;
@@ -1250,12 +1423,16 @@ a {
 	display: grid;
 	place-items: center;
 	background: var(--sign);
+	color: #000;
 	border: 2px solid #000;
 	border-radius: 8px;
 	font:
 		700 1.25rem / 1 "Baloo Da 2",
 		system-ui,
 		sans-serif;
+}
+:lang(en) .steps li::before {
+	content: counter(step);
 }
 .how {
 	gap: 2rem;
@@ -1281,7 +1458,7 @@ a {
 	gap: 0.6rem;
 }
 .not li svg {
-	color: var(--stop);
+	color: var(--die);
 	margin-top: 0.1em;
 }
 @media (min-width: 900px) {
@@ -1396,15 +1573,19 @@ nav a {
 		sans-serif;
 }
 nav a[aria-current] {
-	color: var(--road);
+	color: var(--link);
 }
 nav a[aria-current] svg {
 	stroke-width: 2.8;
 }
 
 @media (min-width: 900px) {
+	#settings {
+		max-width: none;
+		padding: 0.75rem 2rem 0;
+	}
 	main {
-		padding-top: 2.5rem;
+		padding-top: 1.25rem;
 	}
 	body.wide main {
 		max-width: 62rem;
@@ -1562,7 +1743,7 @@ nav a[aria-current] svg {
 }
 .train path {
 	fill: #fff;
-	stroke: var(--ink);
+	stroke: var(--on-sign);
 	stroke-width: 1;
 }
 .train path:nth-child(2) {
@@ -1570,7 +1751,7 @@ nav a[aria-current] svg {
 	stroke: none;
 }
 .train path:nth-child(3) {
-	fill: var(--ink);
+	fill: var(--on-sign);
 	stroke: none;
 }
 .scenery {
@@ -1585,10 +1766,10 @@ nav a[aria-current] svg {
 	min-width: 0;
 }
 .scenery .skyline path:first-child {
-	fill: #c3d3de;
+	fill: var(--town-far);
 }
 .scenery .near .skyline path:first-child {
-	fill: #9fb8c8;
+	fill: var(--town-near);
 }
 .scenery span,
 .town-stop span {
@@ -1679,11 +1860,11 @@ body.busy main {
 	color: var(--muted);
 }
 .town-stop .skyline path:first-child {
-	fill: #b4c7d4;
+	fill: var(--town-ahead);
 	transition: fill 0.3s;
 }
 .town-stop.reached .skyline path:first-child {
-	fill: var(--road);
+	fill: var(--town-here);
 }
 .town-stop.now {
 	color: var(--ink);
@@ -1773,10 +1954,10 @@ body.busy main {
 	color: #222;
 }
 .marks .good {
-	color: #11512c;
+	color: var(--go-ink);
 }
 .marks .again {
-	color: #7d141b;
+	color: var(--stop-ink);
 }
 @media (min-width: 900px) {
 	.landing {
@@ -1843,7 +2024,7 @@ body.busy main {
 	.landing .how > div {
 		position: static;
 	}
-	.landing .steps {
+	.landing .how .steps {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
 		gap: 2rem;

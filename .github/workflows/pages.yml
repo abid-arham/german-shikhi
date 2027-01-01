@@ -39,6 +39,7 @@ jobs:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_PAY_WAYS: ${{ vars.VITE_PAY_WAYS }}
           VITE_TICKET_PUBLIC_KEY: ${{ vars.VITE_TICKET_PUBLIC_KEY }}
+          VITE_WHATSAPP_URL: ${{ vars.VITE_WHATSAPP_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

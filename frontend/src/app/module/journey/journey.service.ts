@@ -1,6 +1,7 @@
+import { t, toTitle } from "../../language/language";
 import { state } from "../../lib/store";
 import { DAY, startOfDay } from "../../utils/date";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import type { IStep } from "../lesson/lesson.interface";
 import { LessonPage } from "../lesson/lesson.page";
 import { LessonService } from "../lesson/lesson.service";
@@ -49,7 +50,7 @@ const findNextStep = (): IStep | null => {
 		const { number, words } = current.lesson;
 		return {
 			level,
-			label: `পাঠ ${toBangla(number)}: ${words[0].topic}`,
+			label: t`পাঠ ${formatNumber(number)}: ${toTitle(words[0].topic)}`,
 			free: words.every(LessonService.isFree),
 			start: () => startLesson(words),
 		};
@@ -63,7 +64,7 @@ const findNextStep = (): IStep | null => {
 	}
 	return {
 		level,
-		label: task.id === "story" ? `গল্প: ${STORIES[level].title}` : task.label,
+		label: task.id === "story" ? t`গল্প: ${STORIES[level].title}` : task.label,
 		free: false,
 		start: () => LevelTask.startTask(level, task.id),
 	};

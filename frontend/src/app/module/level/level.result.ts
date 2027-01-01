@@ -1,10 +1,11 @@
 import { showReward } from "../../components/progress";
 import { shareSign } from "../../components/shareSign";
 import { leavingSign, skylineOnSign } from "../../components/sign";
+import { t, toTitle } from "../../language/language";
 import { leave, leaveAndStart, replaceWith } from "../../lib/router";
 import { state } from "../../lib/store";
 import { button } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import type { IRoundResult } from "../exercise/exercise.interface";
 import { STARS } from "../lesson/lesson.constant";
 import { LEVELS } from "./level.data";
@@ -13,7 +14,7 @@ import { LevelService } from "./level.service";
 import { TASKS } from "./level.task.data";
 
 const scoreText = ({ right, total }: IRoundResult) =>
-	`${toBangla(right)}/${toBangla(total)} ঠিক`;
+	t`${formatNumber(right)}/${formatNumber(total)} ঠিক`;
 
 const okButton = () => button("ঠিক আছে", leave, { className: "main" });
 
@@ -29,7 +30,7 @@ const showTaskDone = (
 	const isInLevel = LevelService.getLevel(level).open; // grammar can also be read ahead, from the practice page
 	showReward({
 		stars: result.right * STARS.correct,
-		title: `${task?.label}: শেষ!`,
+		title: t`${task?.label}: শেষ!`,
 		picture: task?.icon ?? "⭐",
 		lines: [scoreText(result), isInLevel ? task?.opens : null],
 		buttons: [next],
@@ -43,7 +44,7 @@ const showTestFailed = (result: IRoundResult, retry: () => void) =>
 		picture: "💪",
 		lines: [
 			scoreText(result),
-			`পাস করতে ${toBangla(LevelService.answersToPass(result.total))}টি ঠিক লাগবে। ভুল শব্দগুলো ঝালাইয়ে আসবে।`,
+			t`পাস করতে ${formatNumber(LevelService.answersToPass(result.total))}টি ঠিক লাগবে। ভুল শব্দগুলো ঝালাইয়ে আসবে।`,
 		],
 		buttons: [
 			button("আবার পরীক্ষা দিন", () => leaveAndStart(retry), {
@@ -60,12 +61,12 @@ const showTestPassed = (level: number, result: IRoundResult) => {
 	const nextLevel = LEVELS[level + 1];
 	showReward({
 		stars: result.right * STARS.correct + (isFirstTime ? STARS.levelPassed : 0),
-		title: `${town} পার!`,
+		title: t`${town} পার!`,
 		picture: skylineOnSign(nextTown, leavingSign(nextTown, town)),
 		lines: [
 			scoreText(result),
 			nextLevel
-				? `পরের শহর ${nextTown}: ${nextLevel.title}`
+				? t`পরের শহর ${nextTown}: ${toTitle(nextLevel.title)}`
 				: "সব লেভেল শেষ! Berlin-এ মক পরীক্ষা খুলে গেছে।",
 		],
 		buttons: [
@@ -74,7 +75,7 @@ const showTestPassed = (level: number, result: IRoundResult) => {
 				() =>
 					shareSign(
 						town,
-						`${toBangla(level + 1)}টি লেভেল পাস, ${toBangla(state.stars)} তারা`,
+						t`${formatNumber(level + 1)}টি লেভেল পাস, ${formatNumber(state.stars)} তারা`,
 					),
 				{ className: "soft", pic: "share" },
 			),

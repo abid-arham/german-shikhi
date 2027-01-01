@@ -2,6 +2,7 @@ interface ImportMetaEnv {
 	readonly VITE_API_URL?: string;
 	readonly VITE_PAY_WAYS?: string;
 	readonly VITE_TICKET_PUBLIC_KEY?: string;
+	readonly VITE_WHATSAPP_URL?: string;
 }
 
 interface ImportMeta {

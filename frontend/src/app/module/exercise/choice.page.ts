@@ -1,5 +1,6 @@
 import { choiceButtons } from "../../components/choices";
 import { german, listenButtons } from "../../components/german";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { show } from "../../lib/screen";
 import { button, h, showNext } from "../../utils/dom";
@@ -29,7 +30,7 @@ const showWordQuestion =
 		const buttons = choiceButtons({
 			options: choices,
 			labelOf: (choice) =>
-				isListening ? `${choice.pic}  ${choice.bn}` : choice.de,
+				isListening ? t`${choice.pic}  ${choice.bn}` : choice.de,
 			isRight: (choice) => choice === word,
 			onPick: (_choice, right) => {
 				if (right) {

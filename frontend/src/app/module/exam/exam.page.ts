@@ -1,6 +1,7 @@
 import { germanAnswer } from "../../components/answerInput";
 import { choiceButtons } from "../../components/choices";
 import { listenButtons, passage, verdict } from "../../components/german";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { show } from "../../lib/screen";
 import { button, h, showNext, statusBox } from "../../utils/dom";
@@ -45,7 +46,7 @@ const showExamQuestion = ({ task, question, isFirst }: IExamCard) => {
 		feedback.replaceChildren(
 			verdict(
 				right,
-				right ? "ঠিক!" : `সঠিক উত্তর: ${ExamService.solutionOf(question)}`,
+				right ? "ঠিক!" : t`সঠিক উত্তর: ${ExamService.solutionOf(question)}`,
 			),
 			...(listen ? [h("p"), passage(text)] : []), // after answering, show what was said
 		);

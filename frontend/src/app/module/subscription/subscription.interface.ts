@@ -19,3 +19,9 @@ export interface ISubscriptionAnswer {
 	/** A new ticket, while the subscription is active. */
 	ticket?: string;
 }
+
+export interface ISignUp {
+	card: HTMLElement;
+	/** Brings the card into view, for a new member or for one who signs in. */
+	open: (isMember: boolean) => void;
+}

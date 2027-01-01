@@ -10,6 +10,7 @@ const config: IConfig = {
 		env.VITE_TICKET_PUBLIC_KEY ||
 		"BC9h43dxTzG582s5lQkvKiKuQcCBW6V0AKPt38dvFV1MJ2dTQ3viqUcBBlr7stvSlg1TGE-4-Jvb6oKOMh5BJlg",
 	daily_price: 5.56,
+	whatsapp_url: env.VITE_WHATSAPP_URL ?? "",
 	footer: "Development Partner: Antimatter Labs",
 };
 

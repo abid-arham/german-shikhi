@@ -1,12 +1,13 @@
 import { progressLine, showReward } from "../../components/progress";
 import { sign, skyline, skylineOnSign } from "../../components/sign";
 import { bubble, talkHelp, talkList } from "../../components/talk";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { leave, leaveAndStart } from "../../lib/router";
 import { show } from "../../lib/screen";
 import { isNewLearner } from "../../lib/store";
 import { button, h, setLabel } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import type { IRoundResult } from "../exercise/exercise.interface";
 import { QuestionPage } from "../exercise/question.page";
@@ -37,7 +38,7 @@ const storyTeaser = (startLearning: () => void) =>
 /** The talk: its lines come one by one, spoken. */
 const showTalk = (level: number) => {
 	const { title, lines, questions } = STORIES[level];
-	const label = `গল্প · পর্ব ${toBangla(level + 1)}: ${title}`;
+	const label = t`গল্প · পর্ব ${formatNumber(level + 1)}: ${title}`;
 	const talk = talkList();
 	const top = h("div");
 	let shown = 0;
@@ -53,7 +54,7 @@ const showTalk = (level: number) => {
 		top.replaceChildren(progressLine(label, shown, lines.length).line);
 		say(german);
 		if (shown === lines.length) {
-			setLabel(more, `${toBangla(questions.length)}টি প্রশ্নের উত্তর দিন`);
+			setLabel(more, t`${formatNumber(questions.length)}টি প্রশ্নের উত্তর দিন`);
 		}
 		scrollTo({ top: document.body.scrollHeight });
 	};
@@ -72,8 +73,11 @@ const showStoryIntro = (level: number) => {
 	const { title, intro, lines } = STORIES[level];
 	const { town } = LEVELS[level];
 	show(
-		progressLine(`গল্প · পর্ব ${toBangla(level + 1)}: ${title}`, 0, lines.length)
-			.line,
+		progressLine(
+			t`গল্প · পর্ব ${formatNumber(level + 1)}: ${title}`,
+			0,
+			lines.length,
+		).line,
 		h(
 			"div",
 			{ className: "grow list center story" },
@@ -125,7 +129,7 @@ const startStory = (level: number, startLearning?: () => void) =>
 		questions: shuffle(STORIES[level].questions),
 		showIntro: () => showStoryIntro(level),
 		showQuestion: QuestionPage.showChoiceQuestion(
-			`গল্প: ${STORIES[level].title}`,
+			t`গল্প: ${STORIES[level].title}`,
 		),
 		showResult: (result) => showStoryDone(level, result, startLearning),
 	});

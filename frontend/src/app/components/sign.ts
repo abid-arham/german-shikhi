@@ -1,3 +1,4 @@
+import { t } from "../language/language";
 import type { TChild } from "../utils/dom";
 import { h, svg } from "../utils/dom";
 import { SKYLINES } from "./skyline.data";
@@ -20,7 +21,7 @@ export const leavingSign = (nextTown: string, town: string) => {
 		h("div", {}, h("b", { lang: "de", textContent: town })),
 	);
 	element.setAttribute("role", "img");
-	element.setAttribute("aria-label", `${town} পার হয়েছেন, সামনে ${nextTown}`);
+	element.setAttribute("aria-label", t`${town} পার হয়েছেন, সামনে ${nextTown}`);
 	return element;
 };
 

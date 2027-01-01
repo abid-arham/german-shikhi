@@ -1,6 +1,7 @@
 import { field, requestForm } from "../../components/requestForm";
+import { t, toTitle } from "../../language/language";
 import { go, renderRoute } from "../../lib/router";
-import { button, h, icon, setLabel, statusBox } from "../../utils/dom";
+import { button, h, icon, setLabel, setText, statusBox } from "../../utils/dom";
 import { TicketPage } from "../ticket/ticket.page";
 import { TicketService } from "../ticket/ticket.service";
 import {
@@ -10,9 +11,10 @@ import {
 	SIGN_UP_STEPS,
 	TAX_NOTE,
 } from "./subscription.data";
+import type { ISignUp } from "./subscription.interface";
 import { SubscriptionService } from "./subscription.service";
 
-const PRICE_LINE = `দিনে ${DAILY_PRICE} (${TAX_NOTE})`;
+const PRICE_LINE = t`দিনে ${DAILY_PRICE} (${TAX_NOTE})`;
 
 const isOffered = () => TicketService.isSelling() && !TicketService.isPaid();
 
@@ -40,14 +42,10 @@ const otpForm = (referenceNo: string, answer: HTMLElement) => {
 };
 
 /** The sign-up: a Robi or Cirkle number, then the code sent to it. Members sign in the same way on another phone. */
-const signUpCard = () => {
+const signUpCard = (): ISignUp => {
 	const answer = statusBox();
-	const title = h("h2", { textContent: `${OPERATORS} নম্বর দিয়ে শুরু করুন` });
-	const terms = h("p", {
-		className: "small",
-		textContent:
-			"নম্বরে একটি OTP যাবে। সাবস্ক্রিপশনের টাকা আপনার ফোনের ব্যালেন্স থেকে কাটবে।",
-	});
+	const title = h("h2");
+	const terms = h("p", { className: "small" });
 	const phone = field("মোবাইল নম্বর", {
 		type: "tel",
 		name: "phone",
@@ -73,27 +71,29 @@ const signUpCard = () => {
 		}),
 	);
 
-	let isMember = false;
-	const memberSwitch = button(
-		"আগে থেকেই সদস্য? লগইন করুন",
-		() => {
-			isMember = !isMember;
-			title.textContent = isMember
-				? "সদস্য লগইন"
-				: `${OPERATORS} নম্বর দিয়ে শুরু করুন`;
-			terms.textContent = isMember
+	const setMember = (isMember: boolean) => {
+		setText(title, isMember ? "সদস্য লগইন" : t`${OPERATORS} নম্বর দিয়ে শুরু করুন`);
+		setText(
+			terms,
+			isMember
 				? "যে নম্বরে সাবস্ক্রিপশন চালু আছে, সেটি দিন। OTP মিললে কোর্স এই ফোনেও খুলে যাবে।"
-				: "নম্বরে একটি OTP যাবে। সাবস্ক্রিপশনের টাকা আপনার ফোনের ব্যালেন্স থেকে কাটবে।";
-			setLabel(
-				memberSwitch,
-				isMember ? "নতুন? সাবস্ক্রাইব করুন" : "আগে থেকেই সদস্য? লগইন করুন",
-			);
-			phone.input.focus();
-		},
-		{ className: "plain" },
-	);
+				: "নম্বরে একটি OTP যাবে। সাবস্ক্রিপশনের টাকা আপনার ফোনের ব্যালেন্স থেকে কাটবে।",
+		);
+		setLabel(
+			memberSwitch,
+			isMember ? "নতুন? সাবস্ক্রাইব করুন" : "আগে থেকেই সদস্য? লগইন করুন",
+		);
+		memberSwitch.onclick = () => open(!isMember);
+	};
+	const open = (isMember: boolean) => {
+		setMember(isMember);
+		card.scrollIntoView({ block: "center" });
+		card.querySelector("input")?.focus({ preventScroll: true });
+	};
+	const memberSwitch = button("", () => {}, { className: "plain" });
+	setMember(false);
 
-	return h(
+	const card = h(
 		"section",
 		{ className: "card list sign-up" },
 		title,
@@ -103,6 +103,7 @@ const signUpCard = () => {
 		memberSwitch,
 		terms,
 	);
+	return { card, open };
 };
 
 /** The strip at the top of the first page. */
@@ -113,8 +114,8 @@ const priceStrip = () =>
 		icon("phone"),
 		h("span", {
 			textContent: TicketService.isSelling()
-				? `Robi ও Cirkle-এ ${PRICE_LINE} · পুরো কোর্স`
-				: `এখন বিনা মূল্যে। পরে Robi ও Cirkle-এ ${PRICE_LINE}`,
+				? t`Robi ও Cirkle-এ ${PRICE_LINE} · পুরো কোর্স`
+				: t`এখন বিনা মূল্যে। পরে Robi ও Cirkle-এ ${PRICE_LINE}`,
 		}),
 	);
 
@@ -138,7 +139,7 @@ const priceCard = (action: HTMLElement) =>
 				h(
 					"div",
 					{},
-					h("p", { textContent: "প্রতিদিন" }),
+					h("p", { textContent: toTitle("প্রতিদিন") }),
 					h("b", { textContent: DAILY_PRICE }),
 				),
 				h("p", { textContent: TAX_NOTE }),
@@ -166,27 +167,38 @@ const priceCard = (action: HTMLElement) =>
 			),
 			h("p", {
 				className: "small",
-				textContent: `শুধু ${OPERATORS} গ্রাহকদের জন্য। পুরোনো Airtel নম্বর এখন Cirkle, তাই সেটিও চলবে।`,
+				textContent: t`শুধু ${OPERATORS} গ্রাহকদের জন্য। পুরোনো Airtel নম্বর এখন Cirkle, তাই সেটিও চলবে।`,
 			}),
 		),
 	);
 
-/** On phones: the price and a button at the bottom of the screen, once the sign-up card has scrolled away. */
-const stickyOffer = (signUp: HTMLElement, goToSignUp: () => void) => {
+/** On phones: the price and a button at the bottom of the screen, while neither the first button nor the sign-up is in view. */
+const stickyOffer = (firstButton: HTMLElement, { card, open }: ISignUp) => {
 	const bar = h(
 		"div",
 		{ className: "offer-bar", hidden: true },
 		h(
 			"p",
 			{},
-			h("b", { textContent: `দিনে ${DAILY_PRICE}` }),
+			h("b", { textContent: t`দিনে ${DAILY_PRICE}` }),
 			h("small", { textContent: TAX_NOTE }),
 		),
-		button("নম্বর দিয়ে শুরু করুন", goToSignUp, { className: "main" }),
+		button("নম্বর দিয়ে শুরু করুন", () => open(false), { className: "main" }),
 	);
-	new IntersectionObserver(([{ boundingClientRect }]) => {
-		bar.hidden = boundingClientRect.bottom > 0;
-	}).observe(signUp);
+	let isPastFirst = false;
+	let isCardInView = false;
+	const observer = new IntersectionObserver((entries) => {
+		for (const { target, boundingClientRect, isIntersecting } of entries) {
+			if (target === card) {
+				isCardInView = isIntersecting;
+			} else {
+				isPastFirst = boundingClientRect.bottom <= 0;
+			}
+		}
+		bar.hidden = !isPastFirst || isCardInView;
+	});
+	observer.observe(firstButton);
+	observer.observe(card);
 	return bar;
 };
 
@@ -201,7 +213,7 @@ const subscriptionDesk = () => {
 			h("h2", { textContent: "আপনার সাবস্ক্রিপশন" }),
 			h("p", {
 				textContent: isPaid
-					? `সাবস্ক্রিপশন চালু আছে। ফোনের ব্যালেন্স থেকে ${PRICE_LINE} কাটে।`
+					? t`সাবস্ক্রিপশন চালু আছে। ফোনের ব্যালেন্স থেকে ${PRICE_LINE} কাটে।`
 					: "সাবস্ক্রিপশন এখনো চালু দেখাচ্ছে না। ফোনে ব্যালেন্স আছে কি না দেখুন, তারপর আবার যাচাই করুন।",
 			}),
 			isPaid

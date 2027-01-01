@@ -1,8 +1,8 @@
 import { ApiError } from "../lib/api";
 import { REFUSALS } from "../module/ticket/ticket.data";
+import { toLatinDigits } from "../utils/digits";
 import type { TProps } from "../utils/dom";
 import { h } from "../utils/dom";
-import { toLatinDigits } from "../utils/format";
 
 export interface IField {
 	label: HTMLLabelElement;

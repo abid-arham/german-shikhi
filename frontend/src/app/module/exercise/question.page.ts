@@ -1,5 +1,6 @@
 import { choiceButtons } from "../../components/choices";
 import { verdict } from "../../components/german";
+import { t } from "../../language/language";
 import { show } from "../../lib/screen";
 import { button, h, showNext, statusBox } from "../../utils/dom";
 import { shuffle } from "../../utils/shuffle";
@@ -25,12 +26,12 @@ const showChoiceQuestion =
 					RoundService.countRight();
 				}
 				if (prompt.includes(GAP)) {
-					line.textContent = prompt.replace(GAP, solution);
+					line.textContent = t(prompt).replace(GAP, solution);
 				}
 				feedback.replaceChildren(
 					verdict(
 						right,
-						right ? "ঠিক!" : `সঠিক উত্তর: ${solution}`,
+						right ? "ঠিক!" : t`সঠিক উত্তর: ${solution}`,
 						why ? h("p", { textContent: why }) : null,
 					),
 				);

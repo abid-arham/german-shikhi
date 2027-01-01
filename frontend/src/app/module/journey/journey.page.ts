@@ -1,10 +1,11 @@
 import { stats } from "../../components/progress";
+import { t } from "../../language/language";
 import { go, renderRoute } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
 import { save, state } from "../../lib/store";
 import { dayOf } from "../../utils/date";
 import { button, h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { InsightPage } from "../insight/insight.page";
 import { LessonPage } from "../lesson/lesson.page";
 import { ReviewService } from "../lesson/review.service";
@@ -29,14 +30,14 @@ const countdownText = (examDay: string) => {
 	if (days === 0) {
 		return "আজ আপনার পরীক্ষা। Viel Erfolg!";
 	}
-	const left = `পরীক্ষার ${toBangla(days)} দিন বাকি।`;
+	const left = t`পরীক্ষার ${formatNumber(days)} দিন বাকি।`;
 	if (!lessonsLeft) {
-		return `${left} সব পাঠ শেষ, এবার মক পরীক্ষা দিন।`;
+		return t`${left} সব পাঠ শেষ, এবার মক পরীক্ষা দিন।`;
 	}
 	if (lessonsPerDay > TOO_MANY_LESSONS) {
-		return `${left} সব পাঠ শেষ করার সময় নেই। শেখা শব্দ ঝালাই করুন আর মক পরীক্ষা দিন।`;
+		return t`${left} সব পাঠ শেষ করার সময় নেই। শেখা শব্দ ঝালাই করুন আর মক পরীক্ষা দিন।`;
 	}
-	return `${left} দিনে ${toBangla(lessonsPerDay)}টি পাঠ করলে সময়মতো শেষ হবে।`;
+	return t`${left} দিনে ${formatNumber(lessonsPerDay)}টি পাঠ করলে সময়মতো শেষ হবে।`;
 };
 
 /** The exam countdown: how many lessons a day finish the course in time. */
@@ -102,7 +103,7 @@ const reviewButton = () => {
 		return null;
 	}
 	return button(
-		`${toBangla(due.length)}টি পুরোনো শব্দ ঝালাই করুন`,
+		t`${formatNumber(due.length)}টি পুরোনো শব্দ ঝালাই করুন`,
 		() => LessonPage.startLesson({ due, fresh: [] }),
 		{ className: "review" },
 	);
@@ -126,7 +127,7 @@ const renderToday = () => {
 				{ className: "today" },
 				h("h2", {
 					textContent: step
-						? `আজকের যাত্রা: ${LEVELS[step.level].town}`
+						? t`আজকের যাত্রা: ${LEVELS[step.level].town}`
 						: "আপনি Berlin-এ! এবার মক পরীক্ষা।",
 				}),
 				nextStepButton(),
