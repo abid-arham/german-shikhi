@@ -1,5 +1,6 @@
 import { german, sayRow } from "../../components/german";
 import { progressLine } from "../../components/progress";
+import { t } from "../../language/language";
 import { beginSession, leave } from "../../lib/router";
 import { setProgress, show } from "../../lib/screen";
 import type { TSession } from "../../lib/session";
@@ -9,7 +10,7 @@ import { state } from "../../lib/store";
 import type { TArticle } from "../../utils/article";
 import { articleOf } from "../../utils/article";
 import { button, h, statusBox } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import { ExerciseService } from "../exercise/exercise.service";
 import { WORDS } from "../level/level.data";
@@ -49,7 +50,9 @@ const answerHint = (word: IWord, right: boolean) => {
 	if (right) {
 		return "ঠিক!";
 	}
-	return tip ? `-${tip.ending} থাকলে সব সময় ${tip.article}` : `হয়নি: ${word.de}`;
+	return tip
+		? t`-${tip.ending} থাকলে সব সময় ${tip.article}`
+		: t`হয়নি: ${word.de}`;
 };
 
 const runArticles = (session: TSession, isTimed: boolean) => {
@@ -94,9 +97,9 @@ const runArticles = (session: TSession, isTimed: boolean) => {
 		bar.value = isTimed ? left : asked;
 		setProgress(isTimed ? 1 - left / goal : asked / goal);
 		count.textContent = isTimed
-			? `⏱️ ${toBangla(left)}`
-			: `${toBangla(asked)}/${toBangla(goal)}`;
-		caption.textContent = `${toBangla(right)}টি ঠিক`;
+			? `⏱️ ${formatNumber(left)}`
+			: `${formatNumber(asked)}/${formatNumber(goal)}`;
+		caption.textContent = t`${formatNumber(right)}টি ঠিক`;
 		if (isTimed && !left) {
 			finish();
 		}
@@ -191,7 +194,7 @@ const bestScore = () =>
 		"৬০ সেকেন্ডে আপনার সেরা",
 		h("p", {
 			className: "pic",
-			textContent: toBangla(state.best?.articles ?? 0),
+			textContent: formatNumber(state.best?.articles ?? 0),
 		}),
 		h("p", {
 			className: "small",
@@ -237,7 +240,7 @@ const showArticles = () => {
 				pic: "play",
 			}),
 			button(
-				`ঘড়ি ছাড়া ${toBangla(ExerciseService.ROUND_SIZE)}টি`,
+				t`ঘড়ি ছাড়া ${formatNumber(ExerciseService.ROUND_SIZE)}টি`,
 				() => runArticles(session, false),
 				{ className: "soft" },
 			),

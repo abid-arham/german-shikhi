@@ -1,4 +1,5 @@
 import config from "../config";
+import { t } from "../language/language";
 import { h } from "../utils/dom";
 import { SKYLINES } from "./skyline.data";
 
@@ -52,7 +53,7 @@ const drawPicture = async (town: string, line: string) => {
 	const write = (text: string, y: number, font: string, color: string) => {
 		canvas.fillStyle = color;
 		canvas.font = font;
-		canvas.fillText(text, SIZE / 2, y, 820);
+		canvas.fillText(t(text), SIZE / 2, y, 820);
 	};
 	write(town, 660, "600 170px Barlow", "#000");
 	write(line, 775, "600 58px 'Baloo Da 2'", "#000");
@@ -90,7 +91,7 @@ export const shareSign = async (town: string, line: string) => {
 	try {
 		await navigator.share({
 			files: [file],
-			text: `${town} পার! জার্মান শিখছি বাংলায়: ${config.site_url}`,
+			text: t`${town} পার! জার্মান শিখছি বাংলায়: ${config.site_url}`,
 		});
 	} catch {
 		// closed the share sheet

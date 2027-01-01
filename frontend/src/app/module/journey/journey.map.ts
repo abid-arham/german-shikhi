@@ -1,8 +1,9 @@
+import { t, toTitle } from "../../language/language";
 import { go } from "../../lib/router";
 import { state } from "../../lib/store";
 import type { TIconName } from "../../utils/dom";
 import { h, icon } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { LEVELS } from "../level/level.data";
 import type { ILevel } from "../level/level.interface";
 import { LevelService } from "../level/level.service";
@@ -50,7 +51,7 @@ const levelStop = ({ town, title }: ILevel, level: number): IStop => {
 	const learned = words.filter((word) => state.cards[word.de]).length;
 	const stop = {
 		town,
-		line: `লেভেল ${toBangla(level + 1)} · ${title}`,
+		line: t`লেভেল ${formatNumber(level + 1)} · ${toTitle(title)}`,
 		hash: `#level-${level + 1}`,
 	};
 	if (passed) {
@@ -60,7 +61,7 @@ const levelStop = ({ town, title }: ILevel, level: number): IStop => {
 		return {
 			...stop,
 			kind: "now",
-			status: `${toBangla(learned)}/${toBangla(words.length)} শব্দ`,
+			status: t`${formatNumber(learned)}/${formatNumber(words.length)} শব্দ`,
 		};
 	}
 	return { ...stop, kind: "locked", status: "" };
@@ -68,7 +69,7 @@ const levelStop = ({ town, title }: ILevel, level: number): IStop => {
 
 const mockStop = (): IStop => {
 	const best =
-		state.mockBest === undefined ? "" : `সেরা ${toBangla(state.mockBest)}`;
+		state.mockBest === undefined ? "" : t`সেরা ${formatNumber(state.mockBest)}`;
 	return {
 		town: "Berlin",
 		line: "শেষ স্টেশন · Goethe A1 মক পরীক্ষা",

@@ -1,5 +1,7 @@
+import { fillSettingsBar } from "./app/components/settingsBar";
+import { language, t } from "./app/language/language";
 import { useRoutes } from "./app/lib/router";
-import { fillMenu } from "./app/lib/screen";
+import { fillMenu, nameMenu } from "./app/lib/screen";
 import { GrammarRoutes } from "./app/module/grammar/grammar.route";
 import { JourneyRoutes } from "./app/module/journey/journey.route";
 import { LandingRoutes } from "./app/module/landing/landing.route";
@@ -20,6 +22,13 @@ const MENU: [page: string, icon: TIconName, label: string][] = [
 	["plan", "ticket", "প্ল্যান"],
 ];
 
+/** index.html is in Bangla. */
+const translatePage = () => {
+	document.documentElement.lang = language;
+	document.title = t("জার্মান শিখি: বাংলায় জার্মান A1");
+	nameMenu(t("প্রধান মেনু"));
+};
+
 /** Sets up every module's pages and the menu. */
 export const createApp = () => {
 	useRoutes(LandingRoutes);
@@ -33,6 +42,8 @@ export const createApp = () => {
 	useRoutes(PlanRoutes);
 	useRoutes(TicketRoutes);
 
+	translatePage();
+	fillSettingsBar();
 	fillMenu(
 		...MENU.map(([page, pic, label]) =>
 			h(

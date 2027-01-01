@@ -1,10 +1,11 @@
 import { stats } from "../../components/progress";
 import { sign, skylineOnSign } from "../../components/sign";
 import { taskRow } from "../../components/taskRow";
+import { t, toTitle } from "../../language/language";
 import { go, goHome } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
 import { button, h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { JourneyService } from "../journey/journey.service";
 import { STORIES } from "../story/story.data";
 import { TicketService } from "../ticket/ticket.service";
@@ -17,17 +18,17 @@ import { TASKS } from "./level.task.data";
 
 const labelOf = (level: number, { id, icon, label }: ITask) => {
 	const notes: Partial<Record<ITask["id"], string>> = {
-		story: `: ${STORIES[level].title}`,
+		story: t`: ${STORIES[level].title}`,
 		say: " (ঐচ্ছিক)",
-		test: ` (${toBangla(LevelService.PASS_SHARE * 100)}% লাগবে)`,
+		test: t` (${formatNumber(LevelService.PASS_SHARE * 100)}% লাগবে)`,
 	};
-	return `${icon} ${label}${notes[id] ?? ""}`;
+	return t`${icon} ${label}${notes[id] ?? ""}`;
 };
 
 const lessonRows = (level: number, { lesson }: ILevelState) =>
 	LEVELS[level].lessons.map(([topic], index) => {
 		const number = index + 1;
-		return taskRow(`${toBangla(number)}. ${topic}`, {
+		return taskRow(t`${formatNumber(number)}. ${toTitle(topic)}`, {
 			done: !lesson || number < lesson.number,
 			open: number === lesson?.number,
 			onclick: () => JourneyService.startLesson(lesson?.words ?? []),
@@ -43,7 +44,7 @@ const lessonList = (level: number, current: ILevelState) => {
 		h(
 			"details",
 			{},
-			h("summary", { textContent: `${toBangla(rows.length)}টি পাঠ শেষ` }),
+			h("summary", { textContent: t`${formatNumber(rows.length)}টি পাঠ শেষ` }),
 			h("div", { className: "list inside" }, ...rows),
 		),
 	];
@@ -68,7 +69,7 @@ const showLevel = (level: number) => {
 			),
 			skylineOnSign(
 				town,
-				sign(town, `লেভেল ${toBangla(level + 1)} · ${title}`),
+				sign(town, t`লেভেল ${formatNumber(level + 1)} · ${toTitle(title)}`),
 			),
 			h("p", { className: "center", textContent: fact }),
 			h(

@@ -1,10 +1,11 @@
 import { stats } from "../../components/progress";
 import { taskRow } from "../../components/taskRow";
+import { t } from "../../language/language";
 import { go } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
 import type { TIconName } from "../../utils/dom";
 import { h, icon } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { CHATS } from "../chat/chat.data";
 import type { IChat } from "../chat/chat.interface";
 import { ChatPage } from "../chat/chat.page";
@@ -47,7 +48,7 @@ const gameRows = () =>
 		return gameButton(
 			game.icon,
 			game.label,
-			best ? `আপনার সেরা: ${toBangla(best)}` : game.about,
+			best ? t`আপনার সেরা: ${formatNumber(best)}` : game.about,
 			() => GamePage.startGame(id),
 		);
 	});
@@ -60,7 +61,7 @@ const isOpen = (level: number, done: boolean) => {
 
 const chatRow = ({ pic, title }: IChat, level: number) => {
 	const done = LevelService.isTaskDone(level, "chat");
-	return taskRow(`${pic} ${LEVELS[level].town}: ${title}`, {
+	return taskRow(t`${pic} ${LEVELS[level].town}: ${title}`, {
 		done,
 		open: isOpen(level, done),
 		again: true,
@@ -79,7 +80,7 @@ const foldLocked = (rows: HTMLButtonElement[], unit: string) => {
 					"details",
 					{},
 					h("summary", {
-						textContent: `আরও ${toBangla(hidden.length)}টি ${unit}`,
+						textContent: t`আরও ${formatNumber(hidden.length)}টি ${unit}`,
 					}),
 					h("div", { className: "list inside" }, ...hidden),
 				)
@@ -102,7 +103,7 @@ const chatList = () =>
 
 const storyRow = ({ pic, title }: IStory, level: number) => {
 	const done = LevelService.isTaskDone(level, "story");
-	return taskRow(`${pic} ${toBangla(level + 1)}. ${title}`, {
+	return taskRow(t`${pic} ${formatNumber(level + 1)}. ${title}`, {
 		done,
 		open: isOpen(level, done),
 		again: true,
@@ -132,7 +133,7 @@ const grammarRow = ({ title }: IGrammarLesson, level: number) => {
 			className: `task ${done ? "done" : "soft"}`,
 			onclick: () => go(`#grammar-${level + 1}`),
 		},
-		h("span", { textContent: `${toBangla(level + 1)}. ${title}` }),
+		h("span", { textContent: t`${formatNumber(level + 1)}. ${title}` }),
 		icon(pic),
 	);
 };
@@ -149,7 +150,7 @@ const renderPractice = () => {
 				h("h1", { textContent: "অনুশীলন" }),
 				stats(),
 			),
-			h("h2", { textContent: "গেম" }),
+			h("h2", { textContent: "খেলতে খেলতে শিখুন" }),
 			...gameRows(),
 			gameButton("🗣️", "জার্মান উচ্চারণ", "বর্ণমালা আর কঠিন ধ্বনি", () => go("#sounds")),
 			InsightPage.reviewCard(),

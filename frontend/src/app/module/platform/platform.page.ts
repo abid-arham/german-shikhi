@@ -2,12 +2,13 @@
 import { stats } from "../../components/progress";
 import { scenery } from "../../components/scenery";
 import { sign } from "../../components/sign";
+import { t, toTitle } from "../../language/language";
 import { setProgress, setSurroundings } from "../../lib/screen";
 import { state } from "../../lib/store";
 import { articleOf } from "../../utils/article";
 import type { TChild } from "../../utils/dom";
 import { h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { LEVELS } from "../level/level.data";
 import type { IWord } from "../level/level.interface";
 import { LevelService } from "../level/level.service";
@@ -32,14 +33,14 @@ const townCard = (level: number) => {
 	const { words } = LevelService.getLevel(level);
 	const learned = words.filter((word) => state.cards[word.de]).length;
 	const bar = h("progress", { value: learned, max: words.length });
-	bar.setAttribute("aria-label", "এই শহরের শেখা শব্দ");
+	bar.setAttribute("aria-label", t("এই শহরের শেখা শব্দ"));
 	return [
-		sign(town, `লেভেল ${toBangla(level + 1)} · ${title}`),
+		sign(town, t`লেভেল ${formatNumber(level + 1)} · ${toTitle(title)}`),
 		card(
 			"এই শহরের শব্দ",
 			bar,
 			h("p", {
-				textContent: `${toBangla(words.length)}টির মধ্যে ${toBangla(learned)}টি শেখা`,
+				textContent: t`${formatNumber(words.length)}টির মধ্যে ${formatNumber(learned)}টি শেখা`,
 			}),
 			stats(),
 		),
@@ -87,8 +88,8 @@ const showExamPlatform = (
 							h(
 								"span",
 								{},
-								h("b", { textContent: `${bn} (${name})` }),
-								h("small", { textContent: `${toBangla(minutes)} মিনিট` }),
+								h("b", { textContent: t`${bn} (${name})` }),
+								h("small", { textContent: t`${formatNumber(minutes)} মিনিট` }),
 							),
 						),
 					),
@@ -115,13 +116,13 @@ const answerSheet = (items: ISheetItem[]) =>
 				});
 				item.setAttribute(
 					"aria-label",
-					`প্রশ্ন ${label}, ${isAnswered ? "উত্তর দেওয়া হয়েছে" : "উত্তর বাকি"}`,
+					t`প্রশ্ন ${label}, ${isAnswered ? "উত্তর দেওয়া হয়েছে" : "উত্তর বাকি"}`,
 				);
 				return h("li", {}, item);
 			}),
 		),
 		h("p", {
-			textContent: `${toBangla(items.length)}টির মধ্যে ${toBangla(items.filter(({ isAnswered }) => isAnswered).length)}টির উত্তর দেওয়া`,
+			textContent: t`${formatNumber(items.length)}টির মধ্যে ${formatNumber(items.filter(({ isAnswered }) => isAnswered).length)}টির উত্তর দেওয়া`,
 		}),
 	);
 
@@ -173,7 +174,7 @@ const wordBoard = (title: string, words: IWord[]): IWordBoard => {
 const scoreBoard = (total: number): IScoreBoard => {
 	const answers: boolean[] = [];
 	const marks = Array.from({ length: total }, (_, index) =>
-		h("li", { textContent: toBangla(index + 1) }),
+		h("li", { textContent: formatNumber(index + 1) }),
 	);
 	const summary = h("p", { textContent: "কোনটি ঠিক, কোনটি ভুল, এখানে দেখাবে" });
 	return {
@@ -190,7 +191,7 @@ const scoreBoard = (total: number): IScoreBoard => {
 			mark.className = right ? "good" : "again";
 			answers.push(right);
 			const good = answers.filter(Boolean).length;
-			summary.textContent = `${toBangla(good)}টি ঠিক, ${toBangla(answers.length - good)}টি ভুল`;
+			summary.textContent = t`${formatNumber(good)}টি ঠিক, ${formatNumber(answers.length - good)}টি ভুল`;
 		},
 	};
 };

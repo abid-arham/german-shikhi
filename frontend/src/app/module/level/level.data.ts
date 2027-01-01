@@ -630,7 +630,7 @@ export const LEVELS: ILevel[] = [
 				"মাপ ও পরিমাণ",
 				[
 					["das Kilo", "কেজি", "⚖️"],
-					["das Gramm", "গ্রাম", "⚖️"],
+					["das Gramm", "গ্রাম (ওজন)", "⚖️"],
 					["der Liter", "লিটার", "🫙"],
 					["die Packung", "প্যাকেট", "📦"],
 					["die Dose", "টিন / কৌটা", "🥫"],

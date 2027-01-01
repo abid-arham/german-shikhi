@@ -1,3 +1,4 @@
+import { t } from "../language/language";
 import { button, h } from "../utils/dom";
 
 interface ITypedAnswer {
@@ -36,7 +37,7 @@ export const germanInput = (label: string) => {
 		enterKeyHint: "done",
 	});
 	input.setAttribute("autocorrect", "off");
-	input.setAttribute("aria-label", label);
+	input.setAttribute("aria-label", t(label));
 	return input;
 };
 

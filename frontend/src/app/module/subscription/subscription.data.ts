@@ -1,4 +1,5 @@
 import config from "../../config";
+import { t } from "../../language/language";
 import type { TIconName } from "../../utils/dom";
 import { toTaka } from "../../utils/format";
 
@@ -28,11 +29,11 @@ export const BENEFITS: [icon: TIconName, text: string][] = [
 export const SUBSCRIPTION_QUESTIONS: [question: string, answer: string][] = [
 	[
 		"সাবস্ক্রিপশনের খরচ কত?",
-		`দিনে ${DAILY_PRICE}, ${TAX_NOTE}। টাকা কাটে আপনার ফোনের ব্যালেন্স থেকে, আর বন্ধ না করা পর্যন্ত প্রতিদিন নিজে থেকে নবায়ন হয়।`,
+		t`দিনে ${DAILY_PRICE}, ${TAX_NOTE}। টাকা কাটে আপনার ফোনের ব্যালেন্স থেকে, আর বন্ধ না করা পর্যন্ত প্রতিদিন নিজে থেকে নবায়ন হয়।`,
 	],
 	[
 		"কোন নম্বর দিয়ে সাবস্ক্রাইব করা যায়?",
-		`শুধু ${OPERATORS} নম্বর দিয়ে। Airtel এখন Cirkle, তাই পুরোনো Airtel নম্বরও চলবে। অন্য অপারেটরের নম্বর দিয়ে এখন নেওয়া যায় না।`,
+		t`শুধু ${OPERATORS} নম্বর দিয়ে। Airtel এখন Cirkle, তাই পুরোনো Airtel নম্বরও চলবে। অন্য অপারেটরের নম্বর দিয়ে এখন নেওয়া যায় না।`,
 	],
 	[
 		"সাবস্ক্রিপশন কীভাবে বন্ধ করব?",

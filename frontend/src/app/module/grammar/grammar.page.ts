@@ -1,10 +1,11 @@
 import { sayRow } from "../../components/german";
 import { stats } from "../../components/progress";
+import { t, toTitle } from "../../language/language";
 import { go, replaceWith } from "../../lib/router";
 import { show } from "../../lib/screen";
 import { articleOf } from "../../utils/article";
 import { button, h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { shuffle } from "../../utils/shuffle";
 import type { IRoundResult } from "../exercise/exercise.interface";
 import { QuestionPage } from "../exercise/question.page";
@@ -15,11 +16,15 @@ import { LevelService } from "../level/level.service";
 import { GRAMMAR } from "./grammar.data";
 import type { IGrammarPoint } from "./grammar.interface";
 
-const cell = (tag: "th" | "td", text: string) =>
-	h(tag, {
-		textContent: text.replaceAll(" / ", "\u00a0/\u00a0"),
+const cell = (tag: "th" | "td", text: string) => {
+	const element = h(tag, {
+		textContent: tag === "th" ? toTitle(text) : text,
 		className: articleOf(text),
 	});
+	// keeps "er / sie" on one line
+	element.textContent = element.textContent.replaceAll(" / ", "\u00a0/\u00a0");
+	return element;
+};
 
 const grammarTable = ([head, ...rows]: string[][]) =>
 	h(
@@ -62,7 +67,7 @@ const showQuizDone = (level: number, result: IRoundResult) => {
 		"grammar",
 		result,
 		button(
-			isInLevel ? `${LEVELS[level].town}-এ ফিরুন` : "ঠিক আছে",
+			isInLevel ? t`${LEVELS[level].town}-এ ফিরুন` : "ঠিক আছে",
 			() => replaceWith(isInLevel ? `#level-${level + 1}` : "#practice"),
 			{ className: "main" },
 		),
@@ -74,7 +79,7 @@ const startQuiz = (level: number) =>
 		level,
 		questions: shuffle(GRAMMAR[level].quiz),
 		showQuestion: QuestionPage.showChoiceQuestion(
-			`ব্যাকরণ: ${GRAMMAR[level].title}`,
+			t`ব্যাকরণ: ${GRAMMAR[level].title}`,
 		),
 		showResult: (result) => showQuizDone(level, result),
 	});
@@ -103,15 +108,19 @@ const renderGrammar = (number: string) => {
 			{},
 			h("p", {
 				className: "small",
-				textContent: `ব্যাকরণ ${toBangla(level + 1)}`,
+				textContent: t`ব্যাকরণ ${formatNumber(level + 1)}`,
 			}),
 			h("h1", { textContent: title }),
 		),
 		...points.map(grammarPoint),
-		button(`${toBangla(quiz.length)}টি প্রশ্নে যাচাই করুন`, () => startQuiz(level), {
-			className: "main",
-			pic: "play",
-		}),
+		button(
+			t`${formatNumber(quiz.length)}টি প্রশ্নে যাচাই করুন`,
+			() => startQuiz(level),
+			{
+				className: "main",
+				pic: "play",
+			},
+		),
 	);
 	return true;
 };

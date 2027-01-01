@@ -1,9 +1,10 @@
 import { sayRow } from "../../components/german";
+import { t, toTitle } from "../../language/language";
 import { setLayout, show } from "../../lib/screen";
 import { state } from "../../lib/store";
 import { articleOf } from "../../utils/article";
 import { button, h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { InsightPage } from "../insight/insight.page";
 import { LessonService } from "../lesson/lesson.service";
 import { LEVELS, WORDS } from "../level/level.data";
@@ -24,7 +25,7 @@ const levelWords = ({ icon, title }: ILevel, level: number) => {
 		"details",
 		{},
 		h("summary", {
-			textContent: `${icon} ${title} (${toBangla(words.length)}টি)`,
+			textContent: t`${icon} ${toTitle(title)} (${formatNumber(words.length)}টি)`,
 		}),
 	);
 	box.addEventListener("toggle", () => box.append(...words.map(wordRow)), {
@@ -35,7 +36,10 @@ const levelWords = ({ icon, title }: ILevel, level: number) => {
 
 const findWords = (words: IWord[], text: string) =>
 	words.filter(
-		({ de, bn }) => de.toLowerCase().includes(text) || bn.includes(text),
+		({ de, bn }) =>
+			de.toLowerCase().includes(text) ||
+			t(bn).toLowerCase().includes(text) ||
+			bn.includes(text),
 	);
 
 const isLearned = ({ de }: IWord) => Boolean(state.cards[de]);
@@ -102,7 +106,7 @@ const renderWords = () => {
 		placeholder: "জার্মান বা বাংলায় খুঁজুন",
 		oninput: update,
 	});
-	search.setAttribute("aria-label", "শব্দ খুঁজুন");
+	search.setAttribute("aria-label", t("শব্দ খুঁজুন"));
 
 	const choose = (chosen: IWordFilter) => {
 		filter = chosen;
@@ -121,7 +125,7 @@ const renderWords = () => {
 				className: articleOf(`${option.label} `),
 				textContent: option.label,
 			}),
-			h("small", { textContent: toBangla(open.filter(option.has).length) }),
+			h("small", { textContent: formatNumber(open.filter(option.has).length) }),
 		),
 	);
 	choose(filter);
@@ -132,7 +136,7 @@ const renderWords = () => {
 			{ className: "side" },
 			h("h1", { textContent: "শব্দের খাতা" }),
 			h("p", {
-				textContent: `${toBangla(WORDS.length)}টি A1 শব্দ। চাপ দিলে উচ্চারণ শুনবেন।`,
+				textContent: t`${formatNumber(WORDS.length)}টি A1 শব্দ। চাপ দিলে উচ্চারণ শুনবেন।`,
 			}),
 			h("div", { className: "filters" }, ...filterButtons),
 		),

@@ -1,12 +1,13 @@
 import { germanInput, umlautKeys } from "../../components/answerInput";
 import { passage } from "../../components/german";
+import { t } from "../../language/language";
 import { hush, say } from "../../lib/player";
 import { go } from "../../lib/router";
 import { refreshSurroundings, show } from "../../lib/screen";
 import { onLeave } from "../../lib/session";
 import { save } from "../../lib/store";
 import { button, h, icon, setLabel } from "../../utils/dom";
-import { toBangla, toClock } from "../../utils/format";
+import { formatNumber, toClock } from "../../utils/format";
 import type { TExamAnswer, TExamQuestion } from "../exam/exam.interface";
 import { ExamService } from "../exam/exam.service";
 import { PlatformPage } from "../platform/platform.page";
@@ -73,7 +74,7 @@ const examQuestion = (
 		{ className: "list" },
 		h("p", {
 			className: "prompt",
-			textContent: `${toBangla(number)}. ${question[0]}`,
+			textContent: t`${formatNumber(number)}. ${question[0]}`,
 		}),
 		...(ExamService.isGap(question)
 			? gapInput(sitting, key, question[0])
@@ -89,10 +90,10 @@ const messageInput = (sitting: IMockSitting, key: string) => {
 		spellcheck: false,
 		value: String(sitting.given[key] ?? ""),
 	});
-	box.setAttribute("aria-label", "মেসেজ");
+	box.setAttribute("aria-label", t("মেসেজ"));
 	const showCount = () => {
 		const words = box.value.split(/\s+/).filter(Boolean).length;
-		count.textContent = `${toBangla(words)} শব্দ (প্রায় ${toBangla(MESSAGE_WORDS)}টি লিখুন)`;
+		count.textContent = t`${formatNumber(words)} শব্দ (প্রায় ${formatNumber(MESSAGE_WORDS)}টি লিখুন)`;
 	};
 	const keep = () => {
 		keepAnswer(sitting, key, box.value);
@@ -115,7 +116,9 @@ const playButton = (
 	const label = h("span");
 	const update = () => {
 		const left = countLeft();
-		label.textContent = left ? `শুনুন (${toBangla(left)} বার)` : "আর শোনা যাবে না";
+		label.textContent = left
+			? t`শুনুন (${formatNumber(left)} বার)`
+			: t("আর শোনা যাবে না");
 		play.disabled = !left;
 	};
 	const showText = () =>
@@ -136,7 +139,7 @@ const playButton = (
 				save();
 				say(text, { onend: update, onfail: showText });
 				play.disabled = true; // until this playing ends, so a double tap doesn't use up both
-				label.textContent = "চলছে…";
+				label.textContent = t("চলছে…");
 			},
 		},
 		icon("sound"),
@@ -201,7 +204,7 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 	const drawSheet = () => [
 		PlatformPage.answerSheet(
 			keys.map((key, index) => ({
-				label: toBangla(index + 1),
+				label: formatNumber(index + 1),
 				isAnswered: !isBlank(key),
 				goTo: () => places.get(key)?.scrollIntoView({ block: "center" }),
 			})),
@@ -214,7 +217,10 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 			const blank = countBlank();
 			if (blank && !hasWarned) {
 				hasWarned = true;
-				setLabel(handInButton, `${toBangla(blank)}টি উত্তর বাকি। তবু জমা দেবেন?`);
+				setLabel(
+					handInButton,
+					t`${formatNumber(blank)}টি উত্তর বাকি। তবু জমা দেবেন?`,
+				);
 				return;
 			}
 			handIn(false);
@@ -273,7 +279,7 @@ const showPaper = (sitting: IMockSitting, paper: TMockPaper) => {
 		h(
 			"div",
 			{ className: "sticky" },
-			h("span", { textContent: `${part.bn} (${part.name})` }),
+			h("span", { textContent: t`${part.bn} (${part.name})` }),
 			clock,
 		),
 		...part.tasks.map(taskSection),

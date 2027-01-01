@@ -1,9 +1,10 @@
 import { numberAnswer } from "../../components/answerInput";
 import { german, listenButtons, verdict } from "../../components/german";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { show } from "../../lib/screen";
 import { button, h, showNext, statusBox } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { numberInGerman, typedNumber } from "../../utils/number";
 import { shuffle } from "../../utils/shuffle";
 import { RoundService } from "../exercise/round.service";
@@ -21,7 +22,7 @@ const orderHint = (value: number) => {
 		return null;
 	}
 	return h("p", {
-		textContent: `আগে ${toBangla(ones)}, তারপর ${toBangla(value - ones)}।`,
+		textContent: t`আগে ${formatNumber(ones)}, তারপর ${formatNumber(value - ones)}।`,
 	});
 };
 
@@ -36,7 +37,7 @@ const showNumber = (value: number) => {
 		feedback.replaceChildren(
 			verdict(
 				right,
-				`${right ? "ঠিক!" : "হয়নি। সঠিক উত্তর:"} ${toBangla(value)}`,
+				t`${right ? "ঠিক!" : "হয়নি। সঠিক উত্তর:"} ${formatNumber(value)}`,
 				german(text, "sentence"),
 				orderHint(value),
 			),

@@ -1,4 +1,5 @@
 import config from "../../config";
+import { t } from "../../language/language";
 import { toTaka } from "../../utils/format";
 import { SUBSCRIPTION_QUESTIONS } from "../subscription/subscription.data";
 import { TicketService } from "../ticket/ticket.service";
@@ -18,19 +19,17 @@ export const COURSE_CONTENTS = [
 const HALF_YEAR = 180; // days
 
 export const CLASSROOM_COMPARISON = [
-	`বাংলাদেশে ক্লাসরুম A1 কোর্সের দাম দেখা গেছে ৳৮,০০০ থেকে ৳৩৯,০০০ (ডিসেম্বর ২০২৬)। এখানে ছয় মাস পড়লে খরচ প্রায় ${toTaka(Math.round(config.daily_price * HALF_YEAR))}।`,
+	t`বাংলাদেশে ক্লাসরুম A1 কোর্সের দাম দেখা গেছে ৳৮,০০০ থেকে ৳৩৯,০০০ (ডিসেম্বর ২০২৬)। এখানে ছয় মাস পড়লে খরচ প্রায় ${toTaka(Math.round(config.daily_price * HALF_YEAR))}।`,
 	"তবে ক্লাসে শিক্ষক আপনার বলা আর লেখা শুধরে দেন, এই অ্যাপ তা পারে না। দুটো একসঙ্গেও চালাতে পারেন।",
 ];
 
+const PRIVACY =
+	"আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।";
+
 const privacyAnswer = () =>
-	[
-		"আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।",
-		TicketService.isSelling()
-			? "ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।"
-			: "",
-	]
-		.filter(Boolean)
-		.join(" ");
+	TicketService.isSelling()
+		? t`${PRIVACY} ${"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।"}`
+		: PRIVACY;
 
 /** Asked on the landing page and on the plan page. */
 export const getCommonQuestions = (): [question: string, answer: string][] => [

@@ -6,6 +6,12 @@
 <title>জার্মান শিখি: বাংলায় জার্মান A1</title>
 <meta name="description" content="বাংলায় জার্মান শিখুন, শূন্য থেকে Goethe A1 পরীক্ষা পর্যন্ত। ১২টি লেভেল, ৬৫০টি শব্দ, উচ্চারণ আর মক পরীক্ষা।">
 <meta name="theme-color" content="#0a4d86">
+<script>
+// Before the page is drawn, so that it doesn't flash in the other colours. src/app/lib/theme.ts changes it.
+document.documentElement.dataset.theme =
+	localStorage.getItem("german-shikhi:theme") ??
+	(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="জার্মান শিখি: বাংলায় জার্মান A1">
 <meta property="og:description" content="Frankfurt থেকে Berlin, ১২টি শহর পেরিয়ে Goethe A1 পরীক্ষার প্রস্তুতি। সব ব্যাখ্যা বাংলায়।">
@@ -21,6 +27,7 @@
 <link rel="preload" href="fonts/baloo-bn.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+<div id="settings"></div>
 <main id="app" tabindex="-1"><noscript>এই কোর্স চালাতে ব্রাউজারে JavaScript চালু থাকতে হবে।</noscript></main>
 <nav id="nav" aria-label="প্রধান মেনু" hidden></nav>
 <script type="module" src="/src/main.ts"></script>

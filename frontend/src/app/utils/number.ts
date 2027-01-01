@@ -1,4 +1,4 @@
-import { toLatinDigits } from "./format";
+import { toLatinDigits } from "./digits";
 
 const ONES =
 	"null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn".split(

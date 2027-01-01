@@ -1,5 +1,6 @@
+import { t } from "../../language/language";
 import type { TIconName } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import { GAMES } from "../game/game.data";
 import { GRAMMAR } from "../grammar/grammar.data";
 import { REVIEW_GAPS } from "../lesson/lesson.constant";
@@ -29,7 +30,7 @@ export const PROBLEMS: [problem: string, answer: string][] = [
 	],
 	[
 		"“কাল শিখেছি, আজ ভুলে গেছি।”",
-		`শেখা শব্দ ${REVIEW_GAPS.map(toBangla).join(", ")} দিন পর আবার সামনে আসে। ভুল হলে আগেই ফিরে আসে।`,
+		t`শেখা শব্দ ${REVIEW_GAPS.map(formatNumber).join(", ")} দিন পর আবার সামনে আসে। ভুল হলে আগেই ফিরে আসে।`,
 	],
 	[
 		"“পরীক্ষায় আসলে কী আসে?”",
@@ -41,17 +42,17 @@ export const PROBLEMS: [problem: string, answer: string][] = [
 export const FEATURES: IFeature[] = [
 	{
 		icon: "book",
-		title: `${toBangla(WORDS.length)}টি শব্দ, ${toBangla(LESSONS)}টি ছোট পাঠ`,
+		title: t`${formatNumber(WORDS.length)}টি শব্দ, ${formatNumber(LESSONS)}টি ছোট পাঠ`,
 		text: "ছবি, অর্থ আর উচ্চারণসহ। এক পাঠে মাত্র ৫টি শব্দ।",
 	},
 	{
 		icon: "sound",
-		title: `${toBangla(STORIES.length)} পর্বের গল্প`,
+		title: t`${formatNumber(STORIES.length)} পর্বের গল্প`,
 		text: "রিনার সঙ্গে শহরে শহরে ঘুরে শুনুন মানুষ কীভাবে কথা বলে।",
 	},
 	{
 		icon: "table",
-		title: `${toBangla(GRAMMAR.length)}টি ব্যাকরণ পাঠ`,
+		title: t`${formatNumber(GRAMMAR.length)}টি ব্যাকরণ পাঠ`,
 		text: "A1-এর ব্যাকরণ, ছক আর উদাহরণ দিয়ে বোঝানো।",
 	},
 	{
@@ -61,13 +62,13 @@ export const FEATURES: IFeature[] = [
 	},
 	{
 		icon: "hall",
-		title: `উচ্চারণের গাইড আর ${toBangla(Object.keys(GAMES).length)}টি গেম`,
+		title: t`উচ্চারণের গাইড আর ${formatNumber(Object.keys(GAMES).length)}টি গেম`,
 		text: "বর্ণ, সংখ্যা আর der, die, das-এর অনুশীলন।",
 	},
 	{
 		icon: "train",
-		title: `${toBangla(PAPERS.length)}টি পুরো মক পরীক্ষা`,
-		text: `শোনা, পড়া, লেখা, বলা। আসল পরীক্ষার মতো সময় ধরে, পাস ${toBangla(MockService.PASS_POINTS)} নম্বরে।`,
+		title: t`${formatNumber(PAPERS.length)}টি পুরো মক পরীক্ষা`,
+		text: t`শোনা, পড়া, লেখা, বলা। আসল পরীক্ষার মতো সময় ধরে, পাস ${formatNumber(MockService.PASS_POINTS)} নম্বরে।`,
 	},
 	{
 		icon: "calendar",
@@ -86,9 +87,12 @@ export const HOW_IT_WORKS: [title: string, text: string][] = [
 	["অনুশীলন করুন", "শুনে বাছুন, লিখে দেখুন, ব্যাকরণ শিখুন, বাক্য সাজান।"],
 	[
 		"শহরের পরীক্ষা দিন",
-		`${toBangla(LevelService.PASS_SHARE * 100)}% ঠিক হলে পরের শহর খুলবে। না হলে আবার দেওয়া যায়।`,
+		t`${formatNumber(LevelService.PASS_SHARE * 100)}% ঠিক হলে পরের শহর খুলবে। না হলে আবার দেওয়া যায়।`,
 	],
-	["Berlin-এ পৌঁছান", `${toBangla(LEVELS.length)}টি শহর পেরিয়ে পুরো মক পরীক্ষা।`],
+	[
+		"Berlin-এ পৌঁছান",
+		t`${formatNumber(LEVELS.length)}টি শহর পেরিয়ে পুরো মক পরীক্ষা।`,
+	],
 ];
 
 /** The Goethe-Institut's own handbook of the A1 exam. */

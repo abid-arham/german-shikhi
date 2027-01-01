@@ -2,12 +2,13 @@ import { passage, verdict } from "../../components/german";
 import { showReward } from "../../components/progress";
 import { shareSign } from "../../components/shareSign";
 import { sign } from "../../components/sign";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { goHome } from "../../lib/router";
 import { show } from "../../lib/screen";
 import { state } from "../../lib/store";
 import { button, h } from "../../utils/dom";
-import { toBangla } from "../../utils/format";
+import { formatNumber } from "../../utils/format";
 import type { TExamAnswer, TExamQuestion } from "../exam/exam.interface";
 import { ExamService } from "../exam/exam.service";
 import { STARS } from "../lesson/lesson.constant";
@@ -39,7 +40,7 @@ const mistakeSection = (
 	return h(
 		"section",
 		{ className: "question" },
-		h("p", { className: "small", textContent: `${part.bn} · ${task.part}` }),
+		h("p", { className: "small", textContent: t`${part.bn} · ${task.part}` }),
 		text ? passage(text) : null,
 		text && task.plays
 			? button("আবার শুনুন", () => say(text), {
@@ -49,9 +50,9 @@ const mistakeSection = (
 			: null,
 		h("p", { className: "prompt", textContent: question[0] }),
 		h("p", {
-			textContent: `আপনার উত্তর: ${answerText(question, given[key])}`,
+			textContent: t`আপনার উত্তর: ${answerText(question, given[key])}`,
 		}),
-		verdict(true, `সঠিক উত্তর: ${ExamService.solutionOf(question)}`),
+		verdict(true, t`সঠিক উত্তর: ${ExamService.solutionOf(question)}`),
 	);
 };
 
@@ -66,9 +67,9 @@ const partScore = ({ icon, bn }: IMockPart, raw: number) =>
 	h(
 		"div",
 		{ className: "card score" },
-		h("span", { textContent: `${icon} ${bn}` }),
+		h("span", { textContent: t`${icon} ${bn}` }),
 		h("b", {
-			textContent: `${toBangla(MockService.toExamPoints(raw))}/২৫`,
+			textContent: `${formatNumber(MockService.toExamPoints(raw))}/২৫`,
 		}),
 	);
 
@@ -98,8 +99,8 @@ const showResult = (sitting: IMockSitting, paper: TMockPaper) => {
 		picture: sign(`${points} / 100`, "মক পরীক্ষার ফল", "drop"),
 		lines: [
 			passed
-				? `আসল পরীক্ষাতেও ${toBangla(MockService.PASS_POINTS)} পেলেই পাস।`
-				: `পাস করতে ${toBangla(MockService.PASS_POINTS)} লাগবে।`,
+				? t`আসল পরীক্ষাতেও ${formatNumber(MockService.PASS_POINTS)} পেলেই পাস।`
+				: t`পাস করতে ${formatNumber(MockService.PASS_POINTS)} লাগবে।`,
 		],
 		buttons: [
 			...paper.map((part, index) => partScore(part, parts[index])),
@@ -110,7 +111,7 @@ const showResult = (sitting: IMockSitting, paper: TMockPaper) => {
 			}),
 			mistakes.length
 				? button(
-						`ভুলগুলো দেখুন (${toBangla(mistakes.length)})`,
+						t`ভুলগুলো দেখুন (${formatNumber(mistakes.length)})`,
 						() => showMistakes(mistakes, given),
 						{ className: "soft" },
 					)
@@ -118,7 +119,7 @@ const showResult = (sitting: IMockSitting, paper: TMockPaper) => {
 			passed
 				? button(
 						"বন্ধুদের জানান",
-						() => shareSign("Berlin", `মক পরীক্ষায় ${toBangla(points)}/১০০`),
+						() => shareSign("Berlin", t`মক পরীক্ষায় ${formatNumber(points)}/১০০`),
 						{ className: "soft", pic: "share" },
 					)
 				: null,

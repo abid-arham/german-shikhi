@@ -1,3 +1,5 @@
+import { isTranslated, t } from "../language/language";
+
 export type TChild = Node | string | null | undefined;
 
 /** An element's own properties. `style` is written as text, as in HTML. */
@@ -34,6 +36,12 @@ const ICONS = {
 	calendar: "M5 6h14v13H5zM5 10.5h14M9 3.5V8M15 3.5V8",
 	phone:
 		"M8 3.5h8a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM11 17.5h2",
+	globe:
+		"M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17",
+	moon: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z",
+	sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
+	whatsapp:
+		"M4 20l1.3-4A8.3 8.3 0 1 1 8.3 19zM9 8.6c0 3.6 2.8 6.4 6.4 6.4l.9-1.8-2.2-1.2-.9.9c-1.1-.5-1.9-1.3-2.4-2.4l.9-.9-1.2-2.2z",
 	train:
 		"M7 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 11h14M9 14h.01M15 14h.01M8.5 17l-2 3M15.5 17l2 3",
 } as const;
@@ -48,24 +56,36 @@ const isGerman = (text: string) =>
 const joinEndings = (text: string) =>
 	text.replace(/([a-zäöüß])-(?=[\u0980-\u09ff])/gi, "$1-\u2060");
 
-/**
- * Builds an element. Text always goes in as text, never as HTML.
- * German-only text is marked as German for screen readers.
- */
+/** Puts a Bangla text into an element in the chosen language. German-only text is marked as German for screen readers. */
+export const setText = (element: HTMLElement, text: string) => {
+	element.textContent = joinEndings(t(text));
+	if (isGerman(text) && !isTranslated(text)) {
+		element.lang ||= "de";
+	}
+};
+
+/** Builds an element. Text always goes in as text, never as HTML, and in the chosen language. */
 export const h = <K extends keyof HTMLElementTagNameMap>(
 	tag: K,
 	props: TProps<K> = {},
 	...children: TChild[]
 ): HTMLElementTagNameMap[K] => {
 	const element = document.createElement(tag);
-	Object.assign(element, props);
-	if (props.textContent) {
-		element.textContent = joinEndings(props.textContent);
-		if (!props.lang && isGerman(props.textContent)) {
-			element.lang = "de";
+	const { textContent, ...rest } = props;
+	Object.assign(element, rest);
+	for (const name of ["placeholder", "title"] as const) {
+		if (name in rest) {
+			element.setAttribute(name, t(String(rest[name as keyof typeof rest])));
 		}
 	}
-	element.append(...children.filter(isPresent));
+	if (textContent) {
+		setText(element, textContent);
+	}
+	element.append(
+		...children
+			.filter(isPresent)
+			.map((child) => (typeof child === "string" ? t(child) : child)),
+	);
 	return element;
 };
 
@@ -105,7 +125,7 @@ export const button = (
 export const setLabel = (target: HTMLButtonElement, label: string) => {
 	const text = target.querySelector("span");
 	if (text) {
-		text.textContent = label;
+		setText(text, label);
 	}
 };
 

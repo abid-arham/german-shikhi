@@ -3,6 +3,7 @@ import { verdict } from "../../components/german";
 import { routeBand } from "../../components/routeBand";
 import { leavingSign, skylineOnSign } from "../../components/sign";
 import config from "../../config";
+import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { goHome } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
@@ -19,6 +20,7 @@ import type { IWord } from "../level/level.interface";
 import { LevelService } from "../level/level.service";
 import { getCommonQuestions } from "../plan/plan.data";
 import { StoryPage } from "../story/story.page";
+import type { ISignUp } from "../subscription/subscription.interface";
 import { SubscriptionPage } from "../subscription/subscription.page";
 import { TicketService } from "../ticket/ticket.service";
 import {
@@ -60,12 +62,70 @@ const startButton = () =>
 
 const heroPriceNote = () => {
 	const price = TicketService.isSelling()
-		? "প্রথম পাঠ বিনা মূল্যে।"
+		? "পুরো কোর্স আপনার জন্য খোলা।"
 		: "এখন বিনা মূল্যে।";
-	return `${price} ইনস্টল বা অ্যাকাউন্ট লাগে না।`;
+	return t`${price} ইনস্টল বা অ্যাকাউন্ট লাগে না।`;
 };
 
-const heroSection = () =>
+/** What the page first asks for: a number while the course is sold, otherwise the first lesson. */
+const heroActions = (signUp: ISignUp | null) => {
+	if (!signUp) {
+		return [
+			startButton(),
+			h("p", { className: "small", textContent: heroPriceNote() }),
+		];
+	}
+	return [
+		h(
+			"div",
+			{ className: "offer" },
+			button("নম্বর দিয়ে শুরু করুন", () => signUp.open(false), {
+				className: "main",
+			}),
+			h("p", {
+				className: "small",
+				textContent: "ইনস্টল লাগে না, ফোনের ব্রাউজারেই চলে।",
+			}),
+		),
+		h(
+			"p",
+			{},
+			"আগে থেকেই সদস্য? ",
+			button("লগইন করুন", () => signUp.open(true), { className: "link" }),
+		),
+		communityLink(),
+		isNewLearner()
+			? button("প্রথম ৫টি শব্দ বিনা মূল্যে শিখুন", JourneyService.startNextStep, {
+					className: "soft",
+					pic: "play",
+				})
+			: button("পড়া চালিয়ে যান", goHome, { className: "soft", pic: "play" }),
+	];
+};
+
+const communityLink = () =>
+	config.whatsapp_url
+		? h(
+				"a",
+				{
+					className: "community",
+					href: config.whatsapp_url,
+					target: "_blank",
+					rel: "noopener",
+				},
+				icon("whatsapp"),
+				h(
+					"span",
+					{},
+					h("b", { textContent: "আমাদের হোয়াটসঅ্যাপ গ্রুপে যোগ দিন" }),
+					h("small", {
+						textContent: "সবাই মিলে জার্মান শিখি, প্রশ্ন করি, অনুশীলন করি",
+					}),
+				),
+			)
+		: null;
+
+const heroSection = (signUp: ISignUp | null) =>
 	h(
 		"section",
 		{ className: "hero" },
@@ -78,8 +138,7 @@ const heroSection = () =>
 				textContent:
 					"প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।",
 			}),
-			startButton(),
-			h("p", { className: "small", textContent: heroPriceNote() }),
+			...heroActions(signUp),
 		),
 	);
 
@@ -198,9 +257,11 @@ const howSection = () =>
 		JourneyMap.routeMap(),
 	);
 
-const priceSection = (goToSignUp: () => void) => {
-	const action = SubscriptionPage.isOffered()
-		? button("সাবস্ক্রাইব করুন", goToSignUp, { className: "main" })
+const priceSection = (signUp: ISignUp | null) => {
+	const action = signUp
+		? button("সাবস্ক্রাইব করুন", () => signUp.open(false), {
+				className: "main",
+			})
 		: startButton();
 	return section(
 		"একটি সাবস্ক্রিপশন, পুরো কোর্স",
@@ -283,16 +344,15 @@ const header = (links: [label: string, target: HTMLElement][]) =>
 
 /** What the course is, for whom and at what price. The first page for everyone. */
 const renderLanding = () => {
-	const isOffered = SubscriptionPage.isOffered();
-	const signUp = isOffered ? SubscriptionPage.signUpCard() : null;
-	const goToSignUp = () => {
-		signUp?.scrollIntoView({ block: "center" });
-		signUp?.querySelector("input")?.focus({ preventScroll: true });
-	};
+	const signUp = SubscriptionPage.isOffered()
+		? SubscriptionPage.signUpCard()
+		: null;
+	const hero = heroSection(signUp);
+	const firstButton = hero.querySelector("button");
 
 	const features = featureSection();
 	const how = howSection();
-	const price = priceSection(goToSignUp);
+	const price = priceSection(signUp);
 	const questions = questionSection();
 	show(
 		SubscriptionPage.priceStrip(),
@@ -300,16 +360,16 @@ const renderLanding = () => {
 			["কোর্সে কী আছে", features],
 			["কীভাবে চলে", how],
 			["খরচ", price],
-			["প্রশ্ন", questions],
+			["প্রশ্নোত্তর", questions],
 		]),
-		heroSection(),
+		hero,
 		...routeBand(LevelService.getRoute()),
-		signUp,
 		trySection(),
 		section("একা জার্মান শেখা যেখানে আটকে যায়", "why", definitions(PROBLEMS)),
 		features,
 		how,
 		price,
+		signUp?.card,
 		sourceSection(),
 		limitSection(),
 		questions,
@@ -322,7 +382,9 @@ const renderLanding = () => {
 			startButton(),
 		),
 		h("footer", { className: "small" }, config.footer),
-		signUp ? SubscriptionPage.stickyOffer(signUp, goToSignUp) : null,
+		signUp && firstButton
+			? SubscriptionPage.stickyOffer(firstButton, signUp)
+			: null,
 	);
 	setLayout("landing");
 };

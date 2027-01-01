@@ -1,6 +1,6 @@
 # জার্মান শিখি (German Shikhi)
 
-German for Bangla speakers, built around the Goethe A1 exam. Everything is explained in simple Bangla.
+German for Bangla speakers, built around the Goethe A1 exam. Everything is explained in simple Bangla, and a button at the top of every page switches it to English. Another one switches between light and dark.
 
 **Try it:** https://germanshikhi.anyosys.com/
 
@@ -27,6 +27,8 @@ Every German text the app speaks, including the story, the letters and the numbe
 | [frontend/](frontend/) | The course: TypeScript, built with Vite, published on GitHub Pages |
 | [backend/](backend/) | Takes payments and signs tickets: Express, Prisma, PostgreSQL |
 | [docs/](docs/) | The course framework and the product plan |
+
+The course is written in Bangla. Its English is in `frontend/src/app/language/english/`, listed by the Bangla text, and is only loaded by those who choose it. A text with values in it is written as `` t`${count}টি শব্দ` ``. After adding or changing a Bangla text, add its English there: `npm test` names every text that's missing.
 
 Both halves are split into modules in `src/app/module/`, one folder per part of the product. The files in a module are named after their job:
 

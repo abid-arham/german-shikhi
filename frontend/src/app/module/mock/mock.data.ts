@@ -39,7 +39,7 @@ const read = (
 const PAPER_1: TMockPaper = [
 	{
 		name: "Hören",
-		bn: "শোনা",
+		bn: "শোনার অংশ",
 		icon: "🎧",
 		minutes: 20,
 		about: "১৫টি প্রশ্ন। অংশ ১ ও ৩ দুবার শোনা যাবে, অংশ ২ একবার।",
@@ -197,7 +197,7 @@ const PAPER_1: TMockPaper = [
 
 	{
 		name: "Lesen",
-		bn: "পড়া",
+		bn: "পড়ার অংশ",
 		icon: "📖",
 		minutes: 25,
 		about: "১৫টি প্রশ্ন: ছোট চিঠি, বিজ্ঞাপন আর নোটিশ।",
@@ -297,7 +297,7 @@ const PAPER_1: TMockPaper = [
 
 	{
 		name: "Schreiben",
-		bn: "লেখা",
+		bn: "লেখার অংশ",
 		icon: "✍️",
 		minutes: 20,
 		about: "একটি ফর্মের ৫টি ঘর, আর প্রায় ৩০ শব্দের একটি মেসেজ।",
@@ -348,7 +348,7 @@ const PAPER_1: TMockPaper = [
 
 	{
 		name: "Sprechen",
-		bn: "বলা",
+		bn: "বলার অংশ",
 		icon: "🗣️",
 		minutes: 15,
 		about:
@@ -445,7 +445,7 @@ const PAPER_1: TMockPaper = [
 const PAPER_2: TMockPaper = [
 	{
 		name: "Hören",
-		bn: "শোনা",
+		bn: "শোনার অংশ",
 		icon: "🎧",
 		minutes: 20,
 		about: PAPER_1[0].about,
@@ -607,7 +607,7 @@ const PAPER_2: TMockPaper = [
 
 	{
 		name: "Lesen",
-		bn: "পড়া",
+		bn: "পড়ার অংশ",
 		icon: "📖",
 		minutes: 25,
 		about: PAPER_1[1].about,
@@ -705,7 +705,7 @@ const PAPER_2: TMockPaper = [
 
 	{
 		name: "Schreiben",
-		bn: "লেখা",
+		bn: "লেখার অংশ",
 		icon: "✍️",
 		minutes: 20,
 		about: PAPER_1[2].about,
@@ -757,7 +757,7 @@ const PAPER_2: TMockPaper = [
 
 	{
 		name: "Sprechen",
-		bn: "বলা",
+		bn: "বলার অংশ",
 		icon: "🗣️",
 		minutes: 15,
 		about: PAPER_1[3].about,

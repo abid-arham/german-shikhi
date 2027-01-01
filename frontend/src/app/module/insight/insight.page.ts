@@ -1,10 +1,11 @@
 // Cards about the learner's own progress, shared by the pages in the menu.
 import { german, listenButtons, sayRow } from "../../components/german";
+import { t } from "../../language/language";
 import { go } from "../../lib/router";
 import { state } from "../../lib/store";
 import type { TChild } from "../../utils/dom";
 import { button, h } from "../../utils/dom";
-import { toBangla, toBanglaDate } from "../../utils/format";
+import { formatDate, formatNumber } from "../../utils/format";
 import { JourneyService } from "../journey/journey.service";
 import { LessonPage } from "../lesson/lesson.page";
 import { LessonService } from "../lesson/lesson.service";
@@ -30,7 +31,7 @@ const count = (kind: string, amount: number, label: string) =>
 	h(
 		"li",
 		{ className: kind },
-		h("b", { textContent: toBangla(amount) }),
+		h("b", { textContent: formatNumber(amount) }),
 		h("span", { textContent: label }),
 	);
 
@@ -42,12 +43,12 @@ const progressCard = () => {
 	);
 	const learned = strong.length + learning.length + missed.length;
 	const bar = h("progress", { value: learned, max: WORDS.length });
-	bar.setAttribute("aria-label", "শেখা শব্দ");
+	bar.setAttribute("aria-label", t("শেখা শব্দ"));
 	return card(
 		"আপনার শব্দভান্ডার",
 		bar,
 		h("p", {
-			textContent: `${toBangla(WORDS.length)}টির মধ্যে ${toBangla(learned)}টি শেখা`,
+			textContent: t`${formatNumber(WORDS.length)}টির মধ্যে ${formatNumber(learned)}টি শেখা`,
 		}),
 		h(
 			"ul",
@@ -85,7 +86,7 @@ const reviewCard = () => {
 		return card(
 			"ঝালাই",
 			h("p", {
-				textContent: `${toBangla(due.length)}টি শব্দ ভুলে যাওয়ার আগে আবার দেখে নিন।`,
+				textContent: t`${formatNumber(due.length)}টি শব্দ ভুলে যাওয়ার আগে আবার দেখে নিন।`,
 			}),
 			button("ঝালাই শুরু করুন", () => LessonPage.startLesson({ due, fresh: [] }), {
 				pic: "play",
@@ -97,7 +98,7 @@ const reviewCard = () => {
 		"ঝালাই",
 		h("p", {
 			textContent: next
-				? `আজ আর কিছু বাকি নেই। পরের ঝালাই ${toBanglaDate(next)}।`
+				? t`আজ আর কিছু বাকি নেই। পরের ঝালাই ${formatDate(next)}।`
 				: "শব্দ শেখার পর ভুলে যাওয়ার আগেই সেগুলো এখানে ফিরে আসবে।",
 		}),
 	);
@@ -138,15 +139,15 @@ const mockCard = () => {
 					{},
 					h("span", { textContent: icon }),
 					h("b", { textContent: bn }),
-					h("small", { textContent: `${toBangla(minutes)} মিনিট` }),
+					h("small", { textContent: t`${formatNumber(minutes)} মিনিট` }),
 				),
 			),
 		),
 		h("p", {
-			textContent: `১০০ পয়েন্টে ${toBangla(MockService.PASS_POINTS)} পেলে পাস।${
+			textContent: t`১০০ পয়েন্টে ${formatNumber(MockService.PASS_POINTS)} পেলে পাস।${
 				state.mockBest === undefined
 					? ""
-					: ` আপনার সেরা ${toBangla(state.mockBest)}।`
+					: t` আপনার সেরা ${formatNumber(state.mockBest)}।`
 			}`,
 		}),
 		isOpen
@@ -157,7 +158,7 @@ const mockCard = () => {
 				)
 			: h("p", {
 					className: "small",
-					textContent: `${toBangla(LEVELS.length)}টি শহর শেষ করলে খুলবে। আপনি শেষ করেছেন ${toBangla(passed)}টি।`,
+					textContent: t`${formatNumber(LEVELS.length)}টি শহর শেষ করলে খুলবে। আপনি শেষ করেছেন ${formatNumber(passed)}টি।`,
 				}),
 	);
 };
