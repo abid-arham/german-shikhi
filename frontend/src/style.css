@@ -170,12 +170,40 @@ svg {
 	margin: 0 auto;
 	padding: 0.6rem 1rem 0;
 }
-#settings button {
-	font-size: 1rem;
+.slider {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0;
+	flex: none;
 	min-height: 2.75rem;
-	padding: 0.3rem 0.8rem;
-	border-width: 1px;
-	gap: 0.4rem;
+	padding: 0.25rem;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	background: var(--card);
+	color: var(--muted);
+	font-size: 1rem;
+}
+.slider::before {
+	content: "";
+	position: absolute;
+	inset: 0.25rem 50% 0.25rem 0.25rem;
+	border-radius: 99px;
+	background: var(--road);
+	transition: transform 0.2s ease-out;
+}
+.slider[aria-checked="true"]::before {
+	transform: translateX(100%);
+}
+.slider > * {
+	position: relative;
+	justify-self: center;
+	margin-inline: 0.7rem;
+	transition: color 0.2s ease-out;
+}
+.slider[aria-checked="false"] > :first-child,
+.slider[aria-checked="true"] > :last-child {
+	color: #fff;
 }
 #settings .title {
 	display: none;
@@ -1226,10 +1254,6 @@ a {
 		font-size: 1.2rem;
 		line-height: 1.15;
 	}
-	.landing #settings button {
-		flex: none;
-		padding-inline: 0.65rem;
-	}
 	/* Lower, so the first button is in view without scrolling */
 	.hero .sign b {
 		font-size: 1.9rem;
@@ -1291,10 +1315,13 @@ a {
 }
 .community svg {
 	box-sizing: content-box;
+	width: 1.75rem;
+	height: 1.75rem;
 	padding: 0.5rem;
-	border-radius: 50%;
-	background: var(--go);
-	color: #fff;
+	border-radius: 0.75rem;
+	background: #25d366;
+	fill: #fff;
+	stroke: none;
 }
 .community b {
 	display: block;

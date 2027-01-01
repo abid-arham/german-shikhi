@@ -557,11 +557,8 @@ export const pageTexts: TTexts = {
 	"শব্দের খাতা": "Word book",
 	"{}টি A1 শব্দ। চাপ দিলে উচ্চারণ শুনবেন।": "{} A1 words. Tap one to hear it.",
 	// the welcome page's first buttons, and the settings
-	"লাইট মোড": "Light mode",
 	"ডার্ক মোড": "Dark mode",
 	"খেলতে খেলতে শিখুন": "Learn by playing",
-	লাইট: "Light",
-	ডার্ক: "Dark",
 	প্রশ্নোত্তর: "Questions",
 	"প্রধান মেনু": "Main menu",
 	"ইনস্টল লাগে না, ফোনের ব্রাউজারেই চলে।":

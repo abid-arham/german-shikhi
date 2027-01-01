@@ -2,41 +2,59 @@ import { language, setLanguage, t } from "../language/language";
 import { getTheme, setTheme } from "../lib/theme";
 import { h, icon } from "../utils/dom";
 
-const themeButton = () => {
-	const word = h("span");
-	const button = h("button", { type: "button", className: "soft" });
+const SLIDE_MS = 200; // as long as the knob takes in style.css
 
-	const draw = () => {
-		const isDark = getTheme() === "dark";
-		word.textContent = t(isDark ? "লাইট" : "ডার্ক");
-		button.ariaLabel = t(isDark ? "লাইট মোড" : "ডার্ক মোড");
-		button.replaceChildren(icon(isDark ? "sun" : "moon"), word);
-	};
+/** Two choices side by side with a knob on the chosen one. Pressing anywhere slides it to the other. */
+const slider = (
+	label: string,
+	isSecond: boolean,
+	choices: readonly [Node, Node],
+	onslide: (isSecond: boolean) => void,
+) => {
+	const button = h(
+		"button",
+		{ type: "button", className: "slider", role: "switch", ariaLabel: label },
+		...choices,
+	);
+	button.ariaChecked = String(isSecond);
 	button.onclick = () => {
-		setTheme(getTheme() === "dark" ? "light" : "dark");
-		draw();
+		const isNowSecond = button.ariaChecked !== "true";
+		button.ariaChecked = String(isNowSecond);
+		onslide(isNowSecond);
 	};
-	draw();
 	return button;
 };
 
-/** Names the other language in that language, so those who can't read this page find it. */
-const languageButton = () => {
-	const next = language === "bn" ? "en" : "bn";
-	const word = h("span", { lang: next });
-	word.textContent = next === "en" ? "English" : "বাংলা";
-	return h(
-		"button",
-		{ type: "button", className: "soft", onclick: () => setLanguage(next) },
-		icon("globe"),
-		word,
-	);
+/** Each language is named in itself, so those who can't read this page find theirs. */
+const languageName = (lang: string, name: string) => {
+	const word = h("span", { lang });
+	word.textContent = name; // not translated
+	return word;
 };
+
+const languageSlider = () =>
+	slider(
+		"English",
+		language === "en",
+		[languageName("bn", "বাংলা"), languageName("en", "EN")],
+		(isEnglish) => {
+			// The page opens again in the new language, so let the knob arrive first.
+			setTimeout(() => setLanguage(isEnglish ? "en" : "bn"), SLIDE_MS);
+		},
+	);
+
+const themeSlider = () =>
+	slider(
+		t("ডার্ক মোড"),
+		getTheme() === "dark",
+		[icon("sun"), icon("moon")],
+		(isDark) => setTheme(isDark ? "dark" : "light"),
+	);
 
 /** Light or dark, Bangla or English. At the top of every page except during lessons, games and exams. */
 export const fillSettingsBar = () =>
 	document.getElementById("settings")?.replaceChildren(
 		h("span", { className: "title", textContent: "জার্মান শিখি" }), // only on phones, on the welcome page
-		languageButton(),
-		themeButton(),
+		languageSlider(),
+		themeSlider(),
 	);
