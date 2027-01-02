@@ -21,9 +21,8 @@ const startRound = <Q>({
 	showResult,
 	showIntro,
 	level,
-	free = false,
 }: IRoundOptions<Q>) => {
-	if (!free && TicketService.needsTicket()) {
+	if (TicketService.needsTicket()) {
 		return;
 	}
 	const queue = [...questions];

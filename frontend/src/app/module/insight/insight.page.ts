@@ -8,7 +8,6 @@ import { button, h } from "../../utils/dom";
 import { formatDate, formatNumber } from "../../utils/format";
 import { JourneyService } from "../journey/journey.service";
 import { LessonPage } from "../lesson/lesson.page";
-import { LessonService } from "../lesson/lesson.service";
 import { ReviewService } from "../lesson/review.service";
 import { LEVELS, WORDS } from "../level/level.data";
 import { LevelService } from "../level/level.service";
@@ -60,12 +59,12 @@ const progressCard = () => {
 	);
 };
 
-/** One word a day, from the towns that are open. */
+/** One word a day, from the towns that are open, or from the learned words without a ticket. */
 const wordOfDayCard = () => {
 	const words = WORDS.filter((word) =>
 		TicketService.isPaid()
 			? LevelService.getLevel(word.level).open
-			: LessonService.isFree(word),
+			: Boolean(state.cards[word.de]),
 	);
 	const { de, bn, pic } = InsightService.getWordOfDay(words);
 	return h(

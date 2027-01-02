@@ -58,8 +58,8 @@ It builds the latest code at every start, so after a change stop it and start it
 
 ```bash
 npm run setup     # once: installs both halves
-npm run dev       # the course on http://localhost:5173, free for everyone
-npm run dev:pay   # the same with payments switched on, using a stand-in for bdapps
+npm run dev       # the course on http://localhost:5173, without a way to sign up
+npm run dev:pay   # the same with sign-up, using a stand-in for bdapps
 npm test          # both halves; the backend's tests need its database, which this starts
 ```
 
@@ -71,7 +71,7 @@ A push to `main` builds `frontend/` and publishes it, see [.github/workflows/pag
 
 ## Payment
 
-The whole course is free for now. Payment through Robi or Cirkle phone balance (৳5.56 a day, bdapps) is built but switched off until the account exists: see [backend/README.md](backend/README.md).
+The course is paid from the first lesson, through Robi or Cirkle phone balance (৳5.56 a day, bdapps). Sign-up is built but switched off until the account exists, so until then only gift links open the course: see [backend/README.md](backend/README.md).
 
 ## Voices and fonts
 

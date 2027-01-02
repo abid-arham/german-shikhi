@@ -10,7 +10,7 @@ const REMIND_DAYS = 3;
 /** On the daily plan: the ticket ends soon, or has ended. A subscription renews itself, so it isn't mentioned while it runs. */
 const ticketNote = () => {
 	const ticket = TicketService.getTicket();
-	if (!ticket || !TicketService.isSelling()) {
+	if (!ticket) {
 		return null;
 	}
 	const isPaid = TicketService.isPaid();

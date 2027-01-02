@@ -3,12 +3,10 @@ import { t } from "../../language/language";
 import { askToInstall, canInstall } from "../../lib/install";
 import { go, goHome } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
-import { state } from "../../lib/store";
 import { button, foldedAnswer, h, icon, statusBox } from "../../utils/dom";
 import { formatDate, formatNumber, toTaka } from "../../utils/format";
 import { MOCK_EXAM_DAYS } from "../journey/journey.constant";
 import { JourneyService } from "../journey/journey.service";
-import { LessonService } from "../lesson/lesson.service";
 import { DAILY_PRICE, TAX_NOTE } from "../subscription/subscription.data";
 import { SubscriptionPage } from "../subscription/subscription.page";
 import { PAY_NOTES } from "../ticket/ticket.data";
@@ -151,7 +149,7 @@ const giftCard = ({ until }: ITicket) =>
 /** Where a subscription is started, seen or stopped, or a gift ticket is seen. */
 const ticketDesk = () => {
 	const ticket = TicketService.getTicket();
-	if (ticket?.sub && TicketService.isSelling()) {
+	if (ticket?.sub) {
 		return SubscriptionPage.subscriptionDesk();
 	}
 	return [
@@ -179,15 +177,9 @@ const installButton = () => {
 /** The plan: what it costs, what's in it, and what isn't. */
 const showPlan = (note: string) => {
 	const isPaid = TicketService.isPaid();
-	const hasJustFinishedFirstLesson =
-		note === "more" &&
-		!TicketService.getTicket() &&
-		LessonService.isFirstLessonDone(state.cards);
 	show(
 		h("h1", {
-			textContent: hasJustFinishedFirstLesson
-				? "প্রথম পাঠ শেষ। পরের স্টেশনে চলুন!"
-				: "এক টিকিটে Frankfurt থেকে Berlin",
+			textContent: "এক টিকিটে Frankfurt থেকে Berlin",
 		}),
 		newsOf(note),
 		h("div", { className: "side" }, fareCard(), ...ticketDesk()),

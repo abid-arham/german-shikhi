@@ -1,6 +1,6 @@
 # Taking payments
 
-The course is free for everyone until `VITE_PAY_WAYS` is set for the frontend. After that, the first lesson and the first story episode stay free, and the rest needs a ticket, which this server signs.
+The whole course needs a ticket, which this server signs. Until `VITE_PAY_WAYS` is set for the frontend, nobody can sign up, and only a gift link opens the course.
 
 | Way | What the learner pays | Renewal | Phones |
 |---|---|---|---|
@@ -57,7 +57,7 @@ It prints a link that opens the course for 30 days. Don't post a gift link publi
 2. **Get a server** with Docker, 1 GB of memory and 2 GB of swap, and point a name such as `api.anyosys.com` at it. On it, clone this repo and run `./deploy/start.sh`. That starts the backend, a PostgreSQL database and Caddy, which gets the HTTPS certificate. To update it later: `git pull && ./deploy/start.sh`. Back the database up: it holds the subscribers.
 3. **Fill in the settings** in `deploy/.env` on that server, which the first start makes, then run `./deploy/start.sh` again. They must never go into this repo. Until `BDAPPS_APP_ID` is set, the sign-up addresses don't exist.
 4. **Test** with a bdapps test number.
-5. **Turn the lock on.** In the build variables of the course's Cloudflare Worker, and in the repository's Actions variables for GitHub Pages, set `VITE_API_URL` to the server's address and `VITE_PAY_WAYS` to `bdapps`, and `VITE_TICKET_PUBLIC_KEY` to the key that `docker compose logs backend` shows in `deploy/`. Then publish again. To open the course again, empty `VITE_PAY_WAYS`.
+5. **Open sign-up.** In the build variables of the course's Cloudflare Worker, and in the repository's Actions variables for GitHub Pages, set `VITE_API_URL` to the server's address and `VITE_PAY_WAYS` to `bdapps`, and `VITE_TICKET_PUBLIC_KEY` to the key that `docker compose logs backend` shows in `deploy/`. Then publish again. To close sign-up again, empty `VITE_PAY_WAYS`.
 
 ## Not confirmed yet, because it needs the real account
 

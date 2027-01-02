@@ -34,6 +34,4 @@ export interface IRoundOptions<Q> {
 	showIntro?: () => void;
 	/** The town it belongs to. Games go with the one that the learner has reached. */
 	level?: number;
-	/** Open without a ticket. */
-	free?: boolean;
 }

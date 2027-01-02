@@ -6,7 +6,6 @@ import { articleOf } from "../../utils/article";
 import { button, h } from "../../utils/dom";
 import { formatNumber } from "../../utils/format";
 import { InsightPage } from "../insight/insight.page";
-import { LessonService } from "../lesson/lesson.service";
 import { LEVELS, WORDS } from "../level/level.data";
 import type { ILevel, IWord } from "../level/level.interface";
 import { LevelService } from "../level/level.service";
@@ -58,9 +57,7 @@ const FILTERS: IWordFilter[] = [
 const renderWords = () => {
 	const isPaid = TicketService.isPaid();
 	// What you've learned stays yours, also without a ticket.
-	const open = WORDS.filter(
-		(word) => isPaid || isLearned(word) || LessonService.isFree(word),
-	);
+	const open = WORDS.filter((word) => isPaid || isLearned(word));
 	const results = h("div", { className: "list" });
 	let [filter] = FILTERS;
 

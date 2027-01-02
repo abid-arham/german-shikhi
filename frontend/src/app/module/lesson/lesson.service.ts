@@ -1,15 +1,6 @@
-import { WORDS } from "../level/level.data";
 import type { IWord } from "../level/level.interface";
 import { LESSON_SIZE } from "./lesson.constant";
 import type { ICard, ILesson } from "./lesson.interface";
-
-/** The first lesson is open to everyone. */
-const FREE_WORDS = WORDS.slice(0, LESSON_SIZE);
-
-const isFree = (word: IWord) => FREE_WORDS.includes(word);
-
-const isFirstLessonDone = (cards: Record<string, ICard>) =>
-	FREE_WORDS.every((word) => cards[word.de]);
 
 /** The next words never studied, and which lesson they belong to. */
 const nextLesson = (
@@ -30,4 +21,4 @@ const nextLesson = (
 	};
 };
 
-export const LessonService = { isFree, isFirstLessonDone, nextLesson };
+export const LessonService = { nextLesson };

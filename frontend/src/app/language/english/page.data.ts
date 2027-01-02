@@ -250,7 +250,6 @@ export const pageTexts: TTexts = {
 	// module/landing/landing.page.ts
 	"প্রথম ৫টি শব্দ শিখুন": "Learn your first 5 words",
 	"পড়া চালিয়ে যান": "Keep studying",
-	"{} ইনস্টল বা অ্যাকাউন্ট লাগে না।": "{} Nothing to install, no account needed.",
 	"শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়": "German A1 from zero, explained simply",
 	"প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।":
 		"Every level is a German town. Learn its words, sounds and sentences, practise for the exam, then move on to the next one. The last stop is Berlin, with a full mock exam.",
@@ -266,8 +265,6 @@ export const pageTexts: TTexts = {
 	"যেভাবে এগোবেন": "How it works",
 	"সাবস্ক্রাইব করুন": "Subscribe",
 	"একটি সাবস্ক্রিপশন, পুরো কোর্স": "One subscription, the whole course",
-	"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে, কার্ড বা ফোন নম্বর কিছুই লাগে না।":
-		"Payment isn't open yet. Until it is, the whole course is free. No card or phone number needed.",
 	"প্ল্যানের বিস্তারিত": "More about the plan",
 	"কোন তথ্য কোথা থেকে": "Where our information comes from",
 	"পরীক্ষার কাঠামো": "Exam structure",
@@ -414,12 +411,10 @@ export const pageTexts: TTexts = {
 	"আপনার টিকিট": "Your ticket",
 	"{} পর্যন্ত": "Until {}",
 	", আর {} দিন।": ", {} days left.",
-	"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।":
-		"Payment isn't open yet. Until it is, the whole course is free.",
-	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে। আপনার নম্বর কোথাও পাঠানো হয়নি। ততদিন পুরো কোর্স বিনা মূল্যে খোলা।":
-		"Sign-up with a number opens soon. Your number wasn't sent anywhere. Until then the whole course is free.",
+	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে।": "Sign-up with a number opens soon.",
+	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে। আপনার নম্বর কোথাও পাঠানো হয়নি।":
+		"Sign-up with a number opens soon. Your number wasn't sent anywhere.",
 	"ফোনের হোম স্ক্রিনে রাখুন": "Add to your home screen",
-	"প্রথম পাঠ শেষ। পরের স্টেশনে চলুন!": "First lesson done. On to the next station!",
 	"এক টিকিটে Frankfurt থেকে Berlin": "One ticket from Frankfurt to Berlin",
 	"ক্লাসরুম কোর্সের সঙ্গে তুলনা": "Compared with a classroom course",
 	// module/platform/platform.page.ts
@@ -504,8 +499,6 @@ export const pageTexts: TTexts = {
 	"নতুন? সাবস্ক্রাইব করুন": "New here? Subscribe",
 	", নিজে থেকে নবায়ন হয়।": ", renews itself.",
 	"Robi ও Cirkle-এ {} · পুরো কোর্স": "{} on Robi and Cirkle · the whole course",
-	"এখন বিনা মূল্যে। পরে Robi ও Cirkle-এ {}":
-		"Free for now. Later {} on Robi and Cirkle",
 	"যেভাবে সাবস্ক্রাইব করবেন": "How to subscribe",
 	"শুধু {} গ্রাহকদের জন্য। পুরোনো Airtel নম্বর এখন Cirkle, তাই সেটিও চলবে।":
 		"Only for {} customers. Old Airtel numbers are now Cirkle, so they work too.",
@@ -519,8 +512,8 @@ export const pageTexts: TTexts = {
 	"আবার যাচাই করুন": "Check again",
 	"সাবস্ক্রিপশন বন্ধ করুন": "Stop the subscription",
 	// module/ticket/ticket.data.ts
-	"এই অংশ থেকে টিকিট লাগবে। শেখা শব্দ আর তারা সব থাকবে, টিকিট নিয়ে ঠিক এখান থেকেই শুরু করবেন।":
-		"From here on you need a ticket. Your words and stars all stay, and you'll start again right here.",
+	"কোর্সটি পড়তে সাবস্ক্রিপশন লাগবে। আগে কিছু শিখে থাকলে সেই শব্দ আর তারা সব থাকবে।":
+		"You need a subscription to study the course. If you've learned some already, your words and stars are all kept.",
 	"টিকিট চালু হয়েছে। শুভ যাত্রা!": "Your ticket is active. Have a good trip!",
 	"সাবস্ক্রিপশন বন্ধ হয়েছে। ফোনের ব্যালেন্স থেকে আর টাকা কাটবে না।":
 		"Your subscription has stopped. No more money will be taken from your phone balance.",
@@ -571,6 +564,5 @@ export const pageTexts: TTexts = {
 		"Learn German together, ask questions and practise",
 	"হোয়াটসঅ্যাপ গ্রুপ পরে আসছে": "WhatsApp group coming later",
 	"গ্রুপের লিংক এখানেই দেওয়া হবে": "We'll share the group link here",
-	"প্রথম ৫টি শব্দ বিনা মূল্যে শিখুন": "Learn your first 5 words for free",
 	"পুরো কোর্স আপনার জন্য খোলা।": "The whole course is open to you.",
 };

@@ -152,7 +152,6 @@ const startChat = (level: number) => {
 	let showTurn: (turn: IChatTurn) => void = () => {};
 	RoundService.startRound({
 		level,
-		free: level === 0,
 		questions: CHATS[level].turns,
 		showIntro: () =>
 			showChatIntro(level, () => {

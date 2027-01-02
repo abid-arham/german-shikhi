@@ -2,7 +2,6 @@ import config from "../../config";
 import { t } from "../../language/language";
 import { toTaka } from "../../utils/format";
 import { SUBSCRIPTION_QUESTIONS } from "../subscription/subscription.data";
-import { TicketService } from "../ticket/ticket.service";
 
 export const COURSE_CONTENTS = [
 	"১২টি শহর, ৬৫০টি শব্দ, ১৩০টি ছোট পাঠ",
@@ -26,20 +25,17 @@ export const CLASSROOM_COMPARISON = [
 const PRIVACY =
 	"আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।";
 
-const privacyAnswer = () =>
-	TicketService.isSelling()
-		? t`${PRIVACY} ${"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।"}`
-		: PRIVACY;
+const PRIVACY_ANSWER = t`${PRIVACY} ${"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।"}`;
 
 /** Asked on the landing page and on the plan page. */
 export const getCommonQuestions = (): [question: string, answer: string][] => [
-	...(TicketService.isSelling() ? SUBSCRIPTION_QUESTIONS : []),
+	...SUBSCRIPTION_QUESTIONS,
 	[
 		"এটা শেষ করলে কি পাস নিশ্চিত?",
 		"না, কেউ সেটা নিশ্চিত করতে পারে না। কোর্সের শব্দ আর অনুশীলন Goethe A1-এর কাঠামো ধরে সাজানো, আর মক পরীক্ষায় বুঝবেন আপনি কতটা তৈরি।",
 	],
 	["উচ্চারণগুলো কার?", "কম্পিউটারে তৈরি কণ্ঠ, কোনো শিক্ষকের রেকর্ডিং নয়।"],
-	["আমার তথ্য কোথায় থাকে?", privacyAnswer()],
+	["আমার তথ্য কোথায় থাকে?", PRIVACY_ANSWER],
 	[
 		"Goethe-Institut কি এর সঙ্গে যুক্ত?",
 		"না। এটি আলাদা একটি উদ্যোগ। পরীক্ষার কাঠামো অনুসরণ করা হয়েছে, কিন্তু সব প্রশ্ন আমাদের নিজেদের লেখা।",

@@ -13,14 +13,14 @@ const loadTicket = async () => {
 
 const getTicket = () => ticket;
 
-/** Whether anything is for sale yet. Until then the course is open to everyone. */
-const isSelling = () => config.is_selling;
+/** Whether a number can be signed up yet. */
+const isSignUpOpen = () => config.is_sign_up_open;
 
-const isPaid = () =>
-	!isSelling() || (ticket !== null && ticket.until > Date.now());
+/** The whole course needs this, from the first lesson on. */
+const isPaid = () => ticket !== null && ticket.until > Date.now();
 
-/** Has signed up or logged in, even if the ticket has run out since. Until sign-up opens, that's everyone. */
-const isMember = () => isPaid() || ticket !== null;
+/** Has signed up or logged in, even if the ticket has run out since. */
+const isMember = () => ticket !== null;
 
 const daysLeft = () =>
 	ticket ? Math.ceil((ticket.until - Date.now()) / DAY) : 0;
@@ -54,7 +54,7 @@ const dropTicket = () => {
 export const TicketService = {
 	loadTicket,
 	getTicket,
-	isSelling,
+	isSignUpOpen,
 	isPaid,
 	isMember,
 	daysLeft,

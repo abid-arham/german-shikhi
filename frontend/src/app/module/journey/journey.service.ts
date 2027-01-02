@@ -4,7 +4,6 @@ import { DAY, startOfDay } from "../../utils/date";
 import { formatNumber } from "../../utils/format";
 import type { IStep } from "../lesson/lesson.interface";
 import { LessonPage } from "../lesson/lesson.page";
-import { LessonService } from "../lesson/lesson.service";
 import { LEVELS } from "../level/level.data";
 import type { IWord } from "../level/level.interface";
 import { LevelService } from "../level/level.service";
@@ -51,7 +50,6 @@ const findNextStep = (): IStep | null => {
 		return {
 			level,
 			label: t`পাঠ ${formatNumber(number)}: ${toTitle(words[0].topic)}`,
-			free: words.every(LessonService.isFree),
 			start: () => startLesson(words),
 		};
 	}
@@ -65,7 +63,6 @@ const findNextStep = (): IStep | null => {
 	return {
 		level,
 		label: task.id === "story" ? t`গল্প: ${STORIES[level].title}` : task.label,
-		free: false,
 		start: () => LevelTask.startTask(level, task.id),
 	};
 };

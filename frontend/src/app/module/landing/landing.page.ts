@@ -3,7 +3,6 @@ import { verdict } from "../../components/german";
 import { routeBand } from "../../components/routeBand";
 import { leavingSign, skylineOnSign } from "../../components/sign";
 import config from "../../config";
-import { t } from "../../language/language";
 import { say } from "../../lib/player";
 import { goHome } from "../../lib/router";
 import { setLayout, show } from "../../lib/screen";
@@ -22,7 +21,6 @@ import { getCommonQuestions } from "../plan/plan.data";
 import { StoryPage } from "../story/story.page";
 import type { ISignUp } from "../subscription/subscription.interface";
 import { SubscriptionPage } from "../subscription/subscription.page";
-import { TicketService } from "../ticket/ticket.service";
 import {
 	EXAM_HANDBOOK,
 	FEATURES,
@@ -60,6 +58,11 @@ const startButton = () =>
 			})
 		: button("পড়া চালিয়ে যান", goHome, { className: "main", pic: "play" });
 
+const numberButton = (signUp: ISignUp) =>
+	button("নম্বর দিয়ে শুরু করুন", () => signUp.open(false), {
+		className: "main",
+	});
+
 /** What the page first asks for: a number, or the next lesson from those who've paid. */
 const heroActions = (signUp: ISignUp | null) => {
 	if (!signUp) {
@@ -67,7 +70,7 @@ const heroActions = (signUp: ISignUp | null) => {
 			startButton(),
 			h("p", {
 				className: "small",
-				textContent: t`${"পুরো কোর্স আপনার জন্য খোলা।"} ইনস্টল বা অ্যাকাউন্ট লাগে না।`,
+				textContent: "পুরো কোর্স আপনার জন্য খোলা।",
 			}),
 			communityBox(),
 		];
@@ -76,9 +79,7 @@ const heroActions = (signUp: ISignUp | null) => {
 		h(
 			"div",
 			{ className: "offer" },
-			button("নম্বর দিয়ে শুরু করুন", () => signUp.open(false), {
-				className: "main",
-			}),
+			numberButton(signUp),
 			h("p", {
 				className: "small",
 				textContent: "ইনস্টল লাগে না, ফোনের ব্রাউজারেই চলে।",
@@ -92,10 +93,7 @@ const heroActions = (signUp: ISignUp | null) => {
 		),
 		communityBox(),
 		isNewLearner()
-			? button("প্রথম ৫টি শব্দ বিনা মূল্যে শিখুন", JourneyService.startNextStep, {
-					className: "soft",
-					pic: "play",
-				})
+			? null
 			: button("পড়া চালিয়ে যান", goHome, { className: "soft", pic: "play" }),
 	];
 };
@@ -273,13 +271,6 @@ const priceSection = (signUp: ISignUp | null) => {
 	return section(
 		"একটি সাবস্ক্রিপশন, পুরো কোর্স",
 		"cost",
-		TicketService.isSelling()
-			? null
-			: h("p", {
-					className: "note",
-					textContent:
-						"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে, কার্ড বা ফোন নম্বর কিছুই লাগে না।",
-				}),
 		SubscriptionPage.priceCard(action),
 		h("a", { href: "#plan", textContent: "প্ল্যানের বিস্তারিত" }),
 	);
@@ -386,7 +377,7 @@ const renderLanding = () => {
 			h("h2", {
 				textContent: "Frankfurt থেকে Berlin। শুরু হোক ৫টি শব্দ দিয়ে।",
 			}),
-			startButton(),
+			signUp ? numberButton(signUp) : startButton(),
 		),
 		h("footer", { className: "small" }, config.footer),
 		signUp && firstButton

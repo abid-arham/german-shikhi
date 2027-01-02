@@ -16,9 +16,10 @@ import { STARS } from "../lesson/lesson.constant";
 import { LEVELS } from "../level/level.data";
 import { LevelResult } from "../level/level.result";
 import { LevelService } from "../level/level.service";
+import { TicketService } from "../ticket/ticket.service";
 import { RINA, STORIES } from "./story.data";
 
-/** The first episode is open to everyone, before any lesson. `startLearning` is offered at its end. */
+/** The first episode, before any lesson. `startLearning` is offered at its end. */
 const storyTeaser = (startLearning: () => void) =>
 	h(
 		"section",
@@ -31,7 +32,7 @@ const storyTeaser = (startLearning: () => void) =>
 			"ভুল স্যুটকেস হাতে Frankfurt-এ নেমেছেন রিনা। মালিককে খুঁজতে ঘুরতে হবে ১২টি শহর। প্রতি শহরে একটি পর্ব।",
 		),
 		button("প্রথম পর্ব শুনুন", () => startStory(0, startLearning), {
-			pic: "sound",
+			pic: TicketService.isPaid() ? "sound" : "lock",
 		}),
 	);
 
@@ -125,7 +126,6 @@ const showStoryDone = (
 const startStory = (level: number, startLearning?: () => void) =>
 	RoundService.startRound({
 		level,
-		free: level === 0,
 		questions: shuffle(STORIES[level].questions),
 		showIntro: () => showStoryIntro(level),
 		showQuestion: QuestionPage.showChoiceQuestion(

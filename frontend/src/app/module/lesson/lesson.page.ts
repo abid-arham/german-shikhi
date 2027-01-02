@@ -13,7 +13,6 @@ import { PlatformPage } from "../platform/platform.page";
 import { TicketService } from "../ticket/ticket.service";
 import { STARS } from "./lesson.constant";
 import type { ILessonOptions } from "./lesson.interface";
-import { LessonService } from "./lesson.service";
 import { ReviewService } from "./review.service";
 
 interface ILessonCard {
@@ -24,8 +23,8 @@ interface ILessonCard {
 
 /** Shows new words first, then asks them together with the due ones until each has been remembered. */
 const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
-	const needsPayment = fresh.some((word) => !LessonService.isFree(word));
-	if (needsPayment && TicketService.needsTicket()) {
+	// Learned words can be reviewed without a ticket.
+	if (fresh.length && TicketService.needsTicket()) {
 		return;
 	}
 
@@ -59,7 +58,7 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 				step
 					? button(t`পরেরটি: ${step.label}`, () => leaveAndStart(step.start), {
 							className: "main",
-							pic: TicketService.isPaid() || step.free ? "play" : "lock",
+							pic: TicketService.isPaid() ? "play" : "lock",
 						})
 					: null,
 				button("আজ এটুকুই", leave, { className: step ? "soft" : "main" }),

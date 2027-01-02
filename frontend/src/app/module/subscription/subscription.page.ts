@@ -17,8 +17,7 @@ import { SubscriptionService } from "./subscription.service";
 
 const PRICE_LINE = t`দিনে ${DAILY_PRICE} (${TAX_NOTE})`;
 
-/** Before anything is for sale, the number box already shows but sends nothing. */
-const isOffered = () => !TicketService.isSelling() || !TicketService.isPaid();
+const isOffered = () => !TicketService.isPaid();
 
 /** Second step: the code from the SMS. Opens the course. */
 const otpForm = (referenceNo: string, answer: HTMLElement) => {
@@ -62,7 +61,7 @@ const signUpCard = (): ISignUp => {
 			fields: [phone],
 			answer,
 			send: async () => {
-				if (!TicketService.isSelling()) {
+				if (!TicketService.isSignUpOpen()) {
 					throw new ApiError("not-yet");
 				}
 				const { referenceNo } = await SubscriptionService.requestOtp({
@@ -103,12 +102,11 @@ const signUpCard = (): ISignUp => {
 		{ className: "card list sign-up" },
 		title,
 		h("p", {}, h("b", { textContent: PRICE_LINE }), ", নিজে থেকে নবায়ন হয়।"),
-		TicketService.isSelling()
+		TicketService.isSignUpOpen()
 			? null
 			: h("p", {
 					className: "note",
-					textContent:
-						"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।",
+					textContent: "নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে।",
 				}),
 		steps,
 		answer,
@@ -125,9 +123,7 @@ const priceStrip = () =>
 		{ className: "price-strip" },
 		icon("phone"),
 		h("span", {
-			textContent: TicketService.isSelling()
-				? t`Robi ও Cirkle-এ ${PRICE_LINE} · পুরো কোর্স`
-				: t`এখন বিনা মূল্যে। পরে Robi ও Cirkle-এ ${PRICE_LINE}`,
+			textContent: t`Robi ও Cirkle-এ ${PRICE_LINE} · পুরো কোর্স`,
 		}),
 	);
 

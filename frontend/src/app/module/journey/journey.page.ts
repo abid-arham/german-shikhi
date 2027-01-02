@@ -93,7 +93,7 @@ const nextStepButton = () => {
 	}
 	return button(step.label, step.start, {
 		className: "main",
-		pic: TicketService.isPaid() || step.free ? "play" : "lock",
+		pic: TicketService.isPaid() ? "play" : "lock",
 	});
 };
 

@@ -42,7 +42,7 @@ const refresh = async () => {
 /** A subscription can also be stopped by SMS, so it's checked once a day. */
 const refreshDaily = async () => {
 	const ticket = TicketService.getTicket();
-	if (!ticket?.sub || !TicketService.isSelling()) {
+	if (!ticket?.sub || !TicketService.isSignUpOpen()) {
 		return;
 	}
 	if (ticket.until - Date.now() > (TICKET_DAYS - 1) * DAY) {

@@ -18,8 +18,6 @@ export interface ILesson {
 export interface IStep {
 	level: number;
 	label: string;
-	/** Open without a ticket. */
-	free: boolean;
 	start: () => void;
 }
 
