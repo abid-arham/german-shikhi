@@ -181,3 +181,40 @@ test("the test number's code can't be tried for ever", async (t) => {
 	}
 	assert.equal((await verify(TEST_LOGIN.otp)).code, "slow-down");
 });
+
+test("a third device logs out the first one", async (t) => {
+	const { ask } = await setup(t);
+	const logIn = async (phone: string, otp: string) => {
+		const { data } = await ask("/subscription/request-otp", { phone });
+		const { referenceNo } = data;
+		const answer = await ask("/subscription/verify-otp", { referenceNo, otp });
+		return answer.data.ticket;
+	};
+	const check = async (ticket: string) => {
+		const answer = await ask("/subscription/refresh", { ticket });
+		return answer.code ?? answer.data.status;
+	};
+	const phone = "01811112222";
+	const first = await logIn(phone, SANDBOX_OTP);
+	const second = await logIn(phone, SANDBOX_OTP);
+	const other = await logIn("01811113333", SANDBOX_OTP);
+	assert.equal(await check(first), "active", "two are fine");
+
+	const third = await logIn(phone, SANDBOX_OTP);
+	assert.equal(await check(first), "logged-out");
+	assert.equal(await check(second), "active");
+	assert.equal(await check(third), "active");
+	assert.equal(await check(other), "active", "another number's own");
+	const cancel = await ask("/subscription/cancel", { ticket: first });
+	assert.deepEqual([cancel.status, cancel.code], [403, "logged-out"]);
+	assert.equal(await check(third), "active", "it can't stop the others");
+
+	const renewed = await ask("/subscription/refresh", { ticket: second });
+	assert.equal(await check(renewed.data.ticket), "active");
+
+	const tests: string[] = [];
+	for (let device = 0; device < 4; device += 1) {
+		tests.push(await logIn(TEST_LOGIN.phone, TEST_LOGIN.otp));
+	}
+	assert.equal(await check(tests[0]), "active", "the test number has no limit");
+});

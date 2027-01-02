@@ -1,0 +1,13 @@
+/// A phone or computer that a subscriber logged in on. Nothing is kept about the device itself.
+model Device {
+  id String @id @default(uuid())
+
+  /// Later logins have a higher one.
+  position Int @default(autoincrement())
+
+  subscriberId String
+  subscriber   Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@index([subscriberId, position])
+  @@map("devices")
+}

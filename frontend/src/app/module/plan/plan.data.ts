@@ -25,7 +25,7 @@ export const CLASSROOM_COMPARISON = [
 const PRIVACY =
 	"আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।";
 
-const PRIVACY_ANSWER = t`${PRIVACY} ${"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।"}`;
+const PRIVACY_ANSWER = t`${PRIVACY} ${"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় আর প্রতিটি লগইনের একটি এলোমেলো নম্বর সার্ভারে থাকে।"}`;
 
 /** Asked on the landing page and on the plan page. */
 export const getCommonQuestions = (): [question: string, answer: string][] => [

@@ -2,6 +2,7 @@
 export type TErrorCode =
 	| "bad-request"
 	| "code"
+	| "logged-out"
 	| "no-ticket"
 	| "not-found"
 	| "not-yet"

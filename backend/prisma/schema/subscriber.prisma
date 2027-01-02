@@ -6,5 +6,7 @@ model Subscriber {
 
   createdAt DateTime @default(now())
 
+  devices Device[]
+
   @@map("subscribers")
 }

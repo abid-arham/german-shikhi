@@ -6,6 +6,8 @@ export interface ITicket {
 	until: number;
 	/** Our subscriber id, for a Robi or Cirkle subscription. */
 	sub?: string;
+	/** The login it was made for. The test number has none, since its devices aren't limited. */
+	device?: string;
 	/** Set on a gift. */
 	gift?: boolean;
 }

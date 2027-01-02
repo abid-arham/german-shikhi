@@ -1,6 +1,6 @@
 import config from "../../config";
-import { postToApi } from "../../lib/api";
-import { renderRoute } from "../../lib/router";
+import { ApiError, postToApi } from "../../lib/api";
+import { go, renderRoute } from "../../lib/router";
 import { isSessionOpen } from "../../lib/session";
 import { state } from "../../lib/store";
 import { DAY } from "../../utils/date";
@@ -22,16 +22,30 @@ const requestOtp = (payload: IRequestOtpPayload) =>
 const verifyOtp = (payload: IVerifyOtpPayload) =>
 	postToApi<ITicketAnswer>("/subscription/verify-otp", payload);
 
+/** Sends the ticket. If other devices have taken this one's place, it's logged out here. */
+const sendTicket = async <T>(path: string) => {
+	try {
+		return await postToApi<T>(path, { ticket: state.ticket });
+	} catch (error) {
+		if (error instanceof ApiError && error.code === "logged-out") {
+			TicketService.dropTicket();
+			if (!isSessionOpen()) {
+				go("#pay-elsewhere");
+			}
+		}
+		throw error;
+	}
+};
+
 const cancel = async () => {
-	await postToApi("/subscription/cancel", { ticket: state.ticket });
+	await sendTicket("/subscription/cancel");
 	TicketService.dropTicket();
 };
 
 /** Asks whether the subscription still runs, and keeps the new ticket. */
 const refresh = async () => {
-	const { status, ticket } = await postToApi<ISubscriptionAnswer>(
+	const { status, ticket } = await sendTicket<ISubscriptionAnswer>(
 		"/subscription/refresh",
-		{ ticket: state.ticket },
 	);
 	if (status === "ended") {
 		TicketService.dropTicket();
@@ -53,7 +67,7 @@ const refreshDaily = async () => {
 	try {
 		await refresh();
 	} catch {
-		return; // no internet: next visit
+		return; // no internet: next visit. Logged out: it has said so.
 	}
 	if (wasPaid !== TicketService.isPaid() && !isSessionOpen()) {
 		renderRoute();

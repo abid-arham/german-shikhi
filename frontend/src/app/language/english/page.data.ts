@@ -388,8 +388,8 @@ export const pageTexts: TTexts = {
 		"But in a class, a teacher corrects your speaking and writing. This app can't do that. You can also do both together.",
 	"আপনার অগ্রগতি আর কণ্ঠের রেকর্ডিং এই ফোনেই থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের ডেটা মুছলে অগ্রগতিও মুছে যাবে।":
 		"Your progress and voice recordings stay on this phone and aren't sent anywhere. If you clear your browser's data, your progress is deleted too.",
-	"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় সার্ভারে থাকে।":
-		"If you pay from your phone balance, our server keeps the customer ID that bdapps gives us, to match your subscription.",
+	"ব্যালেন্স থেকে নিলে সাবস্ক্রিপশন মেলানোর জন্য bdapps-এর দেওয়া গ্রাহক পরিচয় আর প্রতিটি লগইনের একটি এলোমেলো নম্বর সার্ভারে থাকে।":
+		"If you pay from your phone balance, our server keeps the customer ID that bdapps gives us and a random ID for each login, to match your subscription.",
 	"এটা শেষ করলে কি পাস নিশ্চিত?": "Will I definitely pass after this?",
 	"না, কেউ সেটা নিশ্চিত করতে পারে না। কোর্সের শব্দ আর অনুশীলন Goethe A1-এর কাঠামো ধরে সাজানো, আর মক পরীক্ষায় বুঝবেন আপনি কতটা তৈরি।":
 		"No, nobody can promise that. The words and practice follow the structure of Goethe A1, and the mock exam shows how ready you are.",
@@ -483,6 +483,9 @@ export const pageTexts: TTexts = {
 	"সাবস্ক্রিপশন কীভাবে বন্ধ করব?": "How do I stop the subscription?",
 	"প্ল্যান পাতায় “সাবস্ক্রিপশন বন্ধ করুন” বোতামে চাপ দিন। তারপর আর টাকা কাটবে না।":
 		"Press “Stop the subscription” on the Plan page. After that, no more money is taken.",
+	"কয়টি ডিভাইসে চলবে?": "How many devices can I use?",
+	"একটি নম্বর দিয়ে একসঙ্গে ২টি ডিভাইসে। তৃতীয় ডিভাইসে লগইন করলে সবচেয়ে আগেরটি লগআউট হয়ে যাবে।":
+		"Two at a time with one number. Logging in on a third one logs out the earliest.",
 	// module/subscription/subscription.page.ts
 	"দিনে {} ({})": "{} a day ({})",
 	"SMS-এ আসা OTP": "OTP from the SMS",
@@ -532,6 +535,8 @@ export const pageTexts: TTexts = {
 		"Too many tries. Try again in an hour.",
 	"কিছু একটা কাজ করেনি। একটু পরে আবার চেষ্টা করুন।":
 		"Something went wrong. Try again in a moment.",
+	"এই নম্বরে পরে আরও দুটি ডিভাইসে লগইন হয়েছে, তাই এখানে লগআউট হয়ে গেছে। এখানে পড়তে আবার লগইন করুন।":
+		"This number has since logged in on two other devices, so you were logged out here. Log in again to study here.",
 	// module/ticket/ticket.page.ts
 	"টিকিটের আর {} দিন বাকি।": "{} days left on your ticket.",
 	// module/word/word.page.ts

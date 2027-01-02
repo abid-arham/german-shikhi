@@ -31,6 +31,8 @@ All under `/api/v1`. Answers look like `{ success, statusCode, message, data }`,
 | `POST /subscription/refresh` | `ticket` | `status`, and a new `ticket` while it's active |
 | `POST /subscription/cancel` | `ticket` | `status` |
 
+A number can be logged in on two devices. One more login takes the place of the earliest, whose next `refresh` or `cancel` gets the code `logged-out`. Without internet its ticket lasts up to 7 days. Only a random id for each login is kept. The test number has no limit.
+
 ## Work on it
 
 ```bash

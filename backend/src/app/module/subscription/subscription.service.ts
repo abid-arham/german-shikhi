@@ -1,5 +1,4 @@
 import httpStatus from "http-status";
-import type { Subscriber } from "../../../generated/prisma/client";
 import config from "../../config";
 import {
 	getBdappsStatus,
@@ -19,6 +18,7 @@ import { DAY } from "../../utils/date";
 import { countAttempt } from "../../utils/rateLimit";
 import { ticketUtils } from "../../utils/ticket";
 import type {
+	ILogin,
 	IRequestOtpPayload,
 	ISubscriptionPayload,
 	ISubscriptionResult,
@@ -28,6 +28,9 @@ import type {
 
 /** A ticket lasts this long without internet, then the app must ask again. */
 const TICKET_DAYS = 7;
+
+/** A number can be logged in on this many devices. One more logs out the earliest. */
+const DEVICES_PER_SUBSCRIBER = 2;
 
 const SMS_PER_PHONE = 3; // every request sends that person an SMS
 const LOGINS_PER_TEST_NUMBER = 15; // no SMS, but every one allows more tries at the code
@@ -67,16 +70,54 @@ const readStatus = ({
 };
 
 /** A ticket names our own id, never the phone number. */
-const createTicket = (id: string, status: TSubscriptionStatus) =>
+const createTicket = (
+	id: string,
+	status: TSubscriptionStatus,
+	device: string | undefined,
+) =>
 	ticketUtils.signTicket({
 		until: Date.now() + (status === "active" ? TICKET_DAYS * DAY : 0),
 		sub: id,
+		device,
 	});
 
-const findSubscriber = async ({
-	ticket,
-}: ISubscriptionPayload): Promise<Subscriber> => {
-	const id = (await ticketUtils.readTicket(ticket))?.sub;
+/** Remembers a login and logs out the earliest ones above the limit. */
+const addDevice = async (subscriberId: string) => {
+	const { id } = await prisma.device.create({ data: { subscriberId } });
+	const tooMany = await prisma.device.findMany({
+		where: { subscriberId },
+		orderBy: { position: "desc" },
+		skip: DEVICES_PER_SUBSCRIBER,
+	});
+	await prisma.device.deleteMany({
+		where: { id: { in: tooMany.map((device) => device.id) } },
+	});
+	return id;
+};
+
+const isLoggedIn = async ({ subscriber, device }: ILogin) => {
+	const { id, bdappsSubscriberId } = subscriber;
+	if (testNumber.isSubscriber(bdappsSubscriberId)) {
+		return true;
+	}
+	return (
+		device !== undefined &&
+		(await prisma.device.count({ where: { id: device, subscriberId: id } })) > 0
+	);
+};
+
+const checkIsLoggedIn = async (login: ILogin) => {
+	if (!(await isLoggedIn(login))) {
+		throw new AppError(
+			httpStatus.FORBIDDEN,
+			"logged-out",
+			"The number has been logged in on other devices since",
+		);
+	}
+};
+
+const findLogin = async ({ ticket }: ISubscriptionPayload): Promise<ILogin> => {
+	const { sub: id, device } = (await ticketUtils.readTicket(ticket)) ?? {};
 	const subscriber = id
 		? await prisma.subscriber.findUnique({ where: { id } })
 		: null;
@@ -88,7 +129,7 @@ const findSubscriber = async ({
 		);
 	}
 	countAttempt(`subscriber:${subscriber.id}`, REQUESTS_PER_SUBSCRIBER);
-	return subscriber;
+	return { subscriber, device };
 };
 
 const requestOtp = async ({ phone }: IRequestOtpPayload) => {
@@ -122,13 +163,16 @@ const verifyOtp = async ({ referenceNo, otp }: IVerifyOtpPayload) => {
 		create: { bdappsSubscriberId: answer.subscriberId },
 		update: {},
 	});
-	return { ticket: await createTicket(id, readStatus(answer)) };
+	const device = isTest ? undefined : await addDevice(id);
+	return { ticket: await createTicket(id, readStatus(answer), device) };
 };
 
 const refresh = async (
 	payload: ISubscriptionPayload,
 ): Promise<ISubscriptionResult> => {
-	const { id, bdappsSubscriberId } = await findSubscriber(payload);
+	const login = await findLogin(payload);
+	const { subscriber, device } = login;
+	const { id, bdappsSubscriberId } = subscriber;
 	const answer = testNumber.isSubscriber(bdappsSubscriberId)
 		? testNumber.getStatus()
 		: await getBdappsStatus(bdappsSubscriberId);
@@ -136,21 +180,29 @@ const refresh = async (
 		throw refuse("status check", answer, "refused");
 	}
 	const status = readStatus(answer);
+	if (status === "ended") {
+		return { status }; // also where it was stopped, which is logged out by then
+	}
+	await checkIsLoggedIn(login);
 	return status === "active"
-		? { status, ticket: await createTicket(id, status) }
+		? { status, ticket: await createTicket(id, status, device) }
 		: { status };
 };
 
 const cancel = async (
 	payload: ISubscriptionPayload,
 ): Promise<ISubscriptionResult> => {
-	const { bdappsSubscriberId } = await findSubscriber(payload);
+	const login = await findLogin(payload);
+	await checkIsLoggedIn(login);
+	const { subscriber, device } = login;
+	const { bdappsSubscriberId } = subscriber;
 	const answer = testNumber.isSubscriber(bdappsSubscriberId)
 		? testNumber.unsubscribe()
 		: await unsubscribeFromBdapps(bdappsSubscriberId);
 	if (!isSuccess(answer) || readStatus(answer) !== "ended") {
 		throw refuse("cancellation", answer, "refused");
 	}
+	await prisma.device.deleteMany({ where: { id: device ?? "" } });
 	return { status: "ended" };
 };
 

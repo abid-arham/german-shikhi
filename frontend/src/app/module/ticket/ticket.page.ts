@@ -20,10 +20,10 @@ const ticketNote = () => {
 	});
 };
 
-/** Keeps the ticket of a subscription that was just started or signed in to, and says so. */
+/** Keeps the ticket of a subscription that was just started or signed in to, and opens the course. */
 const openTicket = async (text: string) => {
 	await TicketService.keepTicket(text);
-	go(TicketService.isPaid() ? "#pay-done" : "#plan");
+	go(TicketService.isPaid() ? "#today" : "#plan");
 };
 
 /** A gift link, with a ticket in it. The ticket shouldn't stay in the address. */

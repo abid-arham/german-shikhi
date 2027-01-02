@@ -14,4 +14,10 @@ export interface ITicketAnswer {
 }
 
 /** How the learner got to the plan page, as in #pay-done. */
-export type TPayNote = "more" | "done" | "stopped" | "ended" | "broken";
+export type TPayNote =
+	| "more"
+	| "done"
+	| "stopped"
+	| "ended"
+	| "elsewhere"
+	| "broken";
