@@ -1,5 +1,6 @@
 import { field, requestForm } from "../../components/requestForm";
 import { t, toTitle } from "../../language/language";
+import { ApiError } from "../../lib/api";
 import { go, renderRoute } from "../../lib/router";
 import { button, h, icon, setLabel, setText, statusBox } from "../../utils/dom";
 import { TicketPage } from "../ticket/ticket.page";
@@ -16,7 +17,8 @@ import { SubscriptionService } from "./subscription.service";
 
 const PRICE_LINE = t`দিনে ${DAILY_PRICE} (${TAX_NOTE})`;
 
-const isOffered = () => TicketService.isSelling() && !TicketService.isPaid();
+/** Before anything is for sale, the number box already shows but sends nothing. */
+const isOffered = () => !TicketService.isSelling() || !TicketService.isPaid();
 
 /** Second step: the code from the SMS. Opens the course. */
 const otpForm = (referenceNo: string, answer: HTMLElement) => {
@@ -60,6 +62,9 @@ const signUpCard = (): ISignUp => {
 			fields: [phone],
 			answer,
 			send: async () => {
+				if (!TicketService.isSelling()) {
+					throw new ApiError("not-yet");
+				}
 				const { referenceNo } = await SubscriptionService.requestOtp({
 					phone: phone.getValue(),
 				});
@@ -98,6 +103,13 @@ const signUpCard = (): ISignUp => {
 		{ className: "card list sign-up" },
 		title,
 		h("p", {}, h("b", { textContent: PRICE_LINE }), ", নিজে থেকে নবায়ন হয়।"),
+		TicketService.isSelling()
+			? null
+			: h("p", {
+					className: "note",
+					textContent:
+						"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।",
+				}),
 		steps,
 		answer,
 		memberSwitch,

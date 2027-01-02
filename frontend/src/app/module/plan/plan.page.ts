@@ -151,20 +151,11 @@ const giftCard = ({ until }: ITicket) =>
 /** Where a subscription is started, seen or stopped, or a gift ticket is seen. */
 const ticketDesk = () => {
 	const ticket = TicketService.getTicket();
-	if (!TicketService.isSelling()) {
-		return [
-			h("p", {
-				className: "note",
-				textContent:
-					"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।",
-			}),
-		];
-	}
-	if (ticket?.sub) {
+	if (ticket?.sub && TicketService.isSelling()) {
 		return SubscriptionPage.subscriptionDesk();
 	}
 	return [
-		ticket && TicketService.isPaid()
+		ticket && !SubscriptionPage.isOffered()
 			? giftCard(ticket)
 			: SubscriptionPage.signUpCard().card,
 	];
@@ -188,7 +179,6 @@ const installButton = () => {
 /** The plan: what it costs, what's in it, and what isn't. */
 const showPlan = (note: string) => {
 	const isPaid = TicketService.isPaid();
-	const isSelling = TicketService.isSelling();
 	const hasJustFinishedFirstLesson =
 		note === "more" &&
 		!TicketService.getTicket() &&
@@ -200,13 +190,7 @@ const showPlan = (note: string) => {
 				: "এক টিকিটে Frankfurt থেকে Berlin",
 		}),
 		newsOf(note),
-		h(
-			"div",
-			{ className: "side" },
-			fareCard(),
-			...ticketDesk(),
-			isSelling ? null : costCalculator(),
-		),
+		h("div", { className: "side" }, fareCard(), ...ticketDesk()),
 		h(
 			"div",
 			{ className: "side" },
@@ -225,7 +209,7 @@ const showPlan = (note: string) => {
 		h(
 			"div",
 			{ className: "side" },
-			isSelling ? costCalculator() : null, // the sign-up fills the first column
+			costCalculator(),
 			h(
 				"section",
 				{ className: "list" },

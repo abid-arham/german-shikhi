@@ -60,19 +60,15 @@ const startButton = () =>
 			})
 		: button("পড়া চালিয়ে যান", goHome, { className: "main", pic: "play" });
 
-const heroPriceNote = () => {
-	const price = TicketService.isSelling()
-		? "পুরো কোর্স আপনার জন্য খোলা।"
-		: "এখন বিনা মূল্যে।";
-	return t`${price} ইনস্টল বা অ্যাকাউন্ট লাগে না।`;
-};
-
-/** What the page first asks for: a number while the course is sold, otherwise the first lesson. */
+/** What the page first asks for: a number, or the next lesson from those who've paid. */
 const heroActions = (signUp: ISignUp | null) => {
 	if (!signUp) {
 		return [
 			startButton(),
-			h("p", { className: "small", textContent: heroPriceNote() }),
+			h("p", {
+				className: "small",
+				textContent: t`${"পুরো কোর্স আপনার জন্য খোলা।"} ইনস্টল বা অ্যাকাউন্ট লাগে না।`,
+			}),
 			communityBox(),
 		];
 	}

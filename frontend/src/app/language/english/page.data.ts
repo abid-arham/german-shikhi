@@ -250,7 +250,6 @@ export const pageTexts: TTexts = {
 	// module/landing/landing.page.ts
 	"প্রথম ৫টি শব্দ শিখুন": "Learn your first 5 words",
 	"পড়া চালিয়ে যান": "Keep studying",
-	"এখন বিনা মূল্যে।": "Free for now.",
 	"{} ইনস্টল বা অ্যাকাউন্ট লাগে না।": "{} Nothing to install, no account needed.",
 	"শূন্য থেকে জার্মান A1, পুরোটাই বাংলায়": "German A1 from zero, explained simply",
 	"প্রতিটি লেভেল জার্মানির একটি শহর। শব্দ, উচ্চারণ, বাক্য আর পরীক্ষার অনুশীলন শেষ করে পরের শহরে যান। শেষ স্টেশন Berlin, সেখানে পুরো মক পরীক্ষা।":
@@ -417,6 +416,8 @@ export const pageTexts: TTexts = {
 	", আর {} দিন।": ", {} days left.",
 	"পেমেন্ট এখনো চালু হয়নি। চালু না হওয়া পর্যন্ত পুরো কোর্স বিনা মূল্যে খোলা।":
 		"Payment isn't open yet. Until it is, the whole course is free.",
+	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে। আপনার নম্বর কোথাও পাঠানো হয়নি। ততদিন পুরো কোর্স বিনা মূল্যে খোলা।":
+		"Sign-up with a number opens soon. Your number wasn't sent anywhere. Until then the whole course is free.",
 	"ফোনের হোম স্ক্রিনে রাখুন": "Add to your home screen",
 	"প্রথম পাঠ শেষ। পরের স্টেশনে চলুন!": "First lesson done. On to the next station!",
 	"এক টিকিটে Frankfurt থেকে Berlin": "One ticket from Frankfurt to Berlin",
