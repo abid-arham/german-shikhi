@@ -19,6 +19,9 @@ const isSelling = () => config.is_selling;
 const isPaid = () =>
 	!isSelling() || (ticket !== null && ticket.until > Date.now());
 
+/** Has signed up or logged in, even if the ticket has run out since. Until sign-up opens, that's everyone. */
+const isMember = () => isPaid() || ticket !== null;
+
 const daysLeft = () =>
 	ticket ? Math.ceil((ticket.until - Date.now()) / DAY) : 0;
 
@@ -53,6 +56,7 @@ export const TicketService = {
 	getTicket,
 	isSelling,
 	isPaid,
+	isMember,
 	daysLeft,
 	needsTicket,
 	keepTicket,

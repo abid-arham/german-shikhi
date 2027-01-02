@@ -64,13 +64,20 @@ export const show = (...children: TChild[]) => {
 	main.focus({ preventScroll: true });
 };
 
-export const setLayout = (layout: TLayout) =>
+/** The landing page has no menu: it leads in by its own buttons. */
+export const setLayout = (layout: TLayout) => {
 	document.body.classList.add(layout);
+	if (layout === "landing") {
+		menuElement().hidden = true;
+	}
+};
+
+let canUseMenu = () => true;
 
 /** Lessons, games and exams hide the menu and the settings. */
 export const setBusy = (busy: boolean) => {
 	document.body.classList.toggle("busy", busy);
-	menuElement().hidden = busy;
+	menuElement().hidden = busy || !canUseMenu();
 	settingsElement().hidden = busy;
 	setSurroundings({});
 };
@@ -78,8 +85,14 @@ export const setBusy = (busy: boolean) => {
 export const nameMenu = (name: string) =>
 	menuElement().setAttribute("aria-label", name);
 
-export const fillMenu = (...links: HTMLAnchorElement[]) =>
+/** `isAllowed` is asked again on every page. */
+export const fillMenu = (
+	isAllowed: () => boolean,
+	...links: HTMLAnchorElement[]
+) => {
+	canUseMenu = isAllowed;
 	menuElement().append(...links);
+};
 
 export const markInMenu = (page: string) => {
 	for (const link of menuElement().querySelectorAll("a")) {

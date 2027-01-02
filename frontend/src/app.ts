@@ -11,6 +11,7 @@ import { PlanRoutes } from "./app/module/plan/plan.route";
 import { PracticeRoutes } from "./app/module/practice/practice.route";
 import { SoundRoutes } from "./app/module/sound/sound.route";
 import { TicketRoutes } from "./app/module/ticket/ticket.route";
+import { TicketService } from "./app/module/ticket/ticket.service";
 import { WordRoutes } from "./app/module/word/word.route";
 import type { TIconName } from "./app/utils/dom";
 import { h, icon } from "./app/utils/dom";
@@ -45,6 +46,7 @@ export const createApp = () => {
 	translatePage();
 	fillSettingsBar();
 	fillMenu(
+		TicketService.isMember,
 		...MENU.map(([page, pic, label]) =>
 			h(
 				"a",

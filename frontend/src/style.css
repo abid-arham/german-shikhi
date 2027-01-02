@@ -112,7 +112,8 @@ main {
 	gap: 1rem;
 	outline: none;
 }
-body.busy main {
+body.busy main,
+body:has(nav[hidden]) main {
 	padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
 }
 h1,
@@ -1225,6 +1226,9 @@ a {
 	border: 2px solid var(--ink);
 	border-radius: var(--round);
 	padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+}
+body:has(nav[hidden]) .offer-bar {
+	bottom: calc(0.75rem + env(safe-area-inset-bottom));
 }
 .offer-bar b {
 	display: block;
