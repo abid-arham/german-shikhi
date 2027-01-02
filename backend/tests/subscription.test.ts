@@ -218,3 +218,29 @@ test("a third device logs out the first one", async (t) => {
 	}
 	assert.equal(await check(tests[0]), "active", "the test number has no limit");
 });
+
+test("logging out frees a place and keeps the subscription", async (t) => {
+	const { ask, subscriptions } = await setup(t);
+	const phone = "01811114444";
+	const logIn = async () => {
+		const { data } = await ask("/subscription/request-otp", { phone });
+		const { referenceNo } = data;
+		const otp = SANDBOX_OTP;
+		const answer = await ask("/subscription/verify-otp", { referenceNo, otp });
+		return answer.data.ticket;
+	};
+	const check = async (ticket: string) => {
+		const answer = await ask("/subscription/refresh", { ticket });
+		return answer.code ?? answer.data.status;
+	};
+	const first = await logIn();
+	const second = await logIn();
+	const logOut = await ask("/subscription/logout", { ticket: second });
+	assert.equal(logOut.status, 200);
+	assert.equal(await check(second), "logged-out");
+	assert.ok([...subscriptions.values()].includes("REGISTERED."));
+
+	const third = await logIn();
+	assert.equal(await check(first), "active", "its place wasn't needed");
+	assert.equal(await check(third), "active");
+});

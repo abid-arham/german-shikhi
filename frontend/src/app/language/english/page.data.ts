@@ -514,6 +514,9 @@ export const pageTexts: TTexts = {
 		"Your subscription doesn't show as active yet. Check your phone balance, then check again.",
 	"আবার যাচাই করুন": "Check again",
 	"সাবস্ক্রিপশন বন্ধ করুন": "Stop the subscription",
+	লগআউট: "Log out",
+	"শুধু এই ডিভাইস থেকে বের হবেন। সাবস্ক্রিপশন চলবে, টাকাও কাটবে। শব্দ আর তারা এখানেই থাকবে।":
+		"Only logs out this device. The subscription goes on and is still charged. Your words and stars stay here.",
 	// module/ticket/ticket.data.ts
 	"কোর্সটি পড়তে সাবস্ক্রিপশন লাগবে। আগে কিছু শিখে থাকলে সেই শব্দ আর তারা সব থাকবে।":
 		"You need a subscription to study the course. If you've learned some already, your words and stars are all kept.",
@@ -537,6 +540,8 @@ export const pageTexts: TTexts = {
 		"Something went wrong. Try again in a moment.",
 	"এই নম্বরে পরে আরও দুটি ডিভাইসে লগইন হয়েছে, তাই এখানে লগআউট হয়ে গেছে। এখানে পড়তে আবার লগইন করুন।":
 		"This number has since logged in on two other devices, so you were logged out here. Log in again to study here.",
+	"এই ডিভাইসে লগআউট হয়েছে। এতে সাবস্ক্রিপশন বন্ধ হয়নি। আবার পড়তে লগইন করুন।":
+		"You're logged out on this device. Your subscription hasn't stopped. Log in to study again.",
 	// module/ticket/ticket.page.ts
 	"টিকিটের আর {} দিন বাকি।": "{} days left on your ticket.",
 	// module/word/word.page.ts

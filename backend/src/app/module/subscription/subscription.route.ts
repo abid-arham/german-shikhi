@@ -23,6 +23,11 @@ router.post(
 	SubscriptionController.refresh,
 );
 router.post(
+	"/logout",
+	validateRequest(SubscriptionValidation.SubscriptionZodSchema, "no-ticket"),
+	SubscriptionController.logOut,
+);
+router.post(
 	"/cancel",
 	validateRequest(SubscriptionValidation.SubscriptionZodSchema, "no-ticket"),
 	SubscriptionController.cancel,

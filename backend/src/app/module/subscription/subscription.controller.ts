@@ -34,6 +34,16 @@ const refresh = catchAsync(async (req: Request, res: Response) => {
 	});
 });
 
+const logOut = catchAsync(async (req: Request, res: Response) => {
+	const result = await SubscriptionService.logOut(req.body);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Logged out successfully",
+		data: result,
+	});
+});
+
 const cancel = catchAsync(async (req: Request, res: Response) => {
 	const result = await SubscriptionService.cancel(req.body);
 	sendResponse(res, {
@@ -48,5 +58,6 @@ export const SubscriptionController = {
 	requestOtp,
 	verifyOtp,
 	refresh,
+	logOut,
 	cancel,
 };

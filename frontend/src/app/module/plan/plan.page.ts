@@ -22,12 +22,14 @@ import { PlanService } from "./plan.service";
 const isPayNote = (note: string): note is TPayNote =>
 	Object.hasOwn(PAY_NOTES, note);
 
+const GOOD_NEWS: TPayNote[] = ["done", "stopped", "out"];
+
 const newsOf = (note: string) => {
 	if (!isPayNote(note)) {
 		return null;
 	}
 	const news = h("p", {
-		className: `note ${note === "done" || note === "stopped" ? "good" : ""}`,
+		className: `note ${GOOD_NEWS.includes(note) ? "good" : ""}`,
 		textContent: PAY_NOTES[note],
 	});
 	news.setAttribute("role", "status");

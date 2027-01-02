@@ -42,6 +42,13 @@ const cancel = async () => {
 	TicketService.dropTicket();
 };
 
+/** Only on this device. It also works without internet, but then the server still counts the device. */
+const logOut = () => {
+	const payload = { ticket: state.ticket };
+	TicketService.dropTicket();
+	postToApi("/subscription/logout", payload).catch(() => {});
+};
+
 /** Asks whether the subscription still runs, and keeps the new ticket. */
 const refresh = async () => {
 	const { status, ticket } = await sendTicket<ISubscriptionAnswer>(
@@ -78,6 +85,7 @@ export const SubscriptionService = {
 	requestOtp,
 	verifyOtp,
 	cancel,
+	logOut,
 	refresh,
 	refreshDaily,
 };

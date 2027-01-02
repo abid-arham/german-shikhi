@@ -20,4 +20,5 @@ export type TPayNote =
 	| "stopped"
 	| "ended"
 	| "elsewhere"
+	| "out"
 	| "broken";

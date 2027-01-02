@@ -95,6 +95,9 @@ const addDevice = async (subscriberId: string) => {
 	return id;
 };
 
+/** Does nothing for the test number, whose devices aren't kept. */
+const removeDevice = (id = "") => prisma.device.deleteMany({ where: { id } });
+
 const isLoggedIn = async ({ subscriber, device }: ILogin) => {
 	const { id, bdappsSubscriberId } = subscriber;
 	if (testNumber.isSubscriber(bdappsSubscriberId)) {
@@ -189,6 +192,13 @@ const refresh = async (
 		: { status };
 };
 
+/** Frees this device's place. The subscription goes on. */
+const logOut = async (payload: ISubscriptionPayload) => {
+	const { device } = await findLogin(payload);
+	await removeDevice(device);
+	return null;
+};
+
 const cancel = async (
 	payload: ISubscriptionPayload,
 ): Promise<ISubscriptionResult> => {
@@ -202,8 +212,14 @@ const cancel = async (
 	if (!isSuccess(answer) || readStatus(answer) !== "ended") {
 		throw refuse("cancellation", answer, "refused");
 	}
-	await prisma.device.deleteMany({ where: { id: device ?? "" } });
+	await removeDevice(device);
 	return { status: "ended" };
 };
 
-export const SubscriptionService = { requestOtp, verifyOtp, refresh, cancel };
+export const SubscriptionService = {
+	requestOtp,
+	verifyOtp,
+	refresh,
+	logOut,
+	cancel,
+};

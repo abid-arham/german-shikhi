@@ -211,7 +211,7 @@ const stickyOffer = (firstButton: HTMLElement, { card, open }: ISignUp) => {
 	return bar;
 };
 
-/** A running subscription, or one that stopped being paid: check it or stop it. */
+/** A running subscription, or one that stopped being paid: check it, log out or stop it. */
 const subscriptionDesk = () => {
 	const answer = statusBox();
 	const isPaid = TicketService.isPaid();
@@ -235,6 +235,19 @@ const subscriptionDesk = () => {
 							renderRoute();
 						},
 					}),
+			button(
+				"লগআউট",
+				() => {
+					SubscriptionService.logOut();
+					go("#pay-out");
+				},
+				{ className: "soft" },
+			),
+			h("p", {
+				className: "small",
+				textContent:
+					"শুধু এই ডিভাইস থেকে বের হবেন। সাবস্ক্রিপশন চলবে, টাকাও কাটবে। শব্দ আর তারা এখানেই থাকবে।",
+			}),
 			requestForm({
 				submitLabel: "সাবস্ক্রিপশন বন্ধ করুন",
 				answer,
