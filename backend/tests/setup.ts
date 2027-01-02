@@ -6,6 +6,8 @@ import { listen } from "../sandbox/listen";
 import { createTicketKeys } from "../src/app/utils/ticketKeys";
 
 export const START = Date.UTC(2027, 0, 1);
+/** Made up. The server's own ones must not be in the repo. */
+export const TEST_LOGIN = { phone: "01800000000", otp: "246810" };
 const SITE = "https://site.example/app/";
 
 interface IAnswer {
@@ -23,14 +25,18 @@ const bdapps = createBdappsSandbox();
 Object.assign(process.env, {
 	DATABASE_URL: prepareDatabase("german_shikhi_test"),
 	FRONTEND_URL: SITE,
+	OTHER_FRONTEND_URL: "https://pages.example/app/",
 	BEHIND_PROXY: "true",
 	TICKET_PRIVATE_KEY: (await createTicketKeys()).privateKey,
 	BDAPPS_BASE_URL: (await listen(bdapps.app)).url,
 	...BDAPPS_LOGIN,
+	TEST_PHONE: TEST_LOGIN.phone,
+	TEST_OTP: TEST_LOGIN.otp,
 });
 
 // These read the settings above, so they come after them.
 const { default: app } = await import("../src/app");
+const { default: config } = await import("../src/app/config");
 const { prisma } = await import("../src/app/lib/prisma");
 const { ticketUtils } = await import("../src/app/utils/ticket");
 const { url } = await listen(app);
@@ -65,6 +71,7 @@ export const setup = async (t: TestContext) => {
 	await prisma.subscriber.deleteMany();
 	return {
 		url,
+		config,
 		subscriptions: bdapps.statuses,
 		ask,
 		open,

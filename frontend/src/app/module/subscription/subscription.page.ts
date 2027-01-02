@@ -1,4 +1,5 @@
 import { field, requestForm } from "../../components/requestForm";
+import config from "../../config";
 import { t, toTitle } from "../../language/language";
 import { ApiError } from "../../lib/api";
 import { go, renderRoute } from "../../lib/router";
@@ -61,7 +62,7 @@ const signUpCard = (): ISignUp => {
 			fields: [phone],
 			answer,
 			send: async () => {
-				if (!TicketService.isSignUpOpen()) {
+				if (!config.api_url) {
 					throw new ApiError("not-yet");
 				}
 				const { referenceNo } = await SubscriptionService.requestOtp({

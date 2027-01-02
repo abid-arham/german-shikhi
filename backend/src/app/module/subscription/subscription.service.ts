@@ -1,5 +1,6 @@
 import httpStatus from "http-status";
 import type { Subscriber } from "../../../generated/prisma/client";
+import config from "../../config";
 import {
 	getBdappsStatus,
 	requestBdappsOtp,
@@ -11,6 +12,7 @@ import type {
 	IBdappsSubscriptionAnswer,
 } from "../../lib/bdapps.interface";
 import { prisma } from "../../lib/prisma";
+import { testNumber } from "../../lib/testNumber";
 import type { TErrorCode } from "../../utils/AppError";
 import { AppError } from "../../utils/AppError";
 import { DAY } from "../../utils/date";
@@ -28,8 +30,20 @@ import type {
 const TICKET_DAYS = 7;
 
 const SMS_PER_PHONE = 3; // every request sends that person an SMS
+const LOGINS_PER_TEST_NUMBER = 15; // no SMS, but every one allows more tries at the code
 const TRIES_PER_OTP = 5;
 const REQUESTS_PER_SUBSCRIBER = 20;
+
+/** Without bdapps' login, only the test number gets further. */
+const checkIsOpen = (isTest: boolean) => {
+	if (!isTest && !config.bdapps_app_id) {
+		throw new AppError(
+			httpStatus.SERVICE_UNAVAILABLE,
+			"not-yet",
+			"Sign-up isn't open yet",
+		);
+	}
+};
 
 const isSuccess = (answer: IBdappsAnswer) => answer.statusCode === "S1000";
 
@@ -78,8 +92,15 @@ const findSubscriber = async ({
 };
 
 const requestOtp = async ({ phone }: IRequestOtpPayload) => {
-	countAttempt(`otp-phone:${phone}`, SMS_PER_PHONE);
-	const answer = await requestBdappsOtp(phone);
+	const isTest = testNumber.isPhone(phone);
+	checkIsOpen(isTest);
+	countAttempt(
+		`otp-phone:${phone}`,
+		isTest ? LOGINS_PER_TEST_NUMBER : SMS_PER_PHONE,
+	);
+	const answer = isTest
+		? testNumber.requestOtp()
+		: await requestBdappsOtp(phone);
 	if (!isSuccess(answer) || !answer.referenceNo) {
 		throw refuse("OTP request", answer, "refused");
 	}
@@ -87,8 +108,12 @@ const requestOtp = async ({ phone }: IRequestOtpPayload) => {
 };
 
 const verifyOtp = async ({ referenceNo, otp }: IVerifyOtpPayload) => {
+	const isTest = testNumber.isReference(referenceNo);
+	checkIsOpen(isTest);
 	countAttempt(`otp-reference:${referenceNo}`, TRIES_PER_OTP);
-	const answer = await verifyBdappsOtp(referenceNo, otp);
+	const answer = isTest
+		? testNumber.verifyOtp(otp)
+		: await verifyBdappsOtp(referenceNo, otp);
 	if (!isSuccess(answer) || !answer.subscriberId) {
 		throw refuse("OTP check", answer, "code");
 	}
@@ -104,7 +129,9 @@ const refresh = async (
 	payload: ISubscriptionPayload,
 ): Promise<ISubscriptionResult> => {
 	const { id, bdappsSubscriberId } = await findSubscriber(payload);
-	const answer = await getBdappsStatus(bdappsSubscriberId);
+	const answer = testNumber.isSubscriber(bdappsSubscriberId)
+		? testNumber.getStatus()
+		: await getBdappsStatus(bdappsSubscriberId);
 	if (!isSuccess(answer)) {
 		throw refuse("status check", answer, "refused");
 	}
@@ -118,7 +145,9 @@ const cancel = async (
 	payload: ISubscriptionPayload,
 ): Promise<ISubscriptionResult> => {
 	const { bdappsSubscriberId } = await findSubscriber(payload);
-	const answer = await unsubscribeFromBdapps(bdappsSubscriberId);
+	const answer = testNumber.isSubscriber(bdappsSubscriberId)
+		? testNumber.unsubscribe()
+		: await unsubscribeFromBdapps(bdappsSubscriberId);
 	if (!isSuccess(answer) || readStatus(answer) !== "ended") {
 		throw refuse("cancellation", answer, "refused");
 	}

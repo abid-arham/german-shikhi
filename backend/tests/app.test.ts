@@ -20,13 +20,17 @@ test("wrong requests get the right status", async (t) => {
 	assert.equal((await post("application/json", "{")).status, 400);
 });
 
-test("only the course's own site may read the answers, and nobody keeps them", async (t) => {
+test("only the course's own sites may read the answers, and nobody keeps them", async (t) => {
 	const { url } = await setup(t);
-	const { headers } = await fetch(url);
-	assert.equal(
-		headers.get("access-control-allow-origin"),
-		"https://site.example",
-	);
+	const visit = (origin: string) => fetch(url, { headers: { origin } });
+	const allowed = async (origin: string) =>
+		(await visit(origin)).headers.get("access-control-allow-origin");
+	for (const site of ["https://site.example", "https://pages.example"]) {
+		assert.equal(await allowed(site), site);
+	}
+	assert.equal(await allowed("https://stranger.example"), null);
+
+	const { headers } = await visit("https://site.example");
 	assert.equal(headers.get("cache-control"), "no-store");
 	assert.equal(headers.get("x-powered-by"), null);
 });

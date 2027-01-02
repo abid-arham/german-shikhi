@@ -4,6 +4,7 @@ export type TErrorCode =
 	| "code"
 	| "no-ticket"
 	| "not-found"
+	| "not-yet"
 	| "phone"
 	| "refused"
 	| "server"

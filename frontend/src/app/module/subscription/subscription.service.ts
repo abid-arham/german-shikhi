@@ -1,3 +1,4 @@
+import config from "../../config";
 import { postToApi } from "../../lib/api";
 import { renderRoute } from "../../lib/router";
 import { isSessionOpen } from "../../lib/session";
@@ -42,7 +43,7 @@ const refresh = async () => {
 /** A subscription can also be stopped by SMS, so it's checked once a day. */
 const refreshDaily = async () => {
 	const ticket = TicketService.getTicket();
-	if (!ticket?.sub || !TicketService.isSignUpOpen()) {
+	if (!ticket?.sub || !config.api_url) {
 		return;
 	}
 	if (ticket.until - Date.now() > (TICKET_DAYS - 1) * DAY) {

@@ -412,8 +412,8 @@ export const pageTexts: TTexts = {
 	"{} পর্যন্ত": "Until {}",
 	", আর {} দিন।": ", {} days left.",
 	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে।": "Sign-up with a number opens soon.",
-	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে। আপনার নম্বর কোথাও পাঠানো হয়নি।":
-		"Sign-up with a number opens soon. Your number wasn't sent anywhere.",
+	"নম্বর দিয়ে সাইন-আপ শিগগিরই চালু হবে। আপনার নম্বর রাখা হয়নি।":
+		"Sign-up with a number opens soon. Your number wasn't kept.",
 	"ফোনের হোম স্ক্রিনে রাখুন": "Add to your home screen",
 	"এক টিকিটে Frankfurt থেকে Berlin": "One ticket from Frankfurt to Berlin",
 	"ক্লাসরুম কোর্সের সঙ্গে তুলনা": "Compared with a classroom course",

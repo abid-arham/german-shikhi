@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { SANDBOX_OTP } from "../sandbox/bdapps";
 import { DAY } from "../src/app/utils/date";
-import { START, setup } from "./setup";
+import { START, setup, TEST_LOGIN } from "./setup";
 
 test("a subscription opens the course until it's stopped", async (t) => {
 	const { ask, open, subscriptions } = await setup(t);
@@ -126,4 +126,58 @@ test("an SMS, USSD or CaaS message is accepted, and nothing of it is logged", as
 		assert.equal((await response.json()).statusCode, "S1000");
 	}
 	assert.equal(log.mock.callCount(), 0);
+});
+
+test("before bdapps' login is set, only the test number gets in", async (t) => {
+	const { ask, open, config, subscriptions } = await setup(t);
+	const { bdapps_app_id, test_phone } = config;
+	t.after(() => Object.assign(config, { bdapps_app_id, test_phone }));
+	config.bdapps_app_id = "";
+	const before = subscriptions.size;
+
+	const other = await ask("/subscription/request-otp", {
+		phone: "01812345678",
+	});
+	assert.deepEqual([other.status, other.code], [503, "not-yet"]);
+	const madeUp = await ask("/subscription/verify-otp", {
+		referenceNo: "made-up",
+		otp: TEST_LOGIN.otp,
+	});
+	assert.equal(madeUp.code, "not-yet");
+
+	const { data: sent } = await ask("/subscription/request-otp", {
+		phone: TEST_LOGIN.phone,
+	});
+	const verify = (otp: string) =>
+		ask("/subscription/verify-otp", { referenceNo: sent.referenceNo, otp });
+	assert.equal((await verify("9999")).code, "code");
+	const { ticket } = (await verify(TEST_LOGIN.otp)).data;
+	assert.equal((await open(ticket))?.until, START + 7 * DAY);
+
+	const refresh = async () =>
+		(await ask("/subscription/refresh", { ticket })).data.status;
+	assert.equal(await refresh(), "active");
+	const cancel = await ask("/subscription/cancel", { ticket });
+	assert.equal(cancel.data.status, "ended");
+	assert.equal(subscriptions.size, before, "bdapps never hears of it");
+
+	config.test_phone = "";
+	assert.equal(await refresh(), "ended", "switched off again");
+	const closed = await ask("/subscription/request-otp", {
+		phone: TEST_LOGIN.phone,
+	});
+	assert.equal(closed.code, "not-yet");
+});
+
+test("the test number's code can't be tried for ever", async (t) => {
+	const { ask } = await setup(t);
+	const { data } = await ask("/subscription/request-otp", {
+		phone: TEST_LOGIN.phone,
+	});
+	const verify = (otp: string) =>
+		ask("/subscription/verify-otp", { referenceNo: data.referenceNo, otp });
+	for (let attempt = 0; attempt < 5; attempt += 1) {
+		assert.equal((await verify("9999")).code, "code");
+	}
+	assert.equal((await verify(TEST_LOGIN.otp)).code, "slow-down");
 });

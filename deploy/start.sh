@@ -25,6 +25,10 @@ if [ ! -f .env ]; then
 		# bdapps. Leave BDAPPS_APP_ID empty to switch it off.
 		BDAPPS_APP_ID=
 		BDAPPS_PASSWORD=
+
+		# A number that logs in with a fixed code, for testing. Empty them to switch it off.
+		TEST_PHONE=
+		TEST_OTP=
 	END
 fi
 

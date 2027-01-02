@@ -10,6 +10,7 @@ import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { notFound } from "./app/middleware/notFound";
 import { BdappsRoutes } from "./app/module/bdapps/bdapps.route";
 import { SubscriptionRoutes } from "./app/module/subscription/subscription.route";
+import { ticketUtils } from "./app/utils/ticket";
 
 const app: Application = express();
 
@@ -17,7 +18,13 @@ app.disable("x-powered-by");
 // The proxy adds the address it saw itself at the end of the list. Earlier ones can be made up.
 app.set("trust proxy", config.behind_proxy ? 1 : false);
 
-app.use(cors({ origin: new URL(config.frontend_url).origin }));
+app.use(
+	cors({
+		origin: [config.frontend_url, config.other_frontend_url]
+			.filter(Boolean)
+			.map((url) => new URL(url).origin),
+	}),
+);
 app.use(express.json({ limit: "4kb" }));
 app.use((_req, res, next) => {
 	res.set("Cache-Control", "no-store"); // answers hold tickets
@@ -27,16 +34,15 @@ app.use((_req, res, next) => {
 // Always there: bdapps wants the address before it gives out the login.
 app.use("/api/v1/bdapps", BdappsRoutes);
 
-// Exists only once the login is set.
-if (config.bdapps_app_id) {
-	app.use("/api/v1/subscription", SubscriptionRoutes);
-}
+app.use("/api/v1/subscription", SubscriptionRoutes);
 
 // Basic route
-app.get("/", (_req: Request, res: Response) => {
+app.get("/", async (_req: Request, res: Response) => {
 	res.status(httpStatus.OK).json({
 		success: true,
 		message: "Welcome to German Shikhi Backend",
+		// Not a secret: the course needs it to check tickets
+		data: { ticketPublicKey: await ticketUtils.getPublicKey() },
 	});
 });
 
