@@ -109,3 +109,21 @@ test("a message from bdapps is accepted, but opens and ends nothing", async (t) 
 		],
 	);
 });
+
+test("an SMS or a USSD message is accepted, and nothing of it is logged", async (t) => {
+	const { url } = await setup(t);
+	const log = mock.method(console, "log", () => {});
+	for (const path of ["sms", "ussd"]) {
+		const response = await fetch(`${url}/api/v1/bdapps/${path}`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				sourceAddress: "tel:8801812345678",
+				message: "hello",
+			}),
+		});
+		assert.equal(response.status, 200);
+		assert.equal((await response.json()).statusCode, "S1000");
+	}
+	assert.equal(log.mock.callCount(), 0);
+});

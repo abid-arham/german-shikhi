@@ -21,4 +21,12 @@ const subscriptionNotification = (req: Request, res: Response) => {
 	res.status(httpStatus.OK).json(RECEIVED);
 };
 
-export const BdappsController = { subscriptionNotification };
+/**
+ * An SMS to the app, or somebody dialling its USSD code. The course uses neither,
+ * but bdapps' form asks for both addresses. What was sent isn't kept or logged.
+ */
+const unusedMessage = (_req: Request, res: Response) => {
+	res.status(httpStatus.OK).json(RECEIVED);
+};
+
+export const BdappsController = { subscriptionNotification, unusedMessage };
