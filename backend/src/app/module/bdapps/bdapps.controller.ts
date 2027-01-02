@@ -22,8 +22,8 @@ const subscriptionNotification = (req: Request, res: Response) => {
 };
 
 /**
- * An SMS to the app, or somebody dialling its USSD code. The course uses neither,
- * but bdapps' form asks for both addresses. What was sent isn't kept or logged.
+ * An SMS to the app, somebody dialling its USSD code, or news of a one-time charge (CaaS).
+ * The course uses none of them, but bdapps' form asks for the addresses. What was sent isn't kept or logged.
  */
 const unusedMessage = (_req: Request, res: Response) => {
 	res.status(httpStatus.OK).json(RECEIVED);

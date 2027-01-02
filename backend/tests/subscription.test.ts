@@ -110,10 +110,10 @@ test("a message from bdapps is accepted, but opens and ends nothing", async (t) 
 	);
 });
 
-test("an SMS or a USSD message is accepted, and nothing of it is logged", async (t) => {
+test("an SMS, USSD or CaaS message is accepted, and nothing of it is logged", async (t) => {
 	const { url } = await setup(t);
 	const log = mock.method(console, "log", () => {});
-	for (const path of ["sms", "ussd"]) {
+	for (const path of ["sms", "ussd", "caas"]) {
 		const response = await fetch(`${url}/api/v1/bdapps/${path}`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
