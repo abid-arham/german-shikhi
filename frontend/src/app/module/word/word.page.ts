@@ -3,13 +3,12 @@ import { t, toTitle } from "../../language/language";
 import { setLayout, show } from "../../lib/screen";
 import { state } from "../../lib/store";
 import { articleOf } from "../../utils/article";
-import { button, h } from "../../utils/dom";
+import { h } from "../../utils/dom";
 import { formatNumber } from "../../utils/format";
 import { InsightPage } from "../insight/insight.page";
 import { LEVELS, WORDS } from "../level/level.data";
 import type { ILevel, IWord } from "../level/level.interface";
 import { LevelService } from "../level/level.service";
-import { TicketService } from "../ticket/ticket.service";
 import type { IWordFilter } from "./word.interface";
 
 const wordRow = ({ de, bn, pic }: IWord) => sayRow(de, bn, pic);
@@ -55,9 +54,6 @@ const FILTERS: IWordFilter[] = [
 
 /** Every word of the course, to look up and hear. */
 const renderWords = () => {
-	const isPaid = TicketService.isPaid();
-	// What you've learned stays yours, also without a ticket.
-	const open = WORDS.filter((word) => isPaid || isLearned(word));
 	const results = h("div", { className: "list" });
 	let [filter] = FILTERS;
 
@@ -65,29 +61,17 @@ const renderWords = () => {
 		if (!text) {
 			return "এখানে এখন কোনো শব্দ নেই।";
 		}
-		return isPaid ? "এই শব্দটি এই তালিকায় নেই।" : "আপনার শেখা শব্দের মধ্যে এটি নেই।";
+		return "এই শব্দটি এই তালিকায় নেই।";
 	};
 	const showFound = (text: string) => {
-		const found = findWords(open.filter(filter.has), text);
+		const found = findWords(WORDS.filter(filter.has), text);
 		results.replaceChildren(
 			found.length
 				? wordCard(found)
 				: h("p", { className: "hint", textContent: notFoundText(text) }),
 		);
 	};
-	const showAll = () => {
-		if (isPaid) {
-			results.replaceChildren(...LEVELS.map(levelWords));
-			return;
-		}
-		results.replaceChildren(
-			wordCard(open),
-			button("সব শব্দ খুলুন", TicketService.needsTicket, {
-				className: "main",
-				pic: "ticket",
-			}),
-		);
-	};
+	const showAll = () => results.replaceChildren(...LEVELS.map(levelWords));
 	const update = () => {
 		const text = search.value.trim().toLowerCase();
 		if (text || filter !== FILTERS[0]) {
@@ -122,7 +106,9 @@ const renderWords = () => {
 				className: articleOf(`${option.label} `),
 				textContent: option.label,
 			}),
-			h("small", { textContent: formatNumber(open.filter(option.has).length) }),
+			h("small", {
+				textContent: formatNumber(WORDS.filter(option.has).length),
+			}),
 		),
 	);
 	choose(filter);

@@ -5,7 +5,7 @@ import { SoundPage } from "./sound.page";
 export const SoundRoutes: TRoutes = {
 	sounds: {
 		render: SoundPage.renderSounds,
-		guard: TicketService.needsTicket,
+		guard: TicketService.guardPage,
 		menu: "practice",
 	},
 };

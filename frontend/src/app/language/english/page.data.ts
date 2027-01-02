@@ -534,8 +534,6 @@ export const pageTexts: TTexts = {
 		"Something went wrong. Try again in a moment.",
 	// module/ticket/ticket.page.ts
 	"টিকিটের আর {} দিন বাকি।": "{} days left on your ticket.",
-	"আপনার টিকিটের মেয়াদ শেষ। শেখা শব্দ ঝালাই করতে পারবেন, নতুন পাঠের জন্য সাবস্ক্রাইব করুন।":
-		"Your ticket has expired. You can still review the words you know. Subscribe for new lessons.",
 	// module/word/word.page.ts
 	"{} {} ({}টি)": "{} {} ({})",
 	"সব শব্দ": "All words",
@@ -544,8 +542,6 @@ export const pageTexts: TTexts = {
 	"যা শেখা বাকি": "Still to learn",
 	"এখানে এখন কোনো শব্দ নেই।": "There are no words here yet.",
 	"এই শব্দটি এই তালিকায় নেই।": "This word isn't in this list.",
-	"আপনার শেখা শব্দের মধ্যে এটি নেই।": "This isn't among the words you've learned.",
-	"সব শব্দ খুলুন": "Show all words",
 	"জার্মান বা বাংলায় খুঁজুন": "Search in German or English",
 	"শব্দ খুঁজুন": "Search for a word",
 	"শব্দের খাতা": "Word book",

@@ -13,7 +13,6 @@ import { LEVELS, WORDS } from "../level/level.data";
 import { LevelService } from "../level/level.service";
 import { PAPERS } from "../mock/mock.data";
 import { MockService } from "../mock/mock.service";
-import { TicketService } from "../ticket/ticket.service";
 import { InsightService } from "./insight.service";
 
 const MISSED_SHOWN = 5;
@@ -59,13 +58,9 @@ const progressCard = () => {
 	);
 };
 
-/** One word a day, from the towns that are open, or from the learned words without a ticket. */
+/** One word a day, from the towns that are open. */
 const wordOfDayCard = () => {
-	const words = WORDS.filter((word) =>
-		TicketService.isPaid()
-			? LevelService.getLevel(word.level).open
-			: Boolean(state.cards[word.de]),
-	);
+	const words = WORDS.filter((word) => LevelService.getLevel(word.level).open);
 	const { de, bn, pic } = InsightService.getWordOfDay(words);
 	return h(
 		"section",

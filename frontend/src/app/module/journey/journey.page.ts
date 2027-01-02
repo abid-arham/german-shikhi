@@ -11,7 +11,6 @@ import { LessonPage } from "../lesson/lesson.page";
 import { ReviewService } from "../lesson/review.service";
 import { LEVELS, WORDS } from "../level/level.data";
 import { TicketPage } from "../ticket/ticket.page";
-import { TicketService } from "../ticket/ticket.service";
 import { JourneyMap } from "./journey.map";
 import { JourneyService } from "./journey.service";
 
@@ -93,7 +92,7 @@ const nextStepButton = () => {
 	}
 	return button(step.label, step.start, {
 		className: "main",
-		pic: TicketService.isPaid() ? "play" : "lock",
+		pic: "play",
 	});
 };
 

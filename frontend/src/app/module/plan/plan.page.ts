@@ -176,7 +176,6 @@ const installButton = () => {
 
 /** The plan: what it costs, what's in it, and what isn't. */
 const showPlan = (note: string) => {
-	const isPaid = TicketService.isPaid();
 	show(
 		h("h1", {
 			textContent: "এক টিকিটে Frankfurt থেকে Berlin",
@@ -187,9 +186,9 @@ const showPlan = (note: string) => {
 			"div",
 			{ className: "side" },
 			contentsCard(),
-			button(isPaid ? "পড়া চালিয়ে যান" : "যাত্রাপথে ফিরুন", goHome, {
-				className: isPaid ? "main" : "soft",
-			}),
+			TicketService.isPaid()
+				? button("পড়া চালিয়ে যান", goHome, { className: "main" })
+				: null,
 			installButton(),
 			h(
 				"section",

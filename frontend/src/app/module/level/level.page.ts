@@ -8,7 +8,6 @@ import { button, h } from "../../utils/dom";
 import { formatNumber } from "../../utils/format";
 import { JourneyService } from "../journey/journey.service";
 import { STORIES } from "../story/story.data";
-import { TicketService } from "../ticket/ticket.service";
 import { LEVELS } from "./level.data";
 import type { ILevelState, ITask } from "./level.interface";
 import { LevelOffline } from "./level.offline";
@@ -54,9 +53,7 @@ const lessonList = (level: number, current: ILevelState) => {
 const showLevel = (level: number) => {
 	const { town, title, fact, grammar, exam } = LEVELS[level];
 	const current = LevelService.getLevel(level);
-	if (TicketService.isPaid()) {
-		LevelOffline.keepOffline(level);
-	}
+	LevelOffline.keepOffline(level);
 	show(
 		h(
 			"div",

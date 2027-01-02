@@ -23,8 +23,7 @@ interface ILessonCard {
 
 /** Shows new words first, then asks them together with the due ones until each has been remembered. */
 const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
-	// Learned words can be reviewed without a ticket.
-	if (fresh.length && TicketService.needsTicket()) {
+	if (TicketService.needsTicket()) {
 		return;
 	}
 
@@ -58,7 +57,7 @@ const startLesson = ({ fresh, due, findNext }: ILessonOptions) => {
 				step
 					? button(t`পরেরটি: ${step.label}`, () => leaveAndStart(step.start), {
 							className: "main",
-							pic: TicketService.isPaid() ? "play" : "lock",
+							pic: "play",
 						})
 					: null,
 				button("আজ এটুকুই", leave, { className: step ? "soft" : "main" }),

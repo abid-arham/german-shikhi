@@ -7,22 +7,16 @@ import { TicketService } from "./ticket.service";
 
 const REMIND_DAYS = 3;
 
-/** On the daily plan: the ticket ends soon, or has ended. A subscription renews itself, so it isn't mentioned while it runs. */
+/** On the daily plan: a gift ends soon. A subscription renews itself, so it isn't mentioned. */
 const ticketNote = () => {
 	const ticket = TicketService.getTicket();
-	if (!ticket) {
-		return null;
-	}
-	const isPaid = TicketService.isPaid();
-	if (isPaid && (ticket.sub || TicketService.daysLeft() > REMIND_DAYS)) {
+	if (!ticket || ticket.sub || TicketService.daysLeft() > REMIND_DAYS) {
 		return null;
 	}
 	return h("a", {
 		className: "note",
 		href: "#plan",
-		textContent: isPaid
-			? t`টিকিটের আর ${formatNumber(TicketService.daysLeft())} দিন বাকি।`
-			: "আপনার টিকিটের মেয়াদ শেষ। শেখা শব্দ ঝালাই করতে পারবেন, নতুন পাঠের জন্য সাবস্ক্রাইব করুন।",
+		textContent: t`টিকিটের আর ${formatNumber(TicketService.daysLeft())} দিন বাকি।`,
 	});
 };
 

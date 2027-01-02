@@ -92,9 +92,6 @@ const heroActions = (signUp: ISignUp | null) => {
 			button("লগইন করুন", () => signUp.open(true), { className: "link" }),
 		),
 		communityBox(),
-		isNewLearner()
-			? null
-			: button("পড়া চালিয়ে যান", goHome, { className: "soft", pic: "play" }),
 	];
 };
 

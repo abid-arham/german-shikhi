@@ -5,7 +5,7 @@ import { GrammarPage } from "./grammar.page";
 export const GrammarRoutes: TRoutes = {
 	grammar: {
 		render: GrammarPage.renderGrammar,
-		guard: TicketService.needsTicket,
+		guard: TicketService.guardPage,
 		menu: "practice",
 	},
 };

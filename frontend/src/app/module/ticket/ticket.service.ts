@@ -1,5 +1,5 @@
 import config from "../../config";
-import { go } from "../../lib/router";
+import { go, replaceWith } from "../../lib/router";
 import { save, state } from "../../lib/store";
 import { DAY } from "../../utils/date";
 import { readTicket } from "../../utils/ticket";
@@ -34,6 +34,15 @@ const needsTicket = () => {
 	return true;
 };
 
+/** The same for a page's address. Back then doesn't return to the locked page. */
+const guardPage = () => {
+	if (isPaid()) {
+		return false;
+	}
+	replaceWith("#plan-more");
+	return true;
+};
+
 /** Checks a new ticket and keeps it, unless the one we have lasts longer. */
 const keepTicket = async (text: string) => {
 	const found = await readTicket(text, config.ticket_public_key);
@@ -59,6 +68,7 @@ export const TicketService = {
 	isMember,
 	daysLeft,
 	needsTicket,
+	guardPage,
 	keepTicket,
 	dropTicket,
 };
